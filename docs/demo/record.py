@@ -18,9 +18,10 @@ Render: the shots are edited in the order of a short product demo, not in the or
   the finished prompt -> the request being typed -> Build -> the result: techniques, zero-shot baseline,
   assumptions.
 The video puts the window on the app's background (desktop/background.png, washed out) with rounded corners and no
-shadow, runs subtitles along the bottom, and moves a slow camera (sine-eased, at most 1.4x, at least 2.8 s per move,
-still in between). --plain keeps only the window and a camera that cuts instead of moving, for a GIF small enough for
-GitHub. Everything around the window is drawn; the window itself is the real app, untouched.
+shadow, runs subtitles along the bottom, and frames one panel at a time (about 2.3x, so the text reads at README
+size) with 0.7 s dissolves between framings and a still camera in between; the whole window only at the end.
+--plain keeps only the window and a camera that cuts instead of moving, for a GIF small enough for GitHub.
+Everything around the window is drawn; the window itself is the real app, untouched.
 Assemble: the video opens on docs/demo/intro.png (the name and what the app does) and ends with docs/demo/outro.mp4,
 both 16:9 like the stage, each joined by a dissolve; no sound.
 GitHub plays a video only from its own upload URL, so demo.mp4 is uploaded by hand through the README editor on
@@ -182,7 +183,9 @@ OW, OH = (W, H) if PLAIN else (1600, 900)  # stage and output frame, logical px
 WX, WY = (OW - W) // 2, (OH - H) // 2  # the window on the stage
 FPS = 15 if PLAIN else 30
 RADIUS = 0 if PLAIN else 14
-MAX_ZOOM = 1.4  # close enough to read, far enough that moves stay short and calm
+# GitHub shows the video about 650-770 px wide, so a 1600 px frame shrinks to under half: the app's 11 px text reads
+# only when the camera is at least ~2.3x in, framing one panel rather than the whole window.
+MAX_ZOOM = 1.4 if PLAIN else 2.4
 
 Cam = tuple[float, float, float]  # centre x, centre y (stage px), zoom (1 = the whole stage)
 FULL: Cam = (OW / 2, OH / 2, 1.0)
@@ -200,7 +203,7 @@ def crop(cam: Cam) -> QRectF:
     return QRectF(min(max(cx - w / 2, 0), OW - w), min(max(cy - h / 2, 0), OH - h), w, h)
 
 
-def focus(r: list[int] | None, zoom: float, pad: int = 28, top: int = 0) -> Cam:
+def focus(r: list[int] | None, zoom: float, pad: int = 14, top: int = 0) -> Cam:
     """A camera on a window rect (window px), no closer than `zoom`; `top` keeps only the rect's top part."""
     if not r:
         return FULL
@@ -352,8 +355,9 @@ def render() -> int:
     win = Layer(1.0 if PLAIN else 0.0)  # window opacity
     rise = Layer(0.0 if PLAIN else 1.0)  # 1 = lowered and shrunk, for the entrance and the exit
     tech = list(tabs[1:3])
-    on_tabs = focus(rects["tabs"], 1.3, top=440)
-    move, fade = 2.8, 1.0  # every camera move and every dissolve between framings: slow, so nothing jumps
+    tx, ty, tw, th = rects["tabs"]  # the panel's full width, from the line above its tab bar to the prompt's start
+    on_tabs = focus([tx, ty - 34, tw, th + 34], MAX_ZOOM, top=364)
+    fade = 0.7  # every dissolve between framings: long enough to be calm, short enough not to show two screens
 
     def say(start: float, text: str) -> None:
         """Subtitles run back to back: each one holds until the next starts."""
@@ -365,16 +369,16 @@ def render() -> int:
     if not PLAIN:  # the window rises at once, under the intro picture's dissolve: no bare stage on screen
         win.ramp(0.0, 1.0, 0, 1)
         rise.ramp(0.0, 1.4, 1, 0)
-    track.key(0.0, FULL)
-    timeline.append((t, shots["tab1"], 0.0))  # first the finished prompt, whole, then a slow push onto it
+    # Close-ups throughout: framings this tight are too far apart to pan between calmly, so they dissolve; the whole
+    # window (unreadable at README size) is shown only at the end.
+    track.key(0.0, on_tabs)
+    timeline.append((t, shots["tab1"], 0.0))  # first the finished prompt, already close enough to read
     say(0.8, "The result: a ready prompt, built from one rough sentence")
-    t = 2.6
-    track.key(t, FULL)
-    track.key(t + move, on_tabs)
-    t += move + 1.6
+    t = 3.8
+    track.key(t, on_tabs)
 
     timeline.append((t, shots["empty"], fade))  # back to the start: the empty window, the request field
-    on_input = focus(rects["input"], 1.35, top=170)
+    on_input = focus(rects["input"], MAX_ZOOM, top=170)
     track.key(t, on_tabs)
     track.key(t + fade, on_input, cut=True)
     say(t + 0.4, "Type what you need, in your own words")
@@ -385,7 +389,7 @@ def render() -> int:
     t += len(typing) * 0.07 + 1.2  # and a rest on the full request
     track.key(t, on_input)
 
-    on_build = focus(rects["controls"], 1.35)
+    on_build = focus(rects["controls"], MAX_ZOOM)
     track.key(t + fade, on_build, cut=True)
     say(t + 0.4, "Pick how many variants, press Build")
     t += fade + 1.6  # the camera is still before the click
@@ -395,12 +399,11 @@ def render() -> int:
 
     timeline.append((t, shots["tab1"], 0.5))  # the cut: no progress bar, the result arrives
     say(t + 0.1, f"{manifest['real_run_s']} seconds later the prompts are ready")
-    t += 1.2
     track.key(t, on_build)
-    t += move + 0.4  # one slow pan from the button to the result tabs
-    track.key(t - 0.4, on_tabs)
+    track.key(t + fade, on_tabs, cut=True)  # from the button to the result panel
+    t += fade + 2.0
     track.key(t, on_tabs)
-    say(t - 0.6, f"Variant 1 is built with {tech[0]}" if tech else "Built with a matching technique")
+    say(t, f"Variant 1 is built with {tech[0]}" if tech else "Built with a matching technique")
     t += 2.6
     timeline.append((t, shots["tab0"], 0.4))  # the baseline it is compared against
     say(t + 0.1, "Zero-shot: the plain baseline to compare against")
@@ -413,14 +416,14 @@ def render() -> int:
     t += 0.5
     track.key(t, on_tabs)
     if rects.get("assumptions"):  # what it assumed: editable, then Build again
-        on_card = focus(rects["assumptions"], 1.35, top=300)
+        on_card = focus(rects["assumptions"], MAX_ZOOM, top=300)
         track.key(t + fade, on_card, cut=True)
         say(t + 0.4, "It shows what it assumed. Edit a line, build again")
         t += fade + 3.0
         track.key(t, on_card)
-    track.key(t + move, FULL)
+    track.key(t + fade, FULL, cut=True)
     say(t + 0.4, "For Claude, ChatGPT, Gemini, Grok and open models")
-    t += move + (1.8 if PLAIN else 1.4)  # the video ends on the window; the outro dissolves in over it
+    t += fade + (2.6 if PLAIN else 2.2)  # the video ends on the window; the outro dissolves in over it
     track.key(t, FULL)
     say(t - 0.6, "")  # the last subtitle is gone before the outro, which has its own text
     total = t
