@@ -186,7 +186,7 @@ QPushButton#segment:checked:disabled { background: rgba(244, 202, 56, 110); colo
 QFrame#modeTabs { background: transparent; border: none; }
 QPushButton#modeTab { background: transparent; border: none; padding: 0; color: #74694f; font-size: 13px; }
 QPushButton#modeTab:hover { color: #4a3f24; }
-QPushButton#modeTab:checked { color: #2f260c; font-weight: 600; }
+QPushButton#modeTab:checked { color: #2f260c; font-weight: 600; text-decoration: underline; }
 QPushButton#modeTab:focus { border: none; }
 QPushButton#modeTab:disabled { color: #c4baa0; }
 

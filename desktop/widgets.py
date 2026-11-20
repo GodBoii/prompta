@@ -824,7 +824,8 @@ class PromptEdit(QPlainTextEdit):
         self.setVerticalScrollBar(DashedScrollBar(Qt.Orientation.Vertical, self))
         self.setHorizontalScrollBar(DashedScrollBar(Qt.Orientation.Horizontal, self))
         self.chat_target = target
-        self.setViewportMargins(0, 0, 96 if target in CHAT_URLS else 64, 0)  # room for the icons, off the scroll ticks
+        # A header row for the icons (as in a translator's output card); the text below it runs the full width.
+        self.setViewportMargins(0, self.HEADER, 0, 0)
         use_step_scroll(self, scroll_target)
         for scrollbar in (self.verticalScrollBar(), self.horizontalScrollBar()):
             scrollbar.setStyleSheet(DARK_SCROLL_QSS)
@@ -851,7 +852,6 @@ class PromptEdit(QPlainTextEdit):
         self.copy_reset = QTimer(self)
         self.copy_reset.setSingleShot(True)
         self.copy_reset.timeout.connect(self._reset_copy)
-        self._right_margin = 96 if target in CHAT_URLS else 64
         self._fit = False
         self._fit_width = -1
         self.spec: QLabel | None = None
@@ -869,6 +869,7 @@ class PromptEdit(QPlainTextEdit):
         self.viewport().installEventFilter(self)
 
     FIT_MIN = 160
+    HEADER = 24  # the icon row above the text
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         # QPlainTextEdit re-wraps only on its own width change; the viewport also changes with
@@ -912,7 +913,7 @@ class PromptEdit(QPlainTextEdit):
     def set_original(self, original: str) -> None:
         """The model's text; when the shown text differs, the block says so and offers to restore it."""
         self.original = original
-        self.setViewportMargins(0, 0, self._right_margin, 30)  # room for the bottom strip
+        self.setViewportMargins(0, self.HEADER, 0, 30)  # room for the bottom strip
         self._update_edited()
 
     def is_edited(self) -> bool:
@@ -930,7 +931,7 @@ class PromptEdit(QPlainTextEdit):
         self.spec = QLabel(text, self)
         self.spec.setObjectName("promptSpec")
         self.spec.setToolTip(tooltip)
-        self.setViewportMargins(0, 0, self._right_margin, 30)
+        self.setViewportMargins(0, self.HEADER, 0, 30)
         self._place_overlays()
 
     def _copy(self) -> None:
@@ -978,14 +979,14 @@ class PromptEdit(QPlainTextEdit):
         self._place_overlays()  # the width may have changed while the tab was hidden
 
     def _place_overlays(self) -> None:
-        # In the upper-right corner; clear of the scroll ticks only while there are any.
+        # In the header row's right end; clear of the scroll ticks only while there are any.
         bar = self.verticalScrollBar()
         right = self.width() - (bar.sizeHint().width() if bar.isVisibleTo(self) else 0) - 10
         if hasattr(self, "copy_button"):
-            self.copy_button.move(right - self.copy_button.width(), 7)
+            self.copy_button.move(right - self.copy_button.width(), 6)
             self.copy_button.raise_()
         if hasattr(self, "chat_button"):
-            self.chat_button.move(right - self.copy_button.width() - 4 - self.chat_button.width(), 7)
+            self.chat_button.move(right - self.copy_button.width() - 4 - self.chat_button.width(), 6)
             self.chat_button.raise_()
         if getattr(self, "restore", None) is not None and self.restore.isVisible():
             self.restore.adjustSize()

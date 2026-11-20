@@ -343,7 +343,8 @@ class DesktopSmokeTest(WindowTestCase):
                 self.assertEqual(urlparse(url).netloc, 'chatgpt.com')
                 self.assertEqual(parse_qs(urlparse(url).query)['q'], [text])
             self.assertTrue(editor.rect().contains(editor.chat_button.geometry()))
-            self.assertGreater(editor.chat_button.x(), editor.viewport().geometry().right())
+            self.assertLess(editor.chat_button.y(), editor.viewport().geometry().top(), 'icons sit above the text')
+            self.assertGreater(editor.viewport().width(), editor.width() - 40, 'the text runs the full width')
             self.assertFalse(editor.chat_button.geometry().intersects(editor.copy_button.geometry()))
         finally:
             editor.close()
@@ -746,8 +747,8 @@ class DesktopSmokeTest(WindowTestCase):
             self.assertEqual(button.text(), '')
             self.assertFalse(button.icon().isNull())
             self.assertTrue(editor.rect().contains(button.geometry()))
-            self.assertGreater(button.geometry().left(), editor.viewport().geometry().right())
-            self.assertLess(editor.viewport().geometry().top(), 20)
+            self.assertLess(button.y(), editor.viewport().geometry().top())
+            self.assertLess(editor.viewport().geometry().top(), editor.HEADER + 20, 'only the icon row above the text')
         clipboard = Mock()
         with patch('PyQt6.QtGui.QGuiApplication.clipboard', return_value=clipboard):
             window.status.setText('Ready')
