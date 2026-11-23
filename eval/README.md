@@ -36,6 +36,7 @@ node eval/run.ts --ids meeting-actions,tickets-classify --provider ollama --mode
 |---|---|
 | `crosscheck.ts` | Two-judge crosscheck: gap, per-criterion bias, trust verdict |
 | `calibrate.ts` | Judge calibration on labelled data: accuracy versus score |
+| `skill-review.ts` | Calibration of the skill check on labelled skills (`data/skill-review.json`): precision and recall of its marks, right verdicts, marks that change between repeats |
 | `stats.ts` | Pearson / Spearman with no dependencies |
 | `fetch.ts` | One-off download of the Hugging Face fixture into `eval/data/` |
 | `tasks.json` | Tasks: a raw stream of thoughts + expected type, allowed and forbidden techniques, expected wording |
@@ -188,6 +189,33 @@ exposed two holes, both closed:
    but marked `degraded: true`. A score object without `why` is still an error.
 
 Without these fixes eval on weak models measured not prompt quality but the model's inability to keep to JSON.
+
+## Skill check calibration (13 labelled skills × 3, deepseek-v4.1-flash:cloud, Ollama)
+
+```bash
+node eval/skill-review.ts --provider ollama --model deepseek-v4.1-flash:cloud --repeat 3 --out report.json
+```
+
+`data/skill-review.json` holds 3 clean skills and 10 with one or two planted flaws (a broken name, a reserved
+word, a vague description, an API key, an MCP tool without its server, vague values, a Claude Code key in a
+portable skill, a purpose the file misses, a date-bound instruction with a menu of options, bare non-obvious
+MUSTs). Each case labels the items that must fail (flaws) and the items that must not (holds); the rest are not
+scored. `npm test` checks the labels offline: every id exists, format verdicts match the validator, and marks that
+follow the labels give the expected verdict.
+
+| | Verdict right | Required: precision / recall | Advice: precision / recall | Marks that change between repeats |
+|---|---|---|---|---|
+| First run | 87% | 90% / 100% | 71% / 83% | 6% |
+| After fixing the labels | 100% | 97% / 100% | 100% / 100% | 8% |
+
+Most first-run "errors" were the set's, not the check's: the model's reasons (kept in `--out`) showed a
+date-bound case that also had vague values, fixture scripts that did not handle errors or list `pypdf`, a numbered
+list where the rule asks for a checklist, a description promising a step the body never gave, and "bare" MUSTs
+whose purpose was obvious after all. Each was checked in the file and fixed there. That is also the risk: labels
+corrected after reading the model's reasons drift toward the model. What remains: none of the 42 planted flaws was missed
+across the runs; one false alarm (a purpose the file misses was charged to the description too); one item in twelve
+changes its mark between repeats, so a single check of a borderline item is not proof. One model, 13 cases: a
+direction, not a benchmark.
 
 ## Honest limits
 

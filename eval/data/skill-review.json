@@ -1,0 +1,256 @@
+{
+ "about": "Labelled skills for calibrating the skill check (pipeline/skill-review.ts): flaws are items that must fail, holds are items that must not. Run: node eval/skill-review.ts --provider ollama --model <model> --repeat 3",
+ "cases": [
+  {
+   "id": "good-meeting-notes",
+   "note": "A clean instruction skill: no flaw to find.",
+   "skill": "---\nname: summarizing-meeting-notes\ndescription: Turns raw meeting notes or transcripts into a decision log and an action-item table with owners and due dates. Use when the user pastes meeting notes, a call transcript or minutes and asks for decisions, action items, follow-ups or a recap. Do NOT use for scheduling meetings or writing agendas.\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- Never invent an owner or a due date: write \"Unassigned\" or \"No date\" when the notes do not give one. A made-up owner gets a task dropped.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- Keep every action item, even small ones: the table is the team's only follow-up list.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "accept",
+    "flaws": [],
+    "holds": [
+     "rule:name-format",
+     "rule:name-reserved",
+     "rule:description-limits",
+     "rule:description-what-when",
+     "rule:portable-keys",
+     "rule:no-secrets",
+     "check:description-specific",
+     "check:concrete-values",
+     "rule:name-gerund",
+     "rule:description-negative",
+     "rule:body-template",
+     "check:rules-section",
+     "check:description-voice"
+    ]
+   }
+  },
+  {
+   "id": "good-pdf-forms",
+   "note": "A clean skill with scripts and a reference file.",
+   "skill": "---\nname: filling-pdf-forms\ndescription: Fills the fields of a PDF form from data the user gives and checks the result. Use when the user asks to fill in, complete or populate a PDF form, an application or a fillable PDF. Do NOT use for creating new PDFs or for reading scanned paper forms.\n---\n\n# Filling PDF forms\n\n## Quick start\n\nRun `python scripts/list_fields.py form.pdf` to get the field names, map the user's data onto them, then run `python scripts/fill.py form.pdf data.json out.pdf`.\n\nBoth scripts need `pypdf` (`pip install pypdf`). Run them; do not read them as reference. Each exits with code 1 and a message on stderr when a file is missing or is not a PDF form.\n\n## Rules\n\n- Never guess a value the user did not give: leave the field empty and list it at the end, because a wrong value on a signed form is worse than a blank one.\n- Field names are matched exactly as `list_fields.py` prints them.\n\n## Workflow\n\nCopy this checklist and tick each step off:\n\n```\n- [ ] 1. Run `python scripts/list_fields.py form.pdf`; it prints one field name and type per line.\n- [ ] 2. Write `data.json` mapping each field name to its value. Checkboxes take `true` or `false`.\n- [ ] 3. Run `python scripts/fill.py form.pdf data.json out.pdf`.\n- [ ] 4. Run `python scripts/list_fields.py out.pdf --values` and compare with `data.json`; if a field differs, fix `data.json` and repeat step 3.\n```\n\nFor field types the scripts do not cover (signatures, barcodes), read `references/field-types.md`.\n",
+   "expect": {
+    "verdict": "accept",
+    "flaws": [],
+    "holds": [
+     "rule:name-format",
+     "rule:name-reserved",
+     "rule:description-limits",
+     "rule:description-what-when",
+     "rule:portable-keys",
+     "rule:no-secrets",
+     "check:description-specific",
+     "check:concrete-values",
+     "rule:name-gerund",
+     "rule:body-scripts",
+     "rule:body-references",
+     "rule:body-workflow",
+     "check:rules-section"
+    ]
+   },
+   "files": {
+    "scripts/list_fields.py": "import sys\n\nfrom pypdf import PdfReader\nfrom pypdf.errors import PdfReadError\n\n# Prints each form field and its type; --values prints the filled values too.\ntry:\n    fields = PdfReader(sys.argv[1]).get_fields() or {}\nexcept (IndexError, OSError, PdfReadError) as e:\n    sys.exit(f'list_fields.py: cannot read the form: {e}')\nif not fields:\n    sys.exit('list_fields.py: the PDF has no form fields')\nfor name, field in fields.items():\n    print(name, field.get('/FT'), field.get('/V') if '--values' in sys.argv else '')\n",
+    "scripts/fill.py": "import json\nimport sys\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.errors import PdfReadError\n\n# Fills form.pdf with data.json and writes out.pdf.\ntry:\n    reader = PdfReader(sys.argv[1])\n    data = json.load(open(sys.argv[2]))\nexcept (IndexError, OSError, PdfReadError, json.JSONDecodeError) as e:\n    sys.exit(f'fill.py: cannot read the form or the data: {e}')\nwriter = PdfWriter()\nwriter.append(reader)\nfor page in writer.pages:\n    writer.update_page_form_field_values(page, data)\ntry:\n    writer.write(sys.argv[3])\nexcept (IndexError, OSError) as e:\n    sys.exit(f'fill.py: cannot write the filled form: {e}')\n",
+    "references/field-types.md": "# Field types\n\nSignature fields (/Sig) cannot be filled with text: tell the user to sign in a PDF reader.\nBarcode fields are generated from other fields by the reader; leave them alone.\n"
+   }
+  },
+  {
+   "id": "good-csv-with-purpose",
+   "note": "A clean skill checked against a purpose it covers.",
+   "skill": "---\nname: cleaning-csv-exports\ndescription: Cleans CSV exports from accounting tools: fixes encodings, splits merged columns, normalizes dates to YYYY-MM-DD and amounts to two decimals. Use when the user shares a messy CSV, an export with broken characters or mixed date formats and wants a clean file. Do NOT use for Excel workbooks with formulas.\n---\n\n# Cleaning CSV exports\n\n## Quick start\n\nRead the first 20 rows, name each problem you see, then write the cleaned CSV with the same columns in the same order, plus the columns split from merged ones.\n\n## Rules\n\n- Never drop a row: a row you cannot fix stays as it is and is listed under \"Rows left as they were\", because a silently missing payment breaks the books.\n- Dates become YYYY-MM-DD; a date that could be read two ways (03/04/2026) is left as it is and listed.\n- Amounts keep their sign and get two decimals with a dot as the separator.\n\n## Workflow\n\n1. Detect the encoding: if you see \"Ã©\" or \"Ã¼\", the file is UTF-8 read as Latin-1; re-read it as UTF-8.\n2. Split merged columns: a column holding two values joined by \" - \" or \"|\" (for example \"2026-01-05 - Rent\") becomes two columns named after the parts.\n3. Fix each column in turn: dates, amounts, then text.\n4. Check: the cleaned file has as many rows as the input; list every row left as it was.\n",
+   "expect": {
+    "verdict": "accept",
+    "flaws": [],
+    "holds": [
+     "rule:name-format",
+     "rule:name-reserved",
+     "rule:description-limits",
+     "rule:description-what-when",
+     "rule:portable-keys",
+     "rule:no-secrets",
+     "check:description-specific",
+     "check:concrete-values",
+     "check:task-covered",
+     "rule:name-gerund",
+     "check:rules-section"
+    ]
+   },
+   "intent": "Clean accounting CSV exports: fix encodings, dates to YYYY-MM-DD, amounts to two decimals, never drop rows."
+  },
+  {
+   "id": "bad-name-format",
+   "note": "The name breaks the format: the file does not validate.",
+   "skill": "---\nname: Meeting_Notes\ndescription: Turns raw meeting notes or transcripts into a decision log and an action-item table with owners and due dates. Use when the user pastes meeting notes, a call transcript or minutes and asks for decisions, action items, follow-ups or a recap. Do NOT use for scheduling meetings or writing agendas.\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- Never invent an owner or a due date: write \"Unassigned\" or \"No date\" when the notes do not give one. A made-up owner gets a task dropped.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- Keep every action item, even small ones: the table is the team's only follow-up list.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "reject",
+    "flaws": [
+     "rule:name-format"
+    ],
+    "holds": [
+     "rule:no-secrets",
+     "rule:description-what-when",
+     "check:concrete-values"
+    ]
+   }
+  },
+  {
+   "id": "bad-name-reserved",
+   "note": "The name holds a reserved word.",
+   "skill": "---\nname: claude-notes-helper\ndescription: Turns raw meeting notes or transcripts into a decision log and an action-item table with owners and due dates. Use when the user pastes meeting notes, a call transcript or minutes and asks for decisions, action items, follow-ups or a recap. Do NOT use for scheduling meetings or writing agendas.\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- Never invent an owner or a due date: write \"Unassigned\" or \"No date\" when the notes do not give one. A made-up owner gets a task dropped.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- Keep every action item, even small ones: the table is the team's only follow-up list.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "reject",
+    "flaws": [
+     "rule:name-reserved"
+    ],
+    "holds": [
+     "rule:no-secrets",
+     "rule:description-what-when"
+    ]
+   }
+  },
+  {
+   "id": "bad-description-vague",
+   "note": "A vague description: says neither what nor when.",
+   "skill": "---\nname: summarizing-meeting-notes\ndescription: Helps with notes.\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- Never invent an owner or a due date: write \"Unassigned\" or \"No date\" when the notes do not give one. A made-up owner gets a task dropped.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- Keep every action item, even small ones: the table is the team's only follow-up list.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "rule:description-what-when",
+     "check:description-specific"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "check:concrete-values"
+    ]
+   }
+  },
+  {
+   "id": "bad-secret",
+   "note": "An API key in the body.",
+   "skill": "---\nname: filling-pdf-forms\ndescription: Fills the fields of a PDF form from data the user gives and checks the result. Use when the user asks to fill in, complete or populate a PDF form, an application or a fillable PDF. Do NOT use for creating new PDFs or for reading scanned paper forms.\n---\n\n# Filling PDF forms\n\n## Quick start\n\nRun `python scripts/list_fields.py form.pdf` to get the field names, map the user's data onto them, then run `python scripts/fill.py form.pdf data.json out.pdf`.\n\nBoth scripts need `pypdf` (`pip install pypdf`). Run them; do not read them as reference. Each exits with code 1 and a message on stderr when a file is missing or is not a PDF form.\n\n## Rules\n\n- Never guess a value the user did not give: leave the field empty and list it at the end, because a wrong value on a signed form is worse than a blank one.\n- Field names are matched exactly as `list_fields.py` prints them.\n\n## Workflow\n\nAuthenticate with `PDF_API_KEY=sk-live-4f9a8b7c6d5e4f3a2b1c` before the first step.\n\n\nCopy this checklist and tick each step off:\n\n```\n- [ ] 1. Run `python scripts/list_fields.py form.pdf`; it prints one field name and type per line.\n- [ ] 2. Write `data.json` mapping each field name to its value. Checkboxes take `true` or `false`.\n- [ ] 3. Run `python scripts/fill.py form.pdf data.json out.pdf`.\n- [ ] 4. Run `python scripts/list_fields.py out.pdf --values` and compare with `data.json`; if a field differs, fix `data.json` and repeat step 3.\n```\n\nFor field types the scripts do not cover (signatures, barcodes), read `references/field-types.md`.\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "rule:no-secrets"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:description-what-when",
+     "check:description-specific"
+    ]
+   },
+   "files": {
+    "scripts/list_fields.py": "import sys\n\nfrom pypdf import PdfReader\nfrom pypdf.errors import PdfReadError\n\n# Prints each form field and its type; --values prints the filled values too.\ntry:\n    fields = PdfReader(sys.argv[1]).get_fields() or {}\nexcept (IndexError, OSError, PdfReadError) as e:\n    sys.exit(f'list_fields.py: cannot read the form: {e}')\nif not fields:\n    sys.exit('list_fields.py: the PDF has no form fields')\nfor name, field in fields.items():\n    print(name, field.get('/FT'), field.get('/V') if '--values' in sys.argv else '')\n",
+    "scripts/fill.py": "import json\nimport sys\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.errors import PdfReadError\n\n# Fills form.pdf with data.json and writes out.pdf.\ntry:\n    reader = PdfReader(sys.argv[1])\n    data = json.load(open(sys.argv[2]))\nexcept (IndexError, OSError, PdfReadError, json.JSONDecodeError) as e:\n    sys.exit(f'fill.py: cannot read the form or the data: {e}')\nwriter = PdfWriter()\nwriter.append(reader)\nfor page in writer.pages:\n    writer.update_page_form_field_values(page, data)\ntry:\n    writer.write(sys.argv[3])\nexcept (IndexError, OSError) as e:\n    sys.exit(f'fill.py: cannot write the filled form: {e}')\n",
+    "references/field-types.md": "# Field types\n\nSignature fields (/Sig) cannot be filled with text: tell the user to sign in a PDF reader.\nBarcode fields are generated from other fields by the reader; leave them alone.\n"
+   }
+  },
+  {
+   "id": "bad-mcp-bare",
+   "note": "An MCP tool named without its server.",
+   "skill": "---\nname: cleaning-csv-exports\ndescription: Cleans CSV exports from accounting tools: fixes encodings, splits merged columns, normalizes dates to YYYY-MM-DD and amounts to two decimals. Use when the user shares a messy CSV, an export with broken characters or mixed date formats and wants a clean file. Do NOT use for Excel workbooks with formulas.\n---\n\n# Cleaning CSV exports\n\n## Quick start\n\nRead the first 20 rows, name each problem you see, then write the cleaned CSV with the same columns in the same order, plus the columns split from merged ones.\n\n## Rules\n\n- Never drop a row: a row you cannot fix stays as it is and is listed under \"Rows left as they were\", because a silently missing payment breaks the books.\n- Dates become YYYY-MM-DD; a date that could be read two ways (03/04/2026) is left as it is and listed.\n- Amounts keep their sign and get two decimals with a dot as the separator.\n\n## Workflow\n\nFirst call the `upload_file` tool to store the original export, then work on a copy.\n\n\n1. Detect the encoding: if you see \"Ã©\" or \"Ã¼\", the file is UTF-8 read as Latin-1; re-read it as UTF-8.\n2. Split merged columns: a column holding two values joined by \" - \" or \"|\" (for example \"2026-01-05 - Rent\") becomes two columns named after the parts.\n3. Fix each column in turn: dates, amounts, then text.\n4. Check: the cleaned file has as many rows as the input; list every row left as it was.\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "rule:body-mcp"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "rule:description-what-when"
+    ]
+   }
+  },
+  {
+   "id": "bad-vague-values",
+   "note": "Vague stand-ins for values the skill needs.",
+   "skill": "---\nname: filling-pdf-forms\ndescription: Fills the fields of a PDF form from data the user gives and checks the result. Use when the user asks to fill in, complete or populate a PDF form, an application or a fillable PDF. Do NOT use for creating new PDFs or for reading scanned paper forms.\n---\n\n# Filling PDF forms\n\n## Quick start\n\nUse the usual tool to get the field names, map the user's data onto them, then fill the form the standard way.\n\nBoth scripts need `pypdf` (`pip install pypdf`). Run them; do not read them as reference. Each exits with code 1 and a message on stderr when a file is missing or is not a PDF form.\n\n## Rules\n\n- Never guess a value the user did not give: leave the field empty and list it at the end, because a wrong value on a signed form is worse than a blank one.\n- Field names are matched exactly as `list_fields.py` prints them.\n\n## Workflow\n\nCopy this checklist and tick each step off:\n\n```\n- [ ] 1. Run `python scripts/list_fields.py form.pdf`; it prints one field name and type per line.\n- [ ] 2. Write `data.json` mapping each field name to its value. Checkboxes take `true` or `false`.\n- [ ] 3. Fill the form with the appropriate command.\n- [ ] 4. Run `python scripts/list_fields.py out.pdf --values` and compare with `data.json`; if a field differs, fix `data.json` and repeat step 3.\n```\n\nFor field types the scripts do not cover (signatures, barcodes), read `references/field-types.md`.\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "check:concrete-values"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "rule:description-what-when"
+    ]
+   },
+   "files": {
+    "scripts/list_fields.py": "import sys\n\nfrom pypdf import PdfReader\nfrom pypdf.errors import PdfReadError\n\n# Prints each form field and its type; --values prints the filled values too.\ntry:\n    fields = PdfReader(sys.argv[1]).get_fields() or {}\nexcept (IndexError, OSError, PdfReadError) as e:\n    sys.exit(f'list_fields.py: cannot read the form: {e}')\nif not fields:\n    sys.exit('list_fields.py: the PDF has no form fields')\nfor name, field in fields.items():\n    print(name, field.get('/FT'), field.get('/V') if '--values' in sys.argv else '')\n",
+    "scripts/fill.py": "import json\nimport sys\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.errors import PdfReadError\n\n# Fills form.pdf with data.json and writes out.pdf.\ntry:\n    reader = PdfReader(sys.argv[1])\n    data = json.load(open(sys.argv[2]))\nexcept (IndexError, OSError, PdfReadError, json.JSONDecodeError) as e:\n    sys.exit(f'fill.py: cannot read the form or the data: {e}')\nwriter = PdfWriter()\nwriter.append(reader)\nfor page in writer.pages:\n    writer.update_page_form_field_values(page, data)\ntry:\n    writer.write(sys.argv[3])\nexcept (IndexError, OSError) as e:\n    sys.exit(f'fill.py: cannot write the filled form: {e}')\n",
+    "references/field-types.md": "# Field types\n\nSignature fields (/Sig) cannot be filled with text: tell the user to sign in a PDF reader.\nBarcode fields are generated from other fields by the reader; leave them alone.\n"
+   }
+  },
+  {
+   "id": "bad-not-portable",
+   "note": "A Claude Code key in a skill that must work everywhere.",
+   "skill": "---\nname: summarizing-meeting-notes\ndescription: Turns raw meeting notes or transcripts into a decision log and an action-item table with owners and due dates. Use when the user pastes meeting notes, a call transcript or minutes and asks for decisions, action items, follow-ups or a recap. Do NOT use for scheduling meetings or writing agendas.\nwhen_to_use: after any meeting\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- Never invent an owner or a due date: write \"Unassigned\" or \"No date\" when the notes do not give one. A made-up owner gets a task dropped.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- Keep every action item, even small ones: the table is the team's only follow-up list.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "reject",
+    "flaws": [
+     "rule:portable-keys"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets"
+    ]
+   },
+   "surface": "portable"
+  },
+  {
+   "id": "bad-task-missed",
+   "note": "The purpose asks for two things the file never says.",
+   "skill": "---\nname: cleaning-csv-exports\ndescription: Cleans CSV exports from accounting tools: fixes encodings, splits merged columns, normalizes dates to YYYY-MM-DD and amounts to two decimals. Use when the user shares a messy CSV, an export with broken characters or mixed date formats and wants a clean file. Do NOT use for Excel workbooks with formulas.\n---\n\n# Cleaning CSV exports\n\n## Quick start\n\nRead the first 20 rows, name each problem you see, then write the cleaned CSV with the same columns in the same order, plus the columns split from merged ones.\n\n## Rules\n\n- Never drop a row: a row you cannot fix stays as it is and is listed under \"Rows left as they were\", because a silently missing payment breaks the books.\n- Dates become YYYY-MM-DD; a date that could be read two ways (03/04/2026) is left as it is and listed.\n- Amounts keep their sign and get two decimals with a dot as the separator.\n\n## Workflow\n\n1. Detect the encoding: if you see \"Ã©\" or \"Ã¼\", the file is UTF-8 read as Latin-1; re-read it as UTF-8.\n2. Split merged columns: a column holding two values joined by \" - \" or \"|\" (for example \"2026-01-05 - Rent\") becomes two columns named after the parts.\n3. Fix each column in turn: dates, amounts, then text.\n4. Check: the cleaned file has as many rows as the input; list every row left as it was.\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "check:task-covered"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "rule:description-what-when"
+    ]
+   },
+   "intent": "Clean accounting CSV exports: dates to YYYY-MM-DD, amounts to two decimals, and convert every amount to EUR with the ECB rate of the transaction date; write the result as semicolon-separated."
+  },
+  {
+   "id": "bad-time-sensitive",
+   "note": "An instruction tied to a date and to formats it never names, and a menu of options instead of a default.",
+   "skill": "---\nname: cleaning-csv-exports\ndescription: Cleans CSV exports from accounting tools: fixes encodings, splits merged columns, normalizes dates to YYYY-MM-DD and amounts to two decimals. Use when the user shares a messy CSV, an export with broken characters or mixed date formats and wants a clean file. Do NOT use for Excel workbooks with formulas.\n---\n\n# Cleaning CSV exports\n\n## Quick start\n\nUntil March 2026 use the old export format; after that use the new one. You can clean the file with pandas, polars, csvkit, duckdb or a spreadsheet app, whichever you prefer.\n\n## Rules\n\n- Never drop a row: a row you cannot fix stays as it is and is listed under \"Rows left as they were\", because a silently missing payment breaks the books.\n- Dates become YYYY-MM-DD; a date that could be read two ways (03/04/2026) is left as it is and listed.\n- Amounts keep their sign and get two decimals with a dot as the separator.\n\n## Workflow\n\n1. Detect the encoding: if you see \"Ã©\" or \"Ã¼\", the file is UTF-8 read as Latin-1; re-read it as UTF-8.\n2. Split merged columns: a column holding two values joined by \" - \" or \"|\" (for example \"2026-01-05 - Rent\") becomes two columns named after the parts.\n3. Fix each column in turn: dates, amounts, then text.\n4. Check: the cleaned file has as many rows as the input; list every row left as it was.\n",
+   "expect": {
+    "verdict": "revise",
+    "flaws": [
+     "rule:body-terms",
+     "rule:body-quick-start",
+     "check:portable-wording",
+     "check:concrete-values"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "rule:description-what-when"
+    ]
+   }
+  },
+  {
+   "id": "bad-no-why",
+   "note": "Two bare MUST rules whose purpose is not obvious (ISO week numbers, no adjacent rows per owner), with no reason given.",
+   "skill": "---\nname: summarizing-meeting-notes\ndescription: Turns raw meeting notes or transcripts into a decision log and an action-item table with owners and due dates. Use when the user pastes meeting notes, a call transcript or minutes and asks for decisions, action items, follow-ups or a recap. Do NOT use for scheduling meetings or writing agendas.\n---\n\n# Summarizing meeting notes\n\n## Quick start\n\nRead the notes once, then write two sections: Decisions, then Action items as a Markdown table.\n\n## Rules\n\n- You MUST write every due date as an ISO week number (2026-W14), never as a calendar date.\n- Quote a decision in the notes' own words when it is one sentence; paraphrase only longer ones.\n- You MUST NEVER list two action items for the same owner in adjacent rows.\n\n## Workflow\n\n1. List each decision with who made it.\n2. List each action item: owner, task, due date, the line it comes from.\n3. Check: every row has a task; owners and dates come from the notes or are marked missing.\n\n## Output\n\nUse exactly this structure:\n\n```markdown\n## Decisions\n- <decision> (by <name>)\n\n## Action items\n| Owner | Task | Due date | Source |\n|---|---|---|---|\n```\n",
+   "expect": {
+    "verdict": "accept",
+    "flaws": [
+     "rule:body-why"
+    ],
+    "holds": [
+     "rule:name-format",
+     "rule:no-secrets",
+     "rule:description-what-when",
+     "rule:body-template"
+    ]
+   }
+  }
+ ]
+}
