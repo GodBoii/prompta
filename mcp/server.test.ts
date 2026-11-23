@@ -53,7 +53,7 @@ test('initialize negotiates the protocol version; tools/list works without an LL
   assert.equal(sent.length, 4, 'notifications get no reply');
   assert.equal(sent[0].result.protocolVersion, '2025-03-26');
   assert.equal(sent[1].result.protocolVersion, '2025-06-18');
-  assert.deepEqual(sent[2].result.tools.map((t: { name: string }) => t.name), ['improve_prompt', 'suggest_next_prompts']);
+  assert.deepEqual(sent[2].result.tools.map((t: { name: string }) => t.name), ['improve_prompt', 'suggest_next_prompts', 'review_skill']);
   assert.equal(sent[3].error.code, -32601);
 });
 
@@ -141,7 +141,7 @@ test('stdio server answers a real handshake with clean newline-delimited JSON on
   const lines = out.trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(lines.find((m) => m.id === 1).result.serverInfo.name, 'prompta');
   assert.equal(lines.find((m) => m.id === null).error.code, -32700);
-  assert.equal(lines.find((m) => m.id === 2).result.tools.length, 2);
+  assert.equal(lines.find((m) => m.id === 2).result.tools.length, 3);
 });
 
 test('installed by the app, the server follows Model & API and notices a change without a restart', async () => {
@@ -182,4 +182,98 @@ test('following the app, a cloud provider without a remembered key says how to f
   const state = { provider: 'anthropic', keychain_account: 'anthropic', model: 'claude-opus-5-5', base_url: '' };
   await assert.rejects(llmFromApp(state, {}, { keychain: () => '' }), /Remember in Keychain/);
   await assert.doesNotReject(llmFromApp(state, {}, { keychain: (account) => (account === 'anthropic' ? 'k' : '') }));
+});
+
+const SKILL_MD = `---
+name: summarizing-meetings
+description: Summarizes meeting notes into decisions and action items. Use when the user shares meeting notes.
+---
+
+# Summarizing meetings
+
+List every decision first. See references/a.md.
+`;
+/** An audit reply: every item the prompt lists passes, except the ones named, which fail with a quote. */
+const audit = (failing: string[] = []) => async (prompt: string) => {
+  const ids = [...prompt.matchAll(/^\d+\. \[([^\]]+)\]/gm)].map((m) => m[1]);
+  return JSON.stringify({ results: ids.map((id) => failing.includes(id)
+    ? { id, status: 'fail', quote: 'List every decision first.', reason: 'no owner is named', fix: 'Name the owner.' }
+    : { id, status: 'pass', quote: '', reason: 'seen', fix: '' }) });
+};
+
+test('review_skill reads the folder without secrets, binaries or dependencies and reports what fails', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'skill-'));
+  writeFileSync(join(dir, 'SKILL.md'), SKILL_MD);
+  mkdirSync(join(dir, 'references'));
+  writeFileSync(join(dir, 'references', 'a.md'), '# Owners\nEvery action item names its owner.');
+  writeFileSync(join(dir, '.env'), 'OPENAI_API_KEY=sk-secret-in-env-file');
+  writeFileSync(join(dir, 'server.pem'), 'PRIVATE KEY');
+  writeFileSync(join(dir, 'logo.png'), 'png');
+  writeFileSync(join(dir, 'blob.dat'), Buffer.from([1, 0, 2, 3]));
+  mkdirSync(join(dir, 'node_modules', 'x'), { recursive: true });
+  writeFileSync(join(dir, 'node_modules', 'x', 'index.js'), 'dependency code');
+  const prompts: string[] = [];
+  const reply = audit(['check:concrete-values', 'check:no-padding']);
+  const { sent, call } = harness(async (p) => { prompts.push(p); return reply(p); });
+  await call({ id: 1, method: 'tools/call', params: { name: 'review_skill', _meta: { progressToken: 't' }, arguments: { path: dir } } });
+  const result = sent.find((m) => m.id === 1)!.result;
+  assert.equal(result.isError, undefined);
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0], /references\/a\.md/);
+  assert.match(prompts[0], /Every action item names its owner/);
+  assert.doesNotMatch(prompts[0], /sk-secret-in-env-file|PRIVATE KEY|dependency code/);
+  const text: string = result.content[0].text;
+  assert.match(text, /^Verdict: revise/);
+  assert.match(text, /Required, failing \(1\):\n1\. \[check:concrete-values\][^\n]*\n {3}Where: "List every decision first\."\n {3}Why: no owner is named\n {3}Change: Name the owner\./);
+  assert.match(text, /Advice, failing \(1; does not change the verdict\):\n1\. \[check:no-padding\]/);
+  assert.match(text, /Read: SKILL\.md and 1 file\(s\) next to it\. Not read, so not checked: 2 file\(s\) that may hold secrets, 2 binary file\(s\)\./);
+  assert.equal(result.structuredContent.verdict, 'revise');
+  assert.deepEqual(result.structuredContent.files, ['references/a.md']);
+  assert.deepEqual(result.structuredContent.skipped, { secrets: 2, binaries: 2, overCap: 0 });
+  assert.ok(sent.some((m) => m.method === 'notifications/progress' && m.params.progressToken === 't'));
+
+  // The SKILL.md itself works as the path too; a clean skill passes.
+  const clean = harness(audit());
+  await clean.call({ id: 2, method: 'tools/call', params: { name: 'review_skill', arguments: { path: join(dir, 'SKILL.md') } } });
+  assert.match(clean.sent.find((m) => m.id === 2)!.result.content[0].text, /^Verdict: accept[\s\S]*Required: all pass\./);
+});
+
+test('review_skill takes the text and files instead of a path; bad input comes back as a tool error', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const prompts: string[] = [];
+  const reply = audit();
+  const { sent, call } = harness(async (p) => { prompts.push(p); return reply(p); });
+  await call({ id: 1, method: 'tools/call', params: { name: 'review_skill', arguments: {
+    skill: SKILL_MD, files: { 'references/a.md': 'owner rules', '../../etc/passwd': 'root', 'SKILL.md': 'dup' }, intent: 'decision logs', surface: 'claudeCode' } } });
+  const ok = sent.find((m) => m.id === 1)!.result;
+  assert.equal(ok.structuredContent.surface, 'claudeCode');
+  assert.deepEqual(ok.structuredContent.files, ['references/a.md'], 'a path outside the folder is dropped');
+  assert.match(prompts[0], /decision logs/);
+  assert.doesNotMatch(prompts[0], /root/);
+
+  const plugin = mkdtempSync(join(tmpdir(), 'plugin-'));
+  mkdirSync(join(plugin, 'skills', 'one'), { recursive: true });
+  writeFileSync(join(plugin, 'skills', 'one', 'SKILL.md'), SKILL_MD);
+  const bad = [
+    [{}, /Give "path"/],
+    [{ path: '/x', skill: SKILL_MD }, /not both/],
+    [{ path: 'relative/SKILL.md' }, /must be absolute/],
+    [{ path: join(plugin, 'missing') }, /Nothing at/],
+    [{ path: plugin }, /holds several skills[\s\S]*skills\/one/],
+    [{ skill: SKILL_MD, surface: 'cursor' }, /"surface" must be/],
+    [{ skill: SKILL_MD, files: ['a'] }, /"files" must be an object/],
+    [{ path: plugin, files: {} }, /"files" goes with "skill"/],
+  ] as const;
+  for (const [i, [args, error]] of bad.entries()) {
+    await call({ id: 10 + i, method: 'tools/call', params: { name: 'review_skill', arguments: args } });
+    const r = sent.find((m) => m.id === 10 + i)!;
+    assert.equal(r.result?.isError, true, `case ${i} is a tool error`);
+    assert.match(r.result.content[0].text, error);
+  }
+  assert.equal(prompts.length, 1, 'no bad input reaches the model');
 });

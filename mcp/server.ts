@@ -4,7 +4,9 @@ import { CAPABILITIES } from '../pipeline/types.ts';
  *
  *  Agents call it with their current conversation as context:
  *  - improve_prompt: rough request + context → ready prompt built by the Prompta pipeline;
- *  - suggest_next_prompts: context → a few ready next messages grounded in where the work stands.
+ *  - suggest_next_prompts: context → a few ready next messages grounded in where the work stands;
+ *  - review_skill: a SKILL.md (its path, or its text) → a verdict and what fails, checked against the official
+ *    skill rules. It reads; it never writes the file back.
  *
  *  LLM settings come from the environment (or .env.local in the repo root):
  *  PROMPTA_PROVIDER=ollama|openai|gemini, PROMPTA_MODEL, PROMPTA_API_KEY, PROMPTA_BASE_URL.
@@ -22,6 +24,11 @@ import { parseTarget } from '../pipeline/target.ts';
 import { apiKeyEnv, createLLM, isLocalHost, PROVIDERS } from '../pipeline/llm.ts';
 import type { Provider } from '../pipeline/llm.ts';
 import { suggestNextPrompts } from '../pipeline/suggest.ts';
+import { folderFiles, MAX_FILE_INPUT, MAX_REVIEW_FILES, readSkillFolder } from '../pipeline/skill-folder.ts';
+import type { SkillFolder } from '../pipeline/skill-folder.ts';
+import { reviewSkill } from '../pipeline/skill-review.ts';
+import type { ReviewFinding, SkillReviewResult } from '../pipeline/skill-review.ts';
+import type { SkillSurface } from '../pipeline/skill-rules.ts';
 import type { Catalog, LLM, PipelineResult } from '../pipeline/types.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,6 +81,26 @@ const TOOLS = [
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
+  {
+    name: 'review_skill',
+    title: 'Check an agent skill',
+    description:
+      'Check an existing agent skill (SKILL.md) against the official skill rules and the "before publishing" checklist: name, description, '
+      + 'triggering, concrete values, secrets, structure. Returns a verdict (accept, revise or reject) and each failing item with a quote, why and what to change. '
+      + 'Give `path` (absolute, the SKILL.md or its folder: the files next to it are read too, without secrets or binaries) or `skill` (the text) with optional `files`. '
+      + 'Read-only: it never changes the file. Show the findings to the user and fix them only if they ask.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Absolute path to the SKILL.md or the folder that holds it.' },
+        skill: { type: 'string', description: 'The SKILL.md text, when there is no path.' },
+        files: { type: 'object', additionalProperties: { type: 'string' }, description: 'With `skill`: the files next to it, by relative path (references/x.md → text).' },
+        intent: { type: 'string', description: 'What the skill is for, in the user\'s words. With it, the check also asks whether the skill covers that task.' },
+        surface: { type: 'string', enum: ['portable', 'claudeCode'], description: 'Where it must work: portable (any agent, the open standard) or claudeCode (may use Claude Code-only keys). Default: read from its frontmatter.' },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
 ];
 
 class ToolInputError extends Error {}
@@ -109,6 +136,44 @@ function formatImprove(result: PipelineResult): { text: string; structured: Json
   return {
     text: `Topic: ${result.brief.topic ?? result.brief.goal}\n\n${parts.join('\n\n')}`,
     structured: { topic: result.brief.topic ?? result.brief.goal, technique: result.choice.key, prompts, missing, warnings },
+  };
+}
+
+const quoted = (f: ReviewFinding) => `${f.quote ? `\n   Where: "${f.quote}"` : ''}${f.reason ? `\n   Why: ${f.reason}` : ''}${f.fix ? `\n   Change: ${f.fix}` : ''}`;
+
+function formatReview(r: SkillReviewResult, skipped?: SkillFolder['skipped']): { text: string; structured: Json } {
+  const fails = (severity: string) => r.findings.filter((f) => f.status === 'fail' && f.severity === severity);
+  const required = fails('required');
+  const advice = fails('advice');
+  const unchecked = r.findings.filter((f) => f.status === 'unchecked');
+  const meaning = { accept: 'ready to use', revise: 'fix the required items below', reject: 'the file breaks the skill format' }[r.verdict];
+  const out = [`Verdict: ${r.verdict} (${meaning}). Skill "${r.name || '?'}", checked as ${r.surface}.`];
+  if (r.check.errors.length) out.push(`Format errors:\n${r.check.errors.map((e) => `- ${e}`).join('\n')}`);
+  if (r.check.leftovers.length) out.push(`Unfilled template lines:\n${r.check.leftovers.map((e) => `- ${e}`).join('\n')}`);
+  out.push(required.length
+    ? `Required, failing (${required.length}):\n${required.map((f, i) => `${i + 1}. [${f.id}] ${f.text}${quoted(f)}`).join('\n')}`
+    : 'Required: all pass.');
+  if (advice.length) out.push(`Advice, failing (${advice.length}; does not change the verdict):\n${advice.map((f, i) => `${i + 1}. [${f.id}] ${f.text}${quoted(f)}`).join('\n')}`);
+  const notes = [...r.check.warnings, ...r.check.structure];
+  if (notes.length) out.push(`Notes:\n${notes.map((e) => `- ${e}`).join('\n')}`);
+  if (unchecked.length) out.push(`Not checked (the model gave no mark): ${unchecked.map((f) => f.id).join(', ')}`);
+  if (r.tests?.tasks?.length) out.push(`Its folder has ${r.tests.tasks.length} test task(s) in ${r.tests.from ?? 'evals/'}; Prompta's Skill tab runs them with and without the skill.`);
+  const left = skipped ? [
+    skipped.secrets && `${skipped.secrets} file(s) that may hold secrets`,
+    skipped.binaries && `${skipped.binaries} binary file(s)`,
+    skipped.overCap && `${skipped.overCap} file(s) past the ${MAX_REVIEW_FILES}-file cap`,
+  ].filter(Boolean) : [];
+  out.push(`Read: SKILL.md${Object.keys(r.files).length ? ` and ${Object.keys(r.files).length} file(s) next to it` : ''}.${left.length ? ` Not read, so not checked: ${left.join(', ')}.` : ''}`);
+  return {
+    text: out.join('\n\n'),
+    structured: {
+      verdict: r.verdict, name: r.name, surface: r.surface,
+      check: { valid: r.check.valid, errors: r.check.errors, warnings: r.check.warnings, leftovers: r.check.leftovers, structure: r.check.structure },
+      findings: r.findings.map(({ id, text, severity, status, quote, reason, fix, source_url }) => ({ id, text, severity, status, quote, reason, fix, ...(source_url ? { source_url } : {}) })),
+      files: Object.keys(r.files),
+      ...(skipped ? { skipped } : {}),
+      ruleSetVersion: r.ruleSetVersion,
+    },
   };
 }
 
@@ -153,6 +218,34 @@ export function createServer(deps: ServerDeps) {
       const text = suggestions.map((s, i) => `## ${i + 1}. ${s.title}\nWhy: ${s.why}\n\n${s.prompt}`).join('\n\n');
       return { content: [{ type: 'text', text }], structuredContent: { suggestions } };
     }
+    if (name === 'review_skill') {
+      const path = str(args, 'path');
+      const text = str(args, 'skill');
+      if (path?.trim() && text?.trim()) throw new ToolInputError('Give "path" or "skill", not both.');
+      if (!path?.trim() && !text?.trim()) throw new ToolInputError('Give "path" (the SKILL.md or its folder) or "skill" (its text).');
+      const surface = str(args, 'surface');
+      if (surface !== undefined && surface !== 'portable' && surface !== 'claudeCode') throw new ToolInputError('"surface" must be "portable" or "claudeCode".');
+      if (args.files !== undefined && (args.files === null || typeof args.files !== 'object' || Array.isArray(args.files))) {
+        throw new ToolInputError('"files" must be an object of relative path → text.');
+      }
+      let folder: SkillFolder | undefined;
+      if (path?.trim()) {
+        if (args.files !== undefined) throw new ToolInputError('"files" goes with "skill"; with "path" the folder is read.');
+        try { folder = readSkillFolder(path.trim()); } catch (e) { throw new ToolInputError((e as Error).message); }
+      }
+      const llm = await deps.getLLM();
+      progress(10, 'Checking the skill against the rules');
+      const result = await reviewSkill({
+        skill: folder ? folder.skill : text!.slice(0, MAX_FILE_INPUT),
+        files: folder ? folder.files : folderFiles(args.files),
+        ...(surface ? { surface: surface as SkillSurface } : {}),
+        intent: str(args, 'intent')?.slice(0, 4000),
+        llm,
+      });
+      progress(100, `Verdict: ${result.verdict}`);
+      const { text: out, structured } = formatReview(result, folder?.skipped);
+      return { content: [{ type: 'text', text: out }], structuredContent: structured };
+    }
     throw new RpcError(-32602, `Unknown tool: ${name}`);
   }
 
@@ -173,7 +266,7 @@ export function createServer(deps: ServerDeps) {
             protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
             capabilities: { tools: { listChanged: false } },
             serverInfo: SERVER_INFO,
-            instructions: 'Prompta writes prompts. Use suggest_next_prompts when the user asks what to do or say next; use improve_prompt to turn a rough request into a strong prompt. Always pass the relevant conversation as context.',
+            instructions: 'Prompta writes prompts and checks agent skills. Use suggest_next_prompts when the user asks what to do or say next; use improve_prompt to turn a rough request into a strong prompt; for both, pass the relevant conversation as context. Use review_skill to check a SKILL.md before it is shipped or when the user asks whether a skill is well made.',
           } });
           return;
         }

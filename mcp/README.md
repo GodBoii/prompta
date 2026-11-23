@@ -1,11 +1,14 @@
 # Prompta MCP server
 
-Lets any MCP-capable agent or chat client (Claude Code, Cursor, Cline, Claude Desktop, Codex…) call Prompta with the current conversation as context.
+Lets any MCP-capable agent or chat client (Claude Code, Cursor, Cline, Claude Desktop, Codex…) call Prompta with the current conversation as context, or have it check a skill.
 
 | Tool | Input | Returns |
 |---|---|---|
 | `suggest_next_prompts` | `context` (conversation), optional `goal`, `target`, `language`, `count` (1–5, default 3) | Ready-to-send next messages, each with a short title and why it fits the current state |
 | `improve_prompt` | `request` (rough wish or draft), optional `context`, `target` (`auto` · `claude` · `chatgpt` · `gemini` · `grok`), `variants` (1–3) | A structured prompt built by the Prompta pipeline: official provider rules for a named target, the technique catalog for `auto` |
+| `review_skill` | `path` (absolute: a SKILL.md or its folder) or `skill` (the text) with optional `files`; optional `intent` (what it is for), `surface` (`portable` · `claudeCode`) | A verdict (`accept` · `revise` · `reject`) and each failing item with a quote from the file, why and what to change, as in the app's Skill tab → Check. Read-only: the file is never changed |
+
+`review_skill` with a `path` reads the folder's text files too, the way the app reads a dropped folder: it skips dependencies, build output, lock files, binaries and files that usually hold secrets (`.env`, `*.pem`, `id_rsa`…), follows no symlinks, and keeps at most 64 files. The reply says what it left out, since those files were not checked. It is one model call; the verdict comes from the marks in code, not from the model, and there is no overall score.
 
 The server speaks MCP over stdio and has no dependencies beyond Node (it runs `.ts` directly, as the rest of the repo does).
 
@@ -30,7 +33,7 @@ Claude Code:
 claude mcp add prompta -e PROMPTA_MODEL=qwen3:8b -- node /absolute/path/to/prompta/mcp/server.ts
 ```
 
-Generations take tens of seconds on a local model; if the client times out, raise its tool timeout (for Claude Code: `MCP_TOOL_TIMEOUT=300000`).
+Generations take tens of seconds on a local model, and a skill check can take minutes on a slow one; if the client times out, raise its tool timeout (for Claude Code: `MCP_TOOL_TIMEOUT=300000`).
 
 Cursor (`~/.cursor/mcp.json`), Claude Desktop (`claude_desktop_config.json`) and most other clients:
 
@@ -46,7 +49,7 @@ Cursor (`~/.cursor/mcp.json`), Claude Desktop (`claude_desktop_config.json`) and
 }
 ```
 
-Then ask the agent things like "what should I ask next? use prompta" or "improve this prompt with prompta for Claude".
+Then ask the agent things like "what should I ask next? use prompta", "improve this prompt with prompta for Claude" or "check this skill with prompta".
 
 ## Development
 

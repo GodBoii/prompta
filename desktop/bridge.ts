@@ -33,6 +33,7 @@ import { generateAgent } from '../pipeline/agent.ts';
 import { AGENT_TARGETS } from '../pipeline/agent-rules.ts';
 import type { AgentTarget } from '../pipeline/agent-rules.ts';
 import type { Provider } from '../pipeline/llm.ts';
+import { folderFiles, MAX_FILE_INPUT } from '../pipeline/skill-folder.ts';
 import techniqueSources from '../catalog/source-links.json' with { type: 'json' };
 
 /** Bridge for the desktop UI: JSON on stdin → JSON on stdout. No arguments, so there is no quoting to get wrong. */
@@ -84,21 +85,6 @@ interface BridgeRequest {
   skillTests?: unknown;
   /** Fix a checked skill: { skill, files, surface?, intent?, problems: [{ id?, text, quote?, fix? }] }. */
   skillFix?: unknown;
-}
-
-/** A path inside the skill folder: relative, forward slashes, no part that starts with a dot (so no ..). */
-const SKILL_FOLDER_PATH = /^(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/;
-const MAX_REVIEW_FILES = 64;
-
-/** The files of a skill folder by path; a path outside the folder, SKILL.md itself or a non-text value is dropped. */
-function folderFiles(value: unknown): Record<string, string> {
-  const files: Record<string, string> = {};
-  if (!value || typeof value !== 'object') return files;
-  for (const [path, text] of Object.entries(value as Record<string, unknown>)) {
-    if (Object.keys(files).length >= MAX_REVIEW_FILES) break;
-    if (typeof text === 'string' && path !== 'SKILL.md' && SKILL_FOLDER_PATH.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
-  }
-  return files;
 }
 
 /** The skillTests request: the SKILL.md text and what it is for. */
@@ -160,8 +146,6 @@ function parseSkillEvals(value: unknown): {
   return { skill: obj.skill.slice(0, MAX_FILE_INPUT), files, tasks, ...(baseline ? { baseline } : {}) };
 }
 
-/** At most this much text per attached file reaches the bridge; the pipeline keeps less. */
-const MAX_FILE_INPUT = 1_000_000;
 
 function parseFiles(value: unknown): ProjectFile[] {
   if (value === undefined) return [];

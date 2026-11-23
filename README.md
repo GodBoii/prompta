@@ -57,7 +57,7 @@ Filtered out before selection: 80 techniques
 
 That run took 43 s. The output depends on the model, so yours will differ.
 
-MCP server for Claude Code (two tools: `improve_prompt` and `suggest_next_prompts`):
+MCP server for Claude Code (three tools: `improve_prompt`, `suggest_next_prompts` and `review_skill`):
 
 ```
 claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/mcp/server.ts
