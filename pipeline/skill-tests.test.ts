@@ -72,10 +72,10 @@ test('tasks for an existing skill are drawn from its SKILL.md; a stated purpose 
   await assert.rejects(writeSkillTests({ skill: ' ', llm }), /no SKILL\.md/);
 });
 
-test('a skill written from a task keeps its old tests prompt', () => {
+test('a skill written from a task draws its tests from the task, one reply each', () => {
   const prompt = buildTestsPrompt('x', 'Does x.', 'my task');
   assert.match(prompt, /It was written for this task: "my task"\n\nWrite, in English:/);
   assert.match(prompt, /Draw them from the task's own rules/);
   assert.ok(!prompt.includes('<skill>'));
-  assert.ok(!prompt.includes('one reply'));
+  assert.match(prompt, /answered in one reply, with no tools/);
 });

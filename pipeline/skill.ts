@@ -179,8 +179,8 @@ ${draft}`;
 /** The SKILL.md an existing skill's test tasks are drawn from goes to the model up to this size. */
 const SKILL_SOURCE_CAP = 30_000;
 
-/** The tasks for an existing skill run as one reply with no tools (skill-eval.ts): a task that needs a script run
- *  or files written would fail with and without the skill alike and show nothing. */
+/** Test tasks run as one reply with no tools (skill-eval.ts), for a new skill and an existing one alike: a task that
+ *  needs a site opened, a script run or files written fails with and without the skill and shows nothing. */
 const ONE_REPLY = `
   Each task is answered in one reply, with no tools: nothing is run, no file is created or read from disk. Where
   the skill runs scripts or writes files, ask for the part an answer itself shows (the plan, the draft, the
@@ -205,7 +205,7 @@ Write, in English:
 - three test tasks: realistic requests the skill should handle, each with what a good result looks like and three
   to six expectations a reviewer can check as pass or fail by reading the output ("Lists every decision with its
   owner", "Does not invent a deadline"). Draw them from the ${skill === undefined ? 'task' : 'skill'}'s own rules, numbers and failure cases. A task
-  that needs an input file describes the input inside the prompt instead.${skill === undefined ? '' : ONE_REPLY}
+  that needs an input file describes the input inside the prompt instead.${ONE_REPLY}
 Return only JSON:
 {"trigger":["three requests that should load the skill; one says it in other words, without its key terms"],"skip":["two near misses: they sound related but belong to another tool or skill"],"tasks":[{"prompt":"the request","expected_output":"what a good result looks like","expectations":["a checkable statement"]}]}`;
 }
