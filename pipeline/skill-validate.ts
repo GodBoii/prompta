@@ -56,7 +56,8 @@ function unquote(value: string): string {
   return quoted ? quoted[2] : value.replace(/\s+#.*$/, '');
 }
 
-export function validateSkill(markdown: string, surface: SkillSurface): SkillCheck {
+/** `shipped`: paths of the files that go into the skill folder next to SKILL.md (references/…, scripts/…). */
+export function validateSkill(markdown: string, surface: SkillSurface, shipped: readonly string[] = []): SkillCheck {
   const errors: string[] = [];
   const warnings: string[] = [];
   const parsed = readFrontmatter(markdown.trimStart());
@@ -89,7 +90,7 @@ export function validateSkill(markdown: string, surface: SkillSurface): SkillChe
   else {
     if (/[<>]/.test(description)) errors.push('description cannot contain angle brackets (< or >).');
     if (description.length > 1024) errors.push(`description is ${description.length} characters; the maximum is 1024.`);
-    if (!/\bwhen\b/i.test(description)) warnings.push('description does not say when to use the skill ("Use when ...").');
+    if (!/\bwhen\b|\buse (?:it |this )?(?:for|on|to|with)\b/i.test(description)) warnings.push('description does not say when to use the skill ("Use when ...").');
     if (/^(I|You)\b/.test(description)) warnings.push('description should be in the third person ("Extracts ...").');
   }
   const listing = description.length + (fields.get('when_to_use') ?? '').trim().length;
@@ -99,7 +100,12 @@ export function validateSkill(markdown: string, surface: SkillSurface): SkillChe
   if (compatibility.length > 500) errors.push(`compatibility is ${compatibility.length} characters; the maximum is 500.`);
 
   const files = [...new Set(body.match(/\b(?:scripts|references|reference|assets)\/[\w./-]*\w/g) ?? [])];
-  if (files.length) warnings.push(`Ship these files next to SKILL.md or remove the mentions: ${files.join(', ')}.`);
+  const missing = files.filter((f) => !shipped.includes(f));
+  if (missing.length) warnings.push(`Ship these files next to SKILL.md or remove the mentions: ${missing.join(', ')}.`);
+  // A shipped file SKILL.md never names is never read or run: a structure problem, so the repair pass adds it.
+  const unmentioned = shipped.filter((f) => !files.includes(f)).map((f) => f.startsWith('scripts/')
+    ? `SKILL.md never mentions ${f}, which ships with the skill. List it under "## Scripts" with its command, and make the validation step run it on the finished output.`
+    : `SKILL.md never mentions ${f}, which ships with the skill: say in the step that needs it when to read it.`);
 
   errors.push(...fenceErrors(body));
 
@@ -109,7 +115,7 @@ export function validateSkill(markdown: string, surface: SkillSurface): SkillChe
 
   const leftovers = skeletonLeftovers(body);
   if (leftovers.length) warnings.push(`Unfilled template lines: ${leftovers.map((l) => `"${l}"`).join(', ')}.`);
-  const structure = [...structureProblems(body), ...meaningProblems(description, body)];
+  const structure = [...unmentioned, ...structureProblems(body), ...meaningProblems(description, body)];
   warnings.push(...structure);
   const placeholders = (body.match(PLACEHOLDER) ?? []).length;
   if (placeholders) warnings.push(`${placeholders} «INSERT HERE» placeholder${placeholders === 1 ? '' : 's'} to fill in.`);
@@ -178,10 +184,50 @@ function foreignText(text: string): string[] {
   return [...new Set(plain.match(/[^\s\p{Script=Latin}\p{N}\p{P}\p{S}\p{M}]+(?:\s+[^\s\p{Script=Latin}\p{N}\p{P}\p{S}\p{M}]+)*/gu) ?? [])];
 }
 
+/** Text outside code blocks, inline code and quotes: what the skill tells the agent in its own words. */
+function proseOnly(text: string): string {
+  return text
+    .replace(/^ {0,3}(`{3,})[\s\S]*?^ {0,3}\1/gm, '')
+    .replace(/`[^`\n]*`/g, '')
+    .replace(/"[^"\n]*"|«[^»\n]*»|“[^”\n]*”/g, '');
+}
+
+/** A path written with backslashes ("scripts\check.py", "C:\tools"): it breaks on macOS and Linux. */
+const WINDOWS_PATH = /(?:^|[\s`'"(])((?:[A-Za-z]:\\|\.{1,2}\\)[\w .\\-]*|[\w.-]+\\[\w.-]+(?:\\[\w.-]+)*\.[A-Za-z]{1,5})(?=$|[\s`'"),;:])/m;
+/** An instruction that changes on a date ("until March 2026", "after 2025"): it goes stale without anyone noticing. */
+const DATED = /\b(?:until|before|after|since|starting|from|as of|by the end of)\s+(?:(?:early|mid|late)[- ])?(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(?:\d{1,2},?\s+)?|Q[1-4]\s+)?(?:19|20)\d{2}\b/i;
+/** "the bigquery_schema tool": an MCP tool named without its server. */
+const BARE_TOOL = /(?<![:\w])`?([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`?\s+(?:MCP\s+)?tool\b/g;
+
+/** The description should open with what the skill does, in the third person: "Extracts", "Writes", "Processes". */
+function descriptionOpening(description: string): string | null {
+  const first = description.trim().match(/^[A-Za-z]+/)?.[0] ?? '';
+  if (!first) return null;
+  return /^[A-Z][a-z]*[^s]s$|^[A-Z][a-z]*(?:es|ies)$/.test(first) ? null : first;
+}
+
 /** What the structure checks cannot see: mixed languages, sections that only repeat a step, vague stand-ins for
- *  values, and an irreversible step with nothing guarding it. Each problem sends the draft to the repair pass. */
+ *  values, an irreversible step with nothing guarding it, and the guide's description, path, date and MCP rules.
+ *  Each problem sends the draft to the repair pass. */
 export function meaningProblems(description: string, body: string): string[] {
   const problems: string[] = [];
+  const opening = description.trim() ? descriptionOpening(description) : null;
+  if (opening) {
+    problems.push(`description starts with "${opening}". Open with what the skill does, in the third person ("Extracts …", "Writes …"), then when to use it.`);
+  }
+  const prose = proseOnly(body);
+  const windowsPath = body.match(WINDOWS_PATH);
+  if (windowsPath) {
+    problems.push(`"${windowsPath[1].trim()}" uses backslashes. Write paths with forward slashes ("scripts/check.py"): backslashes break on macOS and Linux.`);
+  }
+  const dated = prose.match(DATED);
+  if (dated) {
+    problems.push(`"${dated[0]}" makes an instruction depend on a date, and it goes stale unnoticed. Say what to do now; keep the old way, if needed, under "## Old patterns".`);
+  }
+  const bare = [...new Set([...prose.matchAll(BARE_TOOL)].map((m) => m[1]))];
+  if (bare.length) {
+    problems.push(`MCP tool${bare.length > 1 ? 's' : ''} named without a server: ${bare.map((t) => `"${t}"`).join(', ')}. Write the full name, ServerName:tool_name (e.g. "BigQuery:${bare[0]}"), or «INSERT HERE: MCP server» when the task does not name the server.`);
+  }
   const foreign = [...foreignText(description), ...foreignText(body)];
   if (foreign.length) {
     problems.push(`Not in English: ${foreign.slice(0, 3).map((f) => `"${f}"`).join(', ')}. Write the whole file in English; only a trigger phrase quoted in the description keeps the user's language.`);
@@ -189,7 +235,7 @@ export function meaningProblems(description: string, body: string): string[] {
   for (const { heading, text } of sections(body)) {
     if (SKELETON_SECTIONS.test(heading)) continue;
     const lines = text.split(/\r?\n/).filter((line) => line.trim());
-    if (lines.length === 1) {
+    if (lines.length === 1 && !/\breferences\/\S+\.md\b/.test(lines[0])) {
       problems.push(`"## ${heading}" holds one line. Fold it into its Workflow step, or give the section what the step does not say (settings, numbers, conditions).`);
     }
   }

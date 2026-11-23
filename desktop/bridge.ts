@@ -17,6 +17,8 @@ import { generateManualPrompt } from '../pipeline/manual.ts';
 import { generateBrief, parseBrief } from '../pipeline/brief.ts';
 import { settleWithLimit } from '../pipeline/limit.ts';
 import { generateSkill } from '../pipeline/skill.ts';
+import type { SkillEvalTask } from '../pipeline/skill.ts';
+import { runSkillEvals } from '../pipeline/skill-eval.ts';
 import { generateClarify, parseClarify } from '../pipeline/clarify.ts';
 import type { ClarifyKind } from '../pipeline/clarify.ts';
 import type { SkillSurface } from '../pipeline/skill-rules.ts';
@@ -70,6 +72,27 @@ interface BridgeRequest {
   agent?: AgentTarget;
   /** Project files read by the UI, used as reference next to the request in every mode. */
   files?: unknown;
+  /** Run a generated skill's test tasks with and without it: { skill, files, tasks }. */
+  skillEvals?: unknown;
+}
+
+/** The skillEvals request: SKILL.md text, the files next to it, and the test tasks, each checked for shape. */
+function parseSkillEvals(value: unknown): { skill: string; files: Record<string, string>; tasks: SkillEvalTask[] } {
+  const obj = value as Record<string, unknown> | null;
+  if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillEvals needs the SKILL.md text.');
+  const files: Record<string, string> = {};
+  if (obj.files && typeof obj.files === 'object') {
+    for (const [path, text] of Object.entries(obj.files as Record<string, unknown>)) {
+      if (typeof text === 'string' && /^(?:references|scripts|assets)\/[\w.-]+$/.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
+    }
+  }
+  const tasks = (Array.isArray(obj.tasks) ? obj.tasks : []).flatMap((t): SkillEvalTask[] => {
+    const item = t as Record<string, unknown> | null;
+    if (!item || typeof item.prompt !== 'string' || !Array.isArray(item.expectations)) return [];
+    const expectations = item.expectations.filter((e): e is string => typeof e === 'string' && e.trim() !== '');
+    return expectations.length ? [{ prompt: item.prompt, expected_output: typeof item.expected_output === 'string' ? item.expected_output : '', expectations }] : [];
+  });
+  return { skill: obj.skill.slice(0, MAX_FILE_INPUT), files, tasks };
 }
 
 /** At most this much text per attached file reaches the bridge; the pipeline keeps less. */
@@ -157,6 +180,16 @@ async function main() {
     return { questions: brief.questions ?? [], assumptions: brief.assumptions };
   };
 
+  if (req.skillEvals !== undefined) {
+    const evals = parseSkillEvals(req.skillEvals);
+    onProgress?.(5, 'Running the test tasks with and without the skill');
+    const result = await runSkillEvals({
+      ...evals, llm,
+      onProgress: (done, total) => onProgress?.(5 + Math.round((90 * done) / total), `Test tasks: ${done} of ${total} calls`),
+    });
+    reply({ ok: true, skillEvals: { ...result, usage: usage() } });
+    return;
+  }
   if ([req.skill, req.instructions, req.agent].filter((v) => v !== undefined).length > 1) {
     throw new Error('Choose one of a skill, project instructions or an agent.');
   }

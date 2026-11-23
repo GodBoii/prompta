@@ -86,6 +86,23 @@ class AgentModeTest(unittest.TestCase):
         w.mode_switch.set_mode(PROMPT_MODE)
         self.assertFalse(w.target_selector.isHidden())
 
+    def test_each_mode_keeps_its_own_request_text(self):
+        w = self.window
+        w.mode_switch.set_mode(PROMPT_MODE)
+        w.thoughts.setPlainText('a prompt about tea')
+        w.mode_switch.set_mode(INSTRUCTIONS_MODE)
+        self.assertEqual(w.thoughts.toPlainText(), '', 'Project does not get the prompt request')
+        w.thoughts.setPlainText('a summarization library')
+        w.mode_switch.set_mode(AGENT_MODE)
+        self.assertEqual(w.thoughts.toPlainText(), '')
+        w.mode_switch.set_mode(PROMPT_MODE)
+        self.assertEqual(w.thoughts.toPlainText(), 'a prompt about tea')
+        w.mode_switch.set_mode(INSTRUCTIONS_MODE)
+        self.assertEqual(w.thoughts.toPlainText(), 'a summarization library')
+        w.clear_workspace()
+        w.mode_switch.set_mode(PROMPT_MODE)
+        self.assertEqual(w.thoughts.toPlainText(), '', 'New clears every mode')
+
     def test_request_carries_only_the_agent_target(self):
         w = self.window
         w.mode_switch.set_mode(AGENT_MODE)

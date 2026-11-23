@@ -36,6 +36,7 @@ from result_view import (
     note_chip,
     spec_text,
     split_warnings,
+    UnderlineTabBar,
 )
 from settings_ui import field_label
 from theme import PROMPT_TARGETS, ROOT, is_official_source
@@ -450,6 +451,7 @@ class ResultColumn(QScrollArea):
 
         tabs = QTabWidget()
         tabs.setObjectName("variantTabs")
+        tabs.setTabBar(UnderlineTabBar())  # after the name: the bar takes its #variantTabs style when added
         tabs.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)  # paint the card behind the tab row too
         tabs.tabBar().setDrawBase(False)
         # Names are short (≤24 characters); eliding cut them because the bold selected tab measures wider.

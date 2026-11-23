@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from contextlib import closing
 import sqlite3
 from datetime import datetime, timedelta
@@ -32,13 +33,29 @@ def retention_from_env() -> tuple[int, int]:
     return _env_int('PROMPTA_HISTORY_MAX', DEFAULT_MAX_ENTRIES), max(0, _env_int('PROMPTA_HISTORY_DAYS', 0))
 
 
+TITLE_MAX = 80  # a history row's title; the whole request stays in the tooltip and in search
+
+
+def short_title(text: str) -> str:
+    """The first sentence, cut at a word within TITLE_MAX characters: a long request is not a title."""
+    text = ' '.join(text.split())
+    first = re.split(r'(?<=[.!?])\s', text, maxsplit=1)[0]
+    if len(first) <= TITLE_MAX:
+        return first
+    cut = first[: TITLE_MAX - 1]
+    if ' ' in cut:
+        cut = cut.rsplit(' ', 1)[0]
+    return cut.rstrip(' ,;:—–-') + '…'
+
+
 def history_topic(thoughts: str, payload: dict, fallback: str = "Saved prompt") -> str:
-    """Use the model's topic; preserve complete wording for older saved results."""
+    """The model's topic; without one (Skill, Project, Subagent, older results) the goal or the request,
+    shortened to a title."""
     brief = payload.get('brief')
     brief = brief if isinstance(brief, dict) else {}
     for text in (brief.get('topic'), payload.get('topic'), brief.get('goal'), thoughts, fallback):
         if isinstance(text, str) and text.strip():
-            return ' '.join(text.split())
+            return short_title(text)
     return "Saved prompt"
 
 

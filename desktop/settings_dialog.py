@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from controls import BackgroundWidget, Dropdown
-from result_view import CONTROL_HEIGHT
+from result_view import CONTROL_HEIGHT, UnderlineTabBar, spaced_capitals
 from settings_ui import SECTION_GAP
 from widgets import title_font
 
@@ -72,6 +72,8 @@ class SettingsDialog(QDialog):
         self.tabs = QTabWidget()
         self.setObjectName("settingsDialog")
         self.tabs.setObjectName("settingsTabs")
+        # The chosen section underlined, as in the main window; 22 = the tab's right margin in app.qss.
+        self.tabs.setTabBar(UnderlineTabBar(gap_right=22))
         self.tabs.setAccessibleName("Settings sections")
         bar = self.tabs.tabBar()
         assert bar is not None
@@ -79,6 +81,7 @@ class SettingsDialog(QDialog):
         bar.setExpanding(False)
         bar.setElideMode(Qt.TextElideMode.ElideNone)
         bar.setUsesScrollButtons(False)
+        spaced_capitals(bar)  # as the main window's mode tabs
         self.tabs.currentChanged.connect(self._tab_changed)
         outer.addWidget(self.tabs, 1)
         outer.addSpacing(SECTION_GAP - outer.spacing())  # the Done row stands apart like a section

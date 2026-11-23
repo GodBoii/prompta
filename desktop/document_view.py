@@ -8,7 +8,7 @@ from collections.abc import Callable
 from html import escape
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QLabel, QLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from result_column import Wordmark, brief_card
 from result_view import Disclosure, muted_label
@@ -90,6 +90,7 @@ class DocumentView(QScrollArea):
         on_save: Callable[[], None],
         source_thoughts: str | None = None,
         extras: list[QWidget] | None = None,
+        more_actions: list[tuple[str, str, Callable[[], None]]] | None = None,
     ) -> None:
         """Title, status line, check notes, the editable file, the save link, `extras`, the rules and the usage;
         the questions and assumptions it was written on go to the window as a card."""
@@ -125,10 +126,17 @@ class DocumentView(QScrollArea):
         self.editor.textChanged.connect(self._on_edited)
         self.output_layout.addWidget(self.editor)
 
-        save = text_link(save_label)
-        save.setToolTip(save_tip)
-        save.clicked.connect(on_save)
-        self.output_layout.addWidget(save, 0, Qt.AlignmentFlag.AlignLeft)
+        row = QWidget()  # a widget, not a bare layout, so clear() removes it with the rest
+        actions = QHBoxLayout(row)
+        actions.setContentsMargins(0, 0, 0, 0)
+        actions.setSpacing(16)
+        for caption, tip, callback in [(save_label, save_tip, on_save), *(more_actions or [])]:
+            link = text_link(caption)
+            link.setToolTip(tip)
+            link.clicked.connect(lambda _checked=False, run=callback: run())
+            actions.addWidget(link)
+        actions.addStretch(1)
+        self.output_layout.addWidget(row)
         for extra in extras or []:
             self.output_layout.addWidget(extra)
 

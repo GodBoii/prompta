@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import sources from '../skill_rules/sources.json' with { type: 'json' };
 import { generateSkill } from './skill.ts';
+import { runSandboxed } from './skill-script.ts';
 import { loadSkillRules } from './skill-rules.ts';
 import type { LLM } from './types.ts';
 
@@ -11,7 +14,7 @@ const good = '```markdown\n---\nname: summarizing-meetings\ndescription: Summari
 
 const REVIEW = /^You review a SKILL\.md/;
 const TESTS = /^A skill named /;
-const TEST_REPLY = '{"trigger":["summarize these notes","what did we decide in the call?","owners from this meeting"],"skip":["write meeting notes","book a meeting"]}';
+const TEST_REPLY = '{"trigger":["summarize these notes","what did we decide in the call?","owners from this meeting"],"skip":["write meeting notes","book a meeting"],"tasks":[{"prompt":"Summarize: Ann will ship on Friday.","expected_output":"One decision with its owner.","expectations":["Names Ann as owner","Keeps Friday"]},{"prompt":"no checks","expectations":[]},"junk"]}';
 
 /** Draft and repair answers in order; the review hands the draft back unchanged unless a review reply is given,
  *  and the test-request call gets TEST_REPLY. prompts and options hold every call; main() the draft and repair. */
@@ -70,7 +73,13 @@ test('a valid draft: draft, review, test requests; fences are removed; the task 
   assert.equal(result.check.valid, true);
   assert.equal(result.repaired, false);
   assert.equal(result.reviewed, false);
-  assert.deepEqual(result.tests, { trigger: ['summarize these notes', 'what did we decide in the call?', 'owners from this meeting'], skip: ['write meeting notes', 'book a meeting'] });
+  // Test tasks become evals/evals.json; a task without checkable expectations, or not an object, is dropped.
+  assert.deepEqual(result.tests, {
+    trigger: ['summarize these notes', 'what did we decide in the call?', 'owners from this meeting'],
+    skip: ['write meeting notes', 'book a meeting'],
+    tasks: [{ prompt: 'Summarize: Ann will ship on Friday.', expected_output: 'One decision with its owner.', expectations: ['Names Ann as owner', 'Keeps Friday'] }],
+  });
+  assert.match(prompts[2], /three test tasks/);
 });
 
 test('an invalid draft gets exactly one repair pass with the errors', async () => {
@@ -133,4 +142,108 @@ test('test requests are optional: a broken answer leaves the file as it is', asy
   const result = await generateSkill({ thoughts: 'notes', llm });
   assert.equal(result.tests, undefined);
   assert.equal(result.check.valid, true);
+});
+
+const SCRIPT = /^Decide whether this skill needs a script/;
+/** Exits 1 when a line holds a move shorter than 2.8 s, 0 otherwise, 2 when the file cannot be read. */
+const CHECKER = [
+  'import argparse', 'import sys', '', 'MIN_SECONDS = 2.8  # the task', '', '',
+  'def main() -> int:', '    parser = argparse.ArgumentParser()', '    parser.add_argument("path")', '    args = parser.parse_args()',
+  '    try:', '        lines = open(args.path, encoding="utf-8").read().split()', '    except OSError as e:',
+  '        print(e, file=sys.stderr)', '        return 2',
+  '    bad = [x for x in lines if float(x) < MIN_SECONDS]', '    for x in bad:', '        print(f"{x} s is shorter than {MIN_SECONDS} s")',
+  '    return 1 if bad else 0', '', '', 'if __name__ == "__main__":', '    sys.exit(main())',
+].join('\n');
+const scriptReply = (extra: Record<string, unknown> = {}) => JSON.stringify({
+  needed: true, path: 'scripts/check_timing.py', purpose: 'Checks every move lasts at least 2.8 s.',
+  run: 'python3 scripts/check_timing.py <timeline.txt>', code: CHECKER,
+  example_name: 'timeline.txt', pass_example: '3.0\n2.9', fail_example: '3.0\n1.5', ...extra,
+});
+
+/** A run with a script answer: draft and review hand back `draft`, the script call gets `script`. */
+function scripted(script: string, draft = good): { llm: LLM; prompts: string[] } {
+  const prompts: string[] = [];
+  const llm: LLM = async (prompt) => {
+    prompts.push(prompt);
+    if (SCRIPT.test(prompt)) return script;
+    if (TESTS.test(prompt)) return TEST_REPLY;
+    return draft;
+  };
+  return { llm, prompts };
+}
+
+const sandboxed = process.platform === 'darwin';
+
+test('a task with a rule-based check gets a script, tried on its examples, written beside the draft and added by the review', async () => {
+  const withScript = good.replace('List decisions first.', 'List decisions first.\n\n## Scripts\n\n- **scripts/check_timing.py**: checks durations. Run: `python3 scripts/check_timing.py <timeline.txt>`');
+  const { llm, prompts } = scripted(scriptReply(), withScript);
+  const result = await generateSkill({ thoughts: 'check that every camera move lasts at least 2.8 s', llm });
+  assert.match(prompts[0], SCRIPT);
+  assert.match(prompts[0], /exit 0 on the first and 1 on the second/);
+  assert.doesNotMatch(prompts[1], /A script ships/, 'the draft does not wait for the script');
+  assert.match(prompts[2], /scripts\/check_timing\.py: Checks every move lasts at least 2\.8 s\. Run: `python3 scripts\/check_timing\.py <timeline\.txt>`/);
+  assert.match(prompts[2], /shipped script given below[\s\S]*scripts\/check_timing\.py/);
+  assert.deepEqual(Object.keys(result.files ?? {}), ['scripts/check_timing.py']);
+  assert.ok(result.files?.['scripts/check_timing.py'].startsWith('import argparse'));
+  assert.ok(!result.check.warnings.some((w) => /never mentions|dropped/.test(w)), result.check.warnings.join(' | '));
+  if (!sandboxed) assert.match(result.check.warnings.join(' '), /was not tried on its examples/);
+});
+
+test('a review that leaves the script out gets the repair pass that adds it', async () => {
+  const prompts: string[] = [];
+  const fixed = good.replace('List decisions first.', 'List decisions first.\n\n## Scripts\n\n- **scripts/check_timing.py**: run `python3 scripts/check_timing.py <timeline.txt>`');
+  const llm: LLM = async (prompt) => {
+    prompts.push(prompt);
+    if (SCRIPT.test(prompt)) return scriptReply();
+    if (TESTS.test(prompt)) return TEST_REPLY;
+    return prompt.startsWith('This SKILL.md failed validation') ? fixed : good;
+  };
+  const result = await generateSkill({ thoughts: 'check that every camera move lasts at least 2.8 s', llm });
+  assert.equal(result.repaired, true);
+  assert.match(prompts.find((p) => p.startsWith('This SKILL.md failed'))!, /never mentions scripts\/check_timing\.py[\s\S]*## Scripts/);
+  assert.match(result.skill, /scripts\/check_timing\.py/);
+});
+
+test('a script that misjudges its own examples is dropped, and the user is told why', { skip: !sandboxed }, async () => {
+  const lenient = CHECKER.replace('MIN_SECONDS = 2.8', 'MIN_SECONDS = 0.5');
+  const run = scripted(scriptReply({ code: lenient }));
+  const result = await generateSkill({ thoughts: 'check that every camera move lasts at least 2.8 s', llm: run.llm });
+  assert.equal(result.files, undefined);
+  assert.match(result.check.warnings.join(' '), /check script scripts\/check_timing\.py was dropped: it exited 0 on the input that breaks a rule/);
+  assert.doesNotMatch(run.prompts[2], /A script ships with this skill/);
+});
+
+test('no script: a task without a check skips the call; a broken, unsafe or invalid script is dropped', async () => {
+  for (const thoughts of ['summarize my meeting notes', 'check my spelling as I write']) {
+    const plain = scripted(scriptReply());
+    assert.equal((await generateSkill({ thoughts, llm: plain.llm })).files, undefined, thoughts);
+    assert.ok(!plain.prompts.some((p) => SCRIPT.test(p)), thoughts);
+  }
+  for (const reply of ['not json', '{"needed":false}', scriptReply({ code: 'def broken(:\n' }), scriptReply({ code: 'import subprocess\nsubprocess.run(["rm", "x"])' }),
+    scriptReply({ path: '../check.py' }), scriptReply({ path: 'scripts/check.sh' }), scriptReply({ fail_example: '' })]) {
+    const run = scripted(reply);
+    const result = await generateSkill({ thoughts: 'validate that the invoice JSON has the required fields', llm: run.llm });
+    assert.ok(run.prompts.some((p) => SCRIPT.test(p)));
+    assert.equal(result.files, undefined, reply.slice(0, 60));
+    assert.doesNotMatch(run.prompts[2], /A script ships with this skill/);
+  }
+});
+
+test('the sandbox: no writes outside its folder, no network, no child processes', { skip: !sandboxed }, () => {
+  const outside = join(tmpdir(), `prompta-escape-${process.pid}.txt`);
+  assert.equal(runSandboxed(`open(${JSON.stringify(outside)}, "w").write("x")`, 'in.txt', '')?.status, 1);
+  assert.ok(!existsSync(outside));
+  assert.equal(runSandboxed('import socket\nsocket.create_connection(("1.1.1.1", 53), 2)', 'in.txt', '')?.status, 1);
+  assert.equal(runSandboxed('import os\nos._exit(0 if os.fork() else 0)', 'in.txt', '')?.status, 1);
+  assert.equal(runSandboxed('open("out.txt", "w").write("ok")\nprint(open("in.txt").read())', 'in.txt', 'hi')?.output, 'hi');
+});
+
+test('a draft past 400 lines comes back split: topic sections in references/, a pointer in SKILL.md', async () => {
+  const topic = Array.from({ length: 420 }, (_, i) => `- Owner rule ${i}.`).join('\n');
+  const longDraft = good.replace('List decisions first.', `List decisions first.\n\n## Owners\n\n${topic}`);
+  const result = await generateSkill({ thoughts: 'notes', llm: scripted('', longDraft).llm });
+  assert.deepEqual(Object.keys(result.files ?? {}), ['references/owners.md']);
+  assert.match(result.skill, /## Owners\n\nRead \[references\/owners\.md\]\(references\/owners\.md\)/);
+  assert.ok(!result.skill.includes('Owner rule 0'));
+  assert.ok(!result.check.warnings.some((w) => /Ship these files|lines; keep it under/.test(w)), result.check.warnings.join(' | '));
 });

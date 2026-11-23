@@ -21,7 +21,7 @@ from settings_ui import field_label
 from mcp_settings import McpSettingsWidget
 
 from PyQt6.QtCore import QSize, Qt, QTimer
-from PyQt6.QtGui import QColor, QPalette, QIcon, QKeySequence, QShortcut
+from PyQt6.QtGui import QColor, QIcon, QKeySequence, QPalette, QShortcut, QTextCursor
 from PyQt6.QtWidgets import (
     QApplication,
     QFrame,
@@ -296,6 +296,8 @@ class PromptaWindow(QMainWindow):
         self.assumptions_slot.setContentsMargins(0, 6, 0, 0)
         box.addLayout(self.assumptions_slot)
         self.mode_cards: dict[str, QWidget | None] = {}  # each mode keeps its own card; only the current one shows
+        self.mode_drafts: dict[str, str] = {}  # each mode keeps its own request text; only the current one shows
+        self._shown_mode = PROMPT_MODE
 
         box.addSpacing(4)
 
@@ -406,6 +408,8 @@ class PromptaWindow(QMainWindow):
         request_text = lambda: self.thoughts.toPlainText().strip()  # noqa: E731
         self.skill_view = SkillView(request_text)
         self.skill_view.textEdited.connect(lambda text: self.history.prompt_edited(0, text))
+        self.skill_view.fileEdited.connect(self.history.prompt_edited)  # references/ and scripts/ edits, by path order
+        self.skill_view.evalsRequested.connect(self.run_skill_evals)
         self.skill_view.hide()
         box.addWidget(self.skill_view, 1)
         self.instructions_view = InstructionsView(request_text)
@@ -505,6 +509,7 @@ class PromptaWindow(QMainWindow):
             self.worker.cancel()
         self.thoughts.stop_dictation()
         self.thoughts.clear()
+        self.mode_drafts.clear()  # New clears every mode's result, so every mode's request too
         self.attachments.clear()
         self.thoughts.setToolTip("")
         self._active_thoughts = ""
@@ -588,6 +593,7 @@ class PromptaWindow(QMainWindow):
     def _apply_mode(self, mode: str) -> None:
         """File modes (Skill, Project, Agent) swap the prompt controls and result; each keeps its state."""
         prompt = mode == PROMPT_MODE
+        self._swap_draft(mode)
         for widget in (self.target_selector, self.runs_in_label, self.execution_profile, self.technique_panel):
             widget.setVisible(prompt)
         for card_mode, card in self.mode_cards.items():
@@ -608,6 +614,19 @@ class PromptaWindow(QMainWindow):
         self.thoughts.setPlaceholderText(placeholder(mode))
         self._sync_build_label()
         self._fit_input_column()
+
+    def _swap_draft(self, mode: str) -> None:
+        """The request box shows the text typed in `mode`: the one being left keeps its own for when it comes back."""
+        if mode == self._shown_mode:
+            return
+        self.thoughts.stop_dictation()  # dictation goes on into the request it was started in, not the next one
+        self.mode_drafts[self._shown_mode] = self.thoughts.toPlainText()
+        self._shown_mode = mode
+        # Not an edit: the files' "read whole / outline" labels from the last run still hold.
+        self.thoughts.textChanged.disconnect(self.attachments.forget_uses)
+        self.thoughts.setPlainText(self.mode_drafts.pop(mode, ""))
+        self.thoughts.textChanged.connect(self.attachments.forget_uses)
+        self.thoughts.moveCursor(QTextCursor.MoveOperation.End)
 
     def _files_field(self) -> dict:
         """The attached project files for the bridge; no field at all when none are attached."""
@@ -640,6 +659,42 @@ class PromptaWindow(QMainWindow):
         self.worker.progress.connect(self.on_progress)
         self.worker.finished_ok.connect(self.on_finished)
         self.worker.start()
+
+    def run_skill_evals(self, request: dict) -> None:
+        """The skill's test tasks, each with and without the skill, on the model in Settings."""
+        if self._running():
+            return
+        generator, missing = self.generator.request()
+        if missing:
+            self.status.setText(missing)
+            return
+        self._set_running(True)
+        self.generation_progress.setValue(0)
+        self.generation_progress.show()
+        self.status.setText("Running the test tasks with and without the skill")
+        self._discard_result = False
+        name = str(self.skill_view.payload.get("name") or "skill")
+        self.worker = Worker({"thoughts": name, **generator, "skillEvals": request})
+        self.worker.progress.connect(self.on_progress)
+        self.worker.finished_ok.connect(self.on_skill_evals_finished)
+        self.worker.start()
+
+    def on_skill_evals_finished(self, data: dict) -> None:
+        self.generation_progress.hide()
+        self._set_running(False)
+        if self._discard_result:
+            return
+        if not data.get("ok"):
+            self.status.setText(f"Test run failed: {data.get('error', 'unknown error')}")
+            return
+        result = {k: v for k, v in data["skillEvals"].items() if k != "usage"}
+        self.skill_view.show_evals(result)
+        self.history.set_shown_field("evalRun", result)
+        with_skill, without = result["summary"]["withSkill"], result["summary"]["withoutSkill"]
+        self.status.setText(
+            f"With the skill {with_skill['passed']}/{with_skill['total']} expectations pass, "
+            f"without it {without['passed']}/{without['total']}"
+        )
 
     def run_pipeline(self, *, revised_brief: dict | None = None) -> None:
         if self.worker and self.worker.isRunning():
@@ -774,9 +829,9 @@ class PromptaWindow(QMainWindow):
     def _render_history_entry(self, entry: dict) -> None:
         """Show a saved result; raises KeyError, TypeError or ValueError for data it cannot show."""
         kind, payload = entry["kind"], entry["payload"]
-        self.thoughts.setPlainText(entry["thoughts"])
         modes = {"skill": SKILL_MODE, "instructions": INSTRUCTIONS_MODE, "agent": AGENT_MODE}
-        self.mode_switch.set_mode(modes.get(kind, PROMPT_MODE))
+        self.mode_switch.set_mode(modes.get(kind, PROMPT_MODE))  # first: the switch swaps the request box's text
+        self.thoughts.setPlainText(entry["thoughts"])
         if kind == "skill":
             self.surface_selector.set_surface(payload.get("surface", "portable"))
             self.skill_view.render_skill(payload, source_thoughts=entry["thoughts"])

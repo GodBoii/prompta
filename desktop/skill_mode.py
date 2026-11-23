@@ -13,7 +13,7 @@ from PyQt6.QtGui import QFont, QFontMetrics
 from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from controls import Dropdown
-from result_view import CONTROL_HEIGHT
+from result_view import CONTROL_HEIGHT, UnderlineTab, spaced_capitals
 from settings_ui import field_label
 
 PROMPT_MODE = "prompt"
@@ -25,7 +25,7 @@ MODES = (PROMPT_MODE, INSTRUCTIONS_MODE, SKILL_MODE, AGENT_MODE)
 
 class ModeSwitch(QFrame):
     """Four tabs in the header: Prompt, Project, Skill and Subagent, drawn as plain words (the
-    chosen one dark and bold), with no tooltips. `changed(mode)` fires on every switch."""
+    chosen one dark, bold and underlined), with no tooltips. `changed(mode)` fires on every switch."""
 
     changed = pyqtSignal(str)
 
@@ -46,11 +46,11 @@ class ModeSwitch(QFrame):
             (AGENT_MODE, "Subagent"),
         ]
         for index, (mode, label) in enumerate(segments):
-            button = QPushButton(label)
+            button = UnderlineTab(label)
             button.setObjectName("modeTab")
             button.setCheckable(True)
             button.setFixedHeight(24)
-            button.ensurePolished()  # the stylesheet's font size, before it is measured
+            spaced_capitals(button)  # after the stylesheet's font size, before it is measured
             # Wide enough for the bold face, so the row does not shift when a tab is chosen.
             bold = button.font()
             bold.setWeight(QFont.Weight.DemiBold)

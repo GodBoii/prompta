@@ -244,3 +244,48 @@ test('bridge: file modes ask what is open first; Rebuild with the edited answers
     server.close();
   }
 });
+
+test('bridge: skillEvals runs each test task with and without the skill and returns the graded runs', async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const prompts: string[] = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const prompt = String(JSON.parse(body).prompt);
+      prompts.push(prompt);
+      const answer = prompt.startsWith('Grade an answer')
+        ? JSON.stringify({ results: [{ passed: prompt.includes('decision: Ann'), evidence: 'x' }] })
+        : prompt.includes('<skill>') ? 'decision: Ann' : 'some notes';
+      res.end(JSON.stringify({ response: answer }));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const run = (payload: unknown) => new Promise<Record<string, any>>((resolve) => {
+    const child = spawn(process.execPath, [bridge], { cwd: root });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => resolve(JSON.parse(out || '{}')));
+    child.stdin.end(JSON.stringify(payload));
+  });
+  try {
+    const skillEvals = {
+      skill: '---\nname: x\ndescription: Does x. Use when asked.\n---\n\nList decisions.\n',
+      files: { 'references/a.md': '# A', '../etc/passwd': 'no' },
+      tasks: [{ prompt: 'Summarize: Ann decides.', expected_output: '', expectations: ['Names Ann'] }, { prompt: 'no checks', expectations: [] }],
+    };
+    const result = await run({ thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}`, skillEvals });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.deepEqual(result.skillEvals.summary, { withSkill: { passed: 1, total: 1 }, withoutSkill: { passed: 0, total: 1 } });
+    assert.equal(prompts.length, 4, 'one task: two answers, two grades');
+    assert.ok(!prompts.some((p) => p.includes('etc/passwd')), 'a file outside the skill folder is dropped');
+    assert.ok(result.skillEvals.usage.calls >= 4);
+    const empty = await run({ thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}`, skillEvals: { skill: 'x', tasks: [] } });
+    assert.equal(empty.ok, false);
+    assert.match(String(empty.error), /no test tasks/);
+  } finally {
+    server.close();
+  }
+});

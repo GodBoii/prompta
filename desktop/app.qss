@@ -137,10 +137,11 @@ QTabWidget#variantTabs > QWidget { background: transparent; }
 QTabWidget#variantTabs QTabBar { background: transparent; }
 QTabWidget#variantTabs::tab-bar { alignment: left; }
 QTabWidget#settingsTabs::tab-bar { alignment: left; }
-QTabWidget#settingsTabs QTabBar { background: rgba(120, 96, 30, 26); border-radius: 8px; }
-QTabWidget#settingsTabs QTabBar::tab { background: transparent; border: none; border-radius: 6px; margin: 2px; padding: 4px 16px; color: #74694f; font-size: 12px; }
-QTabWidget#settingsTabs QTabBar::tab:hover { background: rgba(255, 255, 255, 110); }
-QTabWidget#settingsTabs QTabBar::tab:selected { background: #f4ca38; color: #2f260c; font-weight: 600; }
+QTabWidget#settingsTabs QTabBar { background: transparent; }
+QTabWidget#settingsTabs QTabBar::tab { background: transparent; border: none; margin: 2px 22px 2px 0; padding: 4px 0 6px 0; color: #74694f; font-size: 13px; }
+QTabWidget#settingsTabs QTabBar::tab:hover { color: #4a3f24; }
+/* Plain words like the header's mode switch; the yellow bar under the chosen one is UnderlineTabBar. */
+QTabWidget#settingsTabs QTabBar::tab:selected { color: #2f260c; font-weight: 600; }
 QTabWidget#settingsTabs::pane { border: none; top: 6px; }
 QDialog QLabel#goal { font-size: 17px; letter-spacing: -0.3px; }
 QLabel#title { font-family: 'Avenir Next'; font-size: 17px; letter-spacing: -0.2px; color: #2b2412; }
@@ -186,7 +187,7 @@ QPushButton#segment:checked:disabled { background: rgba(244, 202, 56, 110); colo
 QFrame#modeTabs { background: transparent; border: none; }
 QPushButton#modeTab { background: transparent; border: none; padding: 0; color: #74694f; font-size: 13px; }
 QPushButton#modeTab:hover { color: #4a3f24; }
-QPushButton#modeTab:checked { color: #2f260c; font-weight: 600; text-decoration: underline; }
+QPushButton#modeTab:checked { color: #2f260c; font-weight: 600; }  /* underlined in code: UnderlineTab */
 QPushButton#modeTab:focus { border: none; }
 QPushButton#modeTab:disabled { color: #c4baa0; }
 
@@ -266,7 +267,8 @@ QTabWidget#variantTabs QTabBar { background: transparent; }
 QTabWidget#variantTabs QTabBar::tab { background: transparent; border: none; border-radius: 7px; margin: 6px 4px 6px 0;
   padding: 5px 16px; color: rgba(255, 255, 255, 150); font-size: 12px; min-width: 56px; }
 QTabWidget#variantTabs QTabBar::tab:hover { background: rgba(255, 255, 255, 22); color: #f5f5f5; }
-QTabWidget#variantTabs QTabBar::tab:selected { background: #f4ca38; color: #2f260c; font-weight: 600; }
+/* The open tab: no fill; a yellow bar under its name (UnderlineTabBar in result_view.py). */
+QTabWidget#variantTabs QTabBar::tab:selected { background: transparent; color: #f5f5f5; font-weight: 600; }
 QTabWidget#variantTabs QPlainTextEdit#prompt { border-top-left-radius: 0; border-top-right-radius: 0; }
 /* Scroll arrows: plain chevrons on the card colour, both at the right end (the native buttons drew light bracket frames); no tear lines. */
 QTabWidget#variantTabs QTabBar::tear { width: 0; border: none; image: none; }

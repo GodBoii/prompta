@@ -13,11 +13,13 @@ os.environ['PROMPTA_LOG_DIR'] = tempfile.mkdtemp()
 os.environ['PROMPTA_MODELS_DIR'] = tempfile.mkdtemp()
 
 import gc
+import json
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from PyQt6.QtWidgets import QApplication, QLabel, QToolButton
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QToolButton
 
 from app import PromptaWindow
 from generator_settings import GeneratorSettings
@@ -25,7 +27,19 @@ from history import HistoryStore
 from history_view import HistoryView
 from skill_mode import PROMPT_MODE, SKILL_MODE
 from result_view import Disclosure
-from skill_view import save_skill
+from skill_files import (
+    agent_dirs,
+    eval_files,
+    extra_files,
+    install_skill,
+    plan_install,
+    plugin_skill,
+    save_skill,
+    zip_skill,
+)
+from skill_view import SkillView
+from widgets import PromptEdit
+from skill_view import tests_block as skill_tests_block
 
 SKILL = {
     'skill': (
@@ -223,6 +237,218 @@ class SkillModeTest(unittest.TestCase):
         path = save_skill(Path(self.temp.name), 'summarizing-notes', SKILL['skill'])
         self.assertEqual(path, Path(self.temp.name) / 'summarizing-notes' / 'SKILL.md')
         self.assertEqual(path.read_text(encoding='utf-8'), SKILL['skill'])
+
+    def test_save_writes_the_shipped_files_and_evals_in_skill_creator_format(self):
+        tests = {
+            'trigger': ['summarize these notes'],
+            'skip': ['write notes'],
+            'tasks': [
+                {
+                    'prompt': 'Summarize: Ann ships Friday.',
+                    'expected_output': 'One decision.',
+                    'expectations': ['Names Ann'],
+                }
+            ],
+        }
+        payload = {
+            **SKILL,
+            'tests': tests,
+            'files': {'scripts/check.py': 'print(1)\n', 'references/a.md': '# A\n', '../evil': 'x', 'top.md': 'x'},
+        }
+        files = {**extra_files(payload), **eval_files('summarizing-notes', tests)}
+        self.assertEqual(
+            sorted(files), ['evals/evals.json', 'evals/trigger-queries.json', 'references/a.md', 'scripts/check.py']
+        )
+        skill = save_skill(Path(self.temp.name), 'summarizing-notes', SKILL['skill'], files).parent
+        evals = json.loads((skill / 'evals' / 'evals.json').read_text(encoding='utf-8'))
+        self.assertEqual(
+            evals,
+            {
+                'skill_name': 'summarizing-notes',
+                'evals': [
+                    {
+                        'id': 1,
+                        'prompt': 'Summarize: Ann ships Friday.',
+                        'expected_output': 'One decision.',
+                        'files': [],
+                        'expectations': ['Names Ann'],
+                    },
+                ],
+            },
+        )
+        queries = json.loads((skill / 'evals' / 'trigger-queries.json').read_text(encoding='utf-8'))
+        self.assertEqual(
+            queries,
+            [
+                {'query': 'summarize these notes', 'should_trigger': True},
+                {'query': 'write notes', 'should_trigger': False},
+            ],
+        )
+        self.assertTrue(os.access(skill / 'scripts' / 'check.py', os.X_OK))
+        self.assertFalse((Path(self.temp.name) / 'evil').exists())
+        block = skill_tests_block(tests)
+        self.assertIn('1 test task (saved to evals/)', block.findChild(QToolButton).text())
+
+    def test_the_view_offers_folder_zip_and_install_and_installs_the_edited_text(self):
+        view = SkillView()
+        view.render_skill({**SKILL, 'files': {'references/a.md': '# A\n'}}, source_thoughts='notes')
+        links = [b.text() for b in view.findChildren(QPushButton) if b.objectName() == 'textLink']
+        self.assertEqual(links[:4], ['Save as folder…', 'Save as zip…', 'Save as plugin…', 'Install for agents'])
+        view.editor.setPlainText(SKILL['skill'] + 'edited\n')
+        home = Path(self.temp.name) / 'home'
+        (home / '.claude/skills').mkdir(parents=True)
+        yes = QMessageBox.StandardButton.Yes
+        with patch.object(QMessageBox, 'question', return_value=yes) as asked, patch.object(QMessageBox, 'information'):
+            view.install(home)
+        self.assertIn('.claude/skills', asked.call_args.args[2])
+        link = home / '.claude/skills/summarizing-notes'
+        self.assertTrue((link / 'SKILL.md').read_text(encoding='utf-8').endswith('edited\n'))
+        self.assertTrue((link / 'references/a.md').exists())
+        view.deleteLater()
+
+    def test_install_never_writes_through_a_symlinked_shared_copy(self):
+        home = Path(self.temp.name) / 'home'
+        repo = Path(self.temp.name) / 'repo' / 'summarizing-notes'
+        repo.mkdir(parents=True)
+        (repo / 'SKILL.md').write_text('the repo copy\n', encoding='utf-8')
+        (home / '.agents/skills').mkdir(parents=True)
+        (home / '.agents/skills/summarizing-notes').symlink_to(repo, target_is_directory=True)
+        (home / '.gemini/config/skills').mkdir(parents=True)
+        (home / '.gemini/antigravity').mkdir(parents=True)
+        (home / '.gemini/antigravity/skills').symlink_to(home / '.gemini/config/skills', target_is_directory=True)
+        self.assertEqual(agent_dirs(home), [home / '.gemini/config/skills'], 'one real folder, linked once')
+        install_skill('summarizing-notes', SKILL['skill'], {}, home)
+        self.assertEqual((repo / 'SKILL.md').read_text(encoding='utf-8'), 'the repo copy\n')
+        shared = home / '.agents/skills/summarizing-notes'
+        self.assertFalse(shared.is_symlink())
+        self.assertEqual((shared / 'SKILL.md').read_text(encoding='utf-8'), SKILL['skill'])
+        moved = list((home / '.agents/skills-backup').glob('*/*'))
+        self.assertEqual(len(moved), 1)
+        self.assertTrue(moved[0].is_symlink(), 'only the link was moved')
+
+    def test_shipped_files_are_shown_editable_and_edits_reach_saving_and_history(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        tests = {
+            'trigger': ['t'],
+            'skip': [],
+            'tasks': [{'prompt': 'Do it.', 'expected_output': '', 'expectations': ['Done']}],
+        }
+        payload = {**SKILL, 'tests': tests, 'files': {'scripts/check.py': 'print(1)\n', 'references/a.md': '# A\n'}}
+        w.on_finished({'ok': True, 'skill': payload})
+        view = w.skill_view
+        editors = {e.accessibleName(): e for e in view.findChildren(PromptEdit)}
+        self.assertEqual(set(editors), {'SKILL.md', 'references/a.md', 'scripts/check.py'})
+        editors['scripts/check.py'].setPlainText('print(2)\n')
+        self.assertEqual(view.file_texts['scripts/check.py'], 'print(2)\n')
+        w.history.save_edits()
+        entry = w.history.items[w.history.shown_entry]
+        self.assertEqual(entry['payload']['files']['scripts/check.py'], 'print(2)\n', 'variant 2 is the second path')
+        self.assertEqual(entry['payload']['originalPrompts'], {'2': 'print(1)\n'})
+        self.assertEqual(self.store.load()[-1]['payload']['files']['scripts/check.py'], 'print(2)\n')
+        # The test run takes the files as edited; its result is shown and kept with the entry.
+        with (
+            patch.object(w.generator, 'request', return_value=({'provider': 'ollama', 'model': 'm'}, '')),
+            patch('app.Worker') as worker,
+        ):
+            run = next(b for b in view.findChildren(QPushButton) if b.text().startswith('Run test tasks'))
+            run.click()
+        sent = worker.call_args.args[0]
+        self.assertEqual(sent['skillEvals']['files']['scripts/check.py'], 'print(2)\n')
+        self.assertEqual(sent['skillEvals']['tasks'], tests['tasks'])
+        self.assertEqual(sent['model'], 'm')
+        side = lambda ok: {
+            'output': 'x',
+            'passed': int(ok),
+            'results': [{'text': 'Done', 'passed': ok, 'evidence': 'e'}],
+        }
+        result = {
+            'runs': [{'id': 1, 'prompt': 'Do it.', 'withSkill': side(True), 'withoutSkill': side(False)}],
+            'summary': {'withSkill': {'passed': 1, 'total': 1}, 'withoutSkill': {'passed': 0, 'total': 1}},
+        }
+        w.on_skill_evals_finished({'ok': True, 'skillEvals': {**result, 'usage': {'calls': 4}}})
+        self.assertIn('1/1', w.status.text())
+        titles = [b.text() for b in view.findChildren(QToolButton)]
+        self.assertTrue(any('1 of 1 expectations pass with the skill, 0 of 1 without' in t for t in titles), titles)
+        self.assertEqual(self.store.load()[-1]['payload']['evalRun'], result)
+        # Reopened from history, the run and the edited file come back.
+        w._render_history_entry(self.store.load()[-1])
+        self.assertTrue(any('0 of 1 without' in b.text() for b in w.skill_view.findChildren(QToolButton)))
+        self.assertEqual(w.skill_view.file_texts['scripts/check.py'], 'print(2)\n')
+
+    def test_zip_and_install_carry_the_evals_too(self):
+        tests = {
+            'trigger': ['t'],
+            'skip': [],
+            'tasks': [{'prompt': 'Do it.', 'expected_output': '', 'expectations': ['Done']}],
+        }
+        view = SkillView()
+        view.render_skill({**SKILL, 'tests': tests})
+        archive = Path(self.temp.name) / 'out.zip'
+        with patch('skill_view.QFileDialog.getSaveFileName', return_value=(str(archive), '')):
+            view.save_zip()
+        with zipfile.ZipFile(archive) as z:
+            self.assertIn('summarizing-notes/evals/evals.json', z.namelist())
+            self.assertIn('summarizing-notes/evals/trigger-queries.json', z.namelist())
+        home = Path(self.temp.name) / 'home'
+        with (
+            patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes),
+            patch.object(QMessageBox, 'information'),
+        ):
+            view.install(home)
+        self.assertTrue((home / '.agents/skills/summarizing-notes/evals/evals.json').exists())
+        view.deleteLater()
+
+    def test_plugin_folder_validates_as_a_claude_code_plugin(self):
+        root = plugin_skill(
+            Path(self.temp.name),
+            'summarizing-notes',
+            SKILL['description'],
+            SKILL['skill'],
+            {'references/a.md': '# A\n'},
+        )
+        self.assertEqual(root.name, 'summarizing-notes-plugin')
+        manifest = json.loads((root / '.claude-plugin/plugin.json').read_text(encoding='utf-8'))
+        self.assertEqual(
+            manifest, {'name': 'summarizing-notes', 'description': SKILL['description'], 'version': '0.1.0'}
+        )
+        market = json.loads((root / '.claude-plugin/marketplace.json').read_text(encoding='utf-8'))
+        self.assertEqual(
+            market['plugins'], [{'name': 'summarizing-notes', 'description': SKILL['description'], 'source': './'}]
+        )
+        self.assertTrue((root / 'skills/summarizing-notes/references/a.md').exists())
+        self.assertIn(
+            'claude plugin install summarizing-notes@summarizing-notes-marketplace', (root / 'README.md').read_text()
+        )
+
+    def test_zip_has_the_skill_folder_at_its_root(self):
+        archive = zip_skill(
+            Path(self.temp.name) / 's.zip', 'summarizing-notes', SKILL['skill'], {'scripts/check.py': 'print(1)\n'}
+        )
+        with zipfile.ZipFile(archive) as z:
+            self.assertEqual(sorted(z.namelist()), ['summarizing-notes/SKILL.md', 'summarizing-notes/scripts/check.py'])
+            self.assertEqual(z.read('summarizing-notes/SKILL.md').decode(), SKILL['skill'])
+
+    def test_install_writes_one_copy_and_links_it_into_existing_agent_folders(self):
+        home = Path(self.temp.name) / 'home'
+        for d in ('.claude/skills', '.codex/skills', '.hermes/profiles/books/skills'):
+            (home / d).mkdir(parents=True)
+        (home / '.codex/skills/summarizing-notes').mkdir()  # someone else's skill under the same name
+        plan = plan_install('summarizing-notes', home)
+        self.assertEqual(plan.conflicts, [home / '.codex/skills/summarizing-notes'])
+        install_skill('summarizing-notes', SKILL['skill'], {'references/a.md': '# A\n'}, home)
+        shared = home / '.agents/skills/summarizing-notes'
+        self.assertEqual((shared / 'SKILL.md').read_text(encoding='utf-8'), SKILL['skill'])
+        for d in ('.claude/skills', '.codex/skills', '.hermes/profiles/books/skills'):
+            link = home / d / 'summarizing-notes'
+            self.assertTrue(link.is_symlink(), d)
+            self.assertEqual((link / 'references/a.md').read_text(encoding='utf-8'), '# A\n')
+        self.assertFalse((home / '.cursor').exists(), 'an agent that is not installed gets nothing')
+        self.assertEqual(
+            len(list((home / '.agents/skills-backup').glob('*/*'))), 1, 'the old one is moved, not deleted'
+        )
+        # Installing again replaces only the shared copy; the links already point at it.
+        self.assertEqual(plan_install('summarizing-notes', home).conflicts, [shared])
 
 
 if __name__ == '__main__':

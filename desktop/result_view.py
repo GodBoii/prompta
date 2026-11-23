@@ -6,10 +6,13 @@ import re
 from html import escape
 
 
-from PyQt6.QtCore import QPoint, QRect, QSize, Qt
+from PyQt6.QtCore import QPoint, QRect, QRectF, QSize, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PyQt6.QtWidgets import (
     QLabel,
     QLayout,
+    QPushButton,
+    QTabBar,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -41,6 +44,63 @@ def find_layout(layout: QLayout, widget: QWidget) -> QLayout | None:
         if child is not None and (found := find_layout(child, widget)) is not None:
             return found
     return None
+
+
+TAB_ACCENT = QColor("#f4ca38")
+TAB_BAR_GAP = 4  # air between the text and its underline
+
+
+def spaced_capitals(widget: QWidget) -> None:
+    """Draws `widget`'s text in capitals with 2px tracking (the header's mode tabs, the Settings tabs).
+    The text itself stays as written, so screen readers say "Prompt", not P-R-O-M-P-T."""
+    widget.ensurePolished()  # the stylesheet's font size first, or polishing later would reset the font
+    font = widget.font()
+    font.setCapitalization(QFont.Capitalization.AllUppercase)
+    font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
+    widget.setFont(font)
+
+
+def paint_tab_underline(widget: QWidget, area: QRect, text: str) -> None:
+    """A straight 2px yellow bar with round ends under `text`, centred in `area`: the chosen tab's mark,
+    the same in the header's mode switch and in the prompt's variant tabs."""
+    bold = QFont(widget.font())
+    bold.setWeight(QFont.Weight.DemiBold)
+    metrics = QFontMetrics(bold)
+    width = metrics.horizontalAdvance(text)
+    # Letter spacing also follows the last letter: the word ends that much earlier than its advance.
+    trailing = bold.letterSpacing() if bold.letterSpacingType() == QFont.SpacingType.AbsoluteSpacing else 0
+    left = area.center().x() + 1 - width / 2
+    top = area.center().y() + (metrics.ascent() - metrics.descent()) / 2 + metrics.descent() + TAB_BAR_GAP - 1
+    painter = QPainter(widget)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(TAB_ACCENT)
+    painter.drawRoundedRect(QRectF(left, top, width - trailing, 2), 1, 1)
+    painter.end()
+
+
+class UnderlineTabBar(QTabBar):
+    """Tabs whose chosen one is underlined instead of filled. `gap_right`: the stylesheet's right margin
+    on each tab, left out so the bar centres on the word."""
+
+    def __init__(self, gap_right: int = 0) -> None:
+        super().__init__()
+        self.gap_right = gap_right
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        index = self.currentIndex()
+        if index >= 0:
+            paint_tab_underline(self, self.tabRect(index).adjusted(0, 0, -self.gap_right, 0), self.tabText(index))
+
+
+class UnderlineTab(QPushButton):
+    """A checkable word in the header's mode switch; underlined while chosen."""
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        if self.isChecked():
+            paint_tab_underline(self, self.rect(), self.text())
 
 
 class Disclosure(QWidget):

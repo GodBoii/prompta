@@ -456,8 +456,10 @@ class HistoryView(QObject):
 
     @staticmethod
     def _prompt_at(kind: str, payload: dict, variant: int) -> str:
-        if kind == "skill":  # one editable text: the SKILL.md
-            return payload.get("skill", "")
+        if kind == "skill":  # the SKILL.md, then the files that ship with it in path order
+            if variant == 0:
+                return payload.get("skill", "")
+            return payload["files"][sorted(payload["files"])[variant - 1]]
         if kind in ("instructions", "agent"):  # one editable text: the instruction or agent file
             return payload.get("text", "")
         if variant == 0:
@@ -481,7 +483,10 @@ class HistoryView(QObject):
         if not originals:
             del payload["originalPrompts"]
         if kind == "skill":
-            payload["skill"] = text
+            if variant == 0:
+                payload["skill"] = text
+            else:
+                payload["files"][sorted(payload["files"])[variant - 1]] = text
         elif kind in ("instructions", "agent"):
             payload["text"] = text
         elif variant == 0:
@@ -495,6 +500,20 @@ class HistoryView(QObject):
             payload["synthesis"]["prompt"] = text
         else:
             payload["alternatives"][variant - 2]["synthesis"]["prompt"] = text
+
+    def set_shown_field(self, key: str, value: object) -> None:
+        """Adds a field to the result on screen (a skill's test run) and saves it with the entry."""
+        if self.shown_entry is None or not 0 <= self.shown_entry < len(self.items):
+            return
+        entry = self.items[self.shown_entry]
+        entry["payload"][key] = value
+        if entry.get("id") is None:
+            return
+        try:
+            self.store.update_payload(entry["id"], entry["payload"])
+        except (OSError, sqlite3.Error):
+            self.notice.setText("Could not save the test run to disk. It stays in this window.")
+            self.notice.show()
 
     def save_edits(self) -> None:
         pending, self._pending_edits = self._pending_edits, {}
@@ -540,13 +559,14 @@ class HistoryView(QObject):
             entry = self.items[index]
             label = history_topic(entry['thoughts'], entry['payload'], entry['label'])
             request = ' '.join(entry['thoughts'].split())
+            # The title cut from the request already says how it starts: no second copy under it.
+            said = request.casefold().startswith(label.removesuffix('…').casefold())
             items.append(
                 {
                     "key": str(index),
                     "label": label,
                     # The date, and the request when the topic does not already say it.
-                    "hint": entry['created_at'][:10]
-                    + ("" if request.casefold() == label.casefold() else f" · {request[:90]}"),
+                    "hint": entry['created_at'][:10] + ("" if said else f" · {request[:90]}"),
                     "search": json.dumps(entry['payload'], ensure_ascii=False),
                     "deletable": True,
                 }

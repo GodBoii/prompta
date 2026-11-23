@@ -251,6 +251,15 @@ class HistoryTest(WindowTestCase):
         )
         self.assertEqual(history_topic('', {'topic': 'Платформер на Pygame'}), 'Платформер на Pygame')
         self.assertEqual(history_topic('', {}, 'Saved prompt'), 'Saved prompt')
+        request = (
+            'Проект — библиотека и набор экспериментов по разным видам суммаризации текстов с помощью LLM. '
+            'Цель: реализовать методы и сравнить их.\nМетоды: экстрактивная, Map-Reduce, refine.'
+        )
+        title = history_topic(request, {'text': '# AGENTS.md'}, 'AGENTS.md')
+        self.assertLessEqual(len(title), 80, 'a long request is cut to a title')
+        self.assertTrue(title.startswith('Проект — библиотека') and title.endswith('…'), title)
+        self.assertNotIn('Цель', title, 'only the first sentence')
+        self.assertEqual(history_topic('Short one. Then more.', {}), 'Short one.')
         window.close()
 
     def test_manual_history_error_and_input_validation(self):

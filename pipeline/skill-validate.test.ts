@@ -157,6 +157,38 @@ test('meaning checks: mixed language, one-line sections, vague values, unguarded
   assert.deepEqual(meaningProblems('Builds the app. Use when asked ("пересобери апп").', sound), []);
 });
 
+test('guide rules: a noun-phrase description, backslash paths, dated instructions, MCP tools without a server', () => {
+  const body = `
+## Workflow
+
+- [ ] Step 1: Run \`python scripts\\check.py <file>\`.
+- [ ] Step 2: Until March 2026 use the v1 endpoint.
+- [ ] Step 3: Read the schema with the bigquery_schema tool.
+`;
+  const problems = meaningProblems('Faithful summaries of contracts. Use when asked.', body).join(' ');
+  assert.match(problems, /description starts with "Faithful"/);
+  assert.match(problems, /"scripts\\check\.py" uses backslashes/);
+  assert.match(problems, /"Until March 2026" makes an instruction depend on a date/);
+  assert.match(problems, /MCP tool named without a server: "bigquery_schema".*BigQuery:bigquery_schema/);
+  // What the guide asks for, and things that only look similar, pass.
+  const sound = `
+## Workflow
+
+- [ ] Step 1: Run \`python3 scripts/check.py <file>\`; the pattern \`\\d+\\.\\d+\` matches versions.
+- [ ] Step 2: Read the schema with the BigQuery:bigquery_schema tool.
+- [ ] Step 3: Write the date as in the source, e.g. "due before 12 November 2026".
+
+\`\`\`
+Delivery after 2026 is out of scope.
+\`\`\`
+`;
+  for (const description of ['Writes checkable summaries. Use for contracts.', 'Processes invoices. Use when asked.', 'Does X with Y. Use when asked.', 'Summarizes notes. Use when asked.']) {
+    assert.deepEqual(meaningProblems(description, sound), [], description);
+  }
+  assert.match(meaningProblems('Use this skill to summarize notes.', '').join(' '), /starts with "Use"/);
+  assert.doesNotMatch(validateSkill(ok.replace('Use when the user uploads an invoice.', 'Use for uploaded invoices.'), 'portable').warnings.join(' '), /does not say when/);
+});
+
 test('a meaning problem lands in check.structure, so the draft goes to the repair pass', () => {
   const check = validateSkill(ok.replace('Run the extractor.', 'Run the extractor from the project context.'), 'portable');
   assert.match(check.structure.join(' '), /Vague stand-in/);

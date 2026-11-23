@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-18.1",
+  "version": "2026-11-22.1",
   "verified_at": "2026-11-14",
   "rules": [
     { "id": "name-format", "source_id": "specification", "surface": "all",
@@ -28,6 +28,8 @@
       "rule_text": "Match the degree of freedom to fragility: prose for open tasks, templates for preferred patterns, exact commands for fragile operations." },
     { "id": "body-terms", "source_id": "best-practices", "surface": "all",
       "rule_text": "Use one consistent term per concept and no time-sensitive instructions." },
+    { "id": "body-mcp", "source_id": "best-practices", "surface": "all",
+      "rule_text": "Name an MCP tool with its server, ServerName:tool_name (BigQuery:bigquery_schema), so the agent does not fail with \"tool not found\"." },
     { "id": "body-references", "source_id": "best-practices", "surface": "all",
       "rule_text": "Move detail into files referenced one level deep from SKILL.md (references/, scripts/, assets/), with forward-slash paths." },
     { "id": "body-scripts", "source_id": "best-practices", "surface": "all",
