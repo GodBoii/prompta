@@ -193,3 +193,9 @@ test('a meaning problem lands in check.structure, so the draft goes to the repai
   const check = validateSkill(ok.replace('Run the extractor.', 'Run the extractor from the project context.'), 'portable');
   assert.match(check.structure.join(' '), /Vague stand-in/);
 });
+
+test('a shipped file named by its path in any folder or by its module counts as mentioned; __init__.py never needs it', () => {
+  const skill = '---\nname: grading-runs\ndescription: Grades eval runs. Use when runs finish.\n---\n\nRead `agents/grader.md`, then run `python -m scripts.run_loop`.\n';
+  const check = validateSkill(skill, 'portable', ['agents/grader.md', 'scripts/run_loop.py', 'scripts/__init__.py', 'scripts/other.py']);
+  assert.deepEqual(check.structure.map((s) => s.match(/mentions (\S+),/)?.[1]), ['scripts/other.py']);
+});
