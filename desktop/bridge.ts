@@ -19,6 +19,7 @@ import { settleWithLimit } from '../pipeline/limit.ts';
 import { generateSkill } from '../pipeline/skill.ts';
 import type { SkillEvalTask } from '../pipeline/skill.ts';
 import { runSkillEvals } from '../pipeline/skill-eval.ts';
+import { writeSkillTests } from '../pipeline/skill-tests.ts';
 import { reviewSkill } from '../pipeline/skill-review.ts';
 import { generateClarify, parseClarify } from '../pipeline/clarify.ts';
 import type { ClarifyKind } from '../pipeline/clarify.ts';
@@ -77,24 +78,41 @@ interface BridgeRequest {
   skillEvals?: unknown;
   /** Check an existing skill: { skill, files, surface?, intent? }; files are paths in the skill folder. */
   skillReview?: unknown;
+  /** Write test tasks for an existing skill from its SKILL.md: { skill, intent? }. */
+  skillTests?: unknown;
 }
 
 /** A path inside the skill folder: relative, forward slashes, no part that starts with a dot (so no ..). */
 const SKILL_FOLDER_PATH = /^(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/;
 const MAX_REVIEW_FILES = 64;
 
+/** The files of a skill folder by path; a path outside the folder, SKILL.md itself or a non-text value is dropped. */
+function folderFiles(value: unknown): Record<string, string> {
+  const files: Record<string, string> = {};
+  if (!value || typeof value !== 'object') return files;
+  for (const [path, text] of Object.entries(value as Record<string, unknown>)) {
+    if (Object.keys(files).length >= MAX_REVIEW_FILES) break;
+    if (typeof text === 'string' && path !== 'SKILL.md' && SKILL_FOLDER_PATH.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
+  }
+  return files;
+}
+
+/** The skillTests request: the SKILL.md text and what it is for. */
+function parseSkillTests(value: unknown): { skill: string; intent?: string } {
+  const obj = value as Record<string, unknown> | null;
+  if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillTests needs the SKILL.md text.');
+  return {
+    skill: obj.skill.slice(0, MAX_FILE_INPUT),
+    ...(typeof obj.intent === 'string' && obj.intent.trim() ? { intent: obj.intent.trim().slice(0, 4000) } : {}),
+  };
+}
+
 /** The skillReview request: the SKILL.md text, the files next to it, the surface if the user chose one, and what
  *  the skill is for. A path outside the skill folder, SKILL.md itself or a non-text value is dropped. */
 function parseSkillReview(value: unknown): { skill: string; files: Record<string, string>; surface?: SkillSurface; intent?: string } {
   const obj = value as Record<string, unknown> | null;
   if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillReview needs the SKILL.md text.');
-  const files: Record<string, string> = {};
-  if (obj.files && typeof obj.files === 'object') {
-    for (const [path, text] of Object.entries(obj.files as Record<string, unknown>)) {
-      if (Object.keys(files).length >= MAX_REVIEW_FILES) break;
-      if (typeof text === 'string' && path !== 'SKILL.md' && SKILL_FOLDER_PATH.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
-    }
-  }
+  const files = folderFiles(obj.files);
   if (obj.surface !== undefined && !['portable', 'claudeCode'].includes(obj.surface as string)) {
     throw new Error('skillReview surface must be "portable" or "claudeCode".');
   }
@@ -109,12 +127,7 @@ function parseSkillReview(value: unknown): { skill: string; files: Record<string
 function parseSkillEvals(value: unknown): { skill: string; files: Record<string, string>; tasks: SkillEvalTask[] } {
   const obj = value as Record<string, unknown> | null;
   if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillEvals needs the SKILL.md text.');
-  const files: Record<string, string> = {};
-  if (obj.files && typeof obj.files === 'object') {
-    for (const [path, text] of Object.entries(obj.files as Record<string, unknown>)) {
-      if (typeof text === 'string' && /^(?:references|scripts|assets)\/[\w.-]+$/.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
-    }
-  }
+  const files = folderFiles(obj.files);
   const tasks = (Array.isArray(obj.tasks) ? obj.tasks : []).flatMap((t): SkillEvalTask[] => {
     const item = t as Record<string, unknown> | null;
     if (!item || typeof item.prompt !== 'string' || !Array.isArray(item.expectations)) return [];
@@ -217,6 +230,13 @@ async function main() {
       onProgress: (done, total) => onProgress?.(5 + Math.round((90 * done) / total), `Test tasks: ${done} of ${total} calls`),
     });
     reply({ ok: true, skillEvals: { ...result, usage: usage() } });
+    return;
+  }
+  if (req.skillTests !== undefined) {
+    const input = parseSkillTests(req.skillTests);
+    onProgress?.(10, 'Writing test tasks from the SKILL.md');
+    const tests = await writeSkillTests({ ...input, llm });
+    reply({ ok: true, skillTests: { ...tests, usage: usage() } });
     return;
   }
   if (req.skillReview !== undefined) {

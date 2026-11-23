@@ -18,6 +18,7 @@ from widgets import PromptEdit
 
 __all__ = ["SkillView", "evals_block", "review_block", "save_skill", "tests_block"]
 
+MAX_RUN = 3  # test tasks a run takes (pipeline/skill-eval.ts)
 SURFACE_LABELS = {"portable": "Claude apps, API and Claude Code", "claudeCode": "Claude Code only"}
 
 
@@ -52,7 +53,9 @@ def tests_block(tests: object) -> QWidget | None:
         return None
     title = f"Try it: {len(trigger)} requests should load it, {len(skip)} should not"
     if tasks:
-        title += f", {len(tasks)} test task{'s' if len(tasks) != 1 else ''} (saved to evals/)"
+        where = f"from {tests['from']}" if isinstance(tests.get("from"), str) else "saved to evals/"
+        first = f", the first {MAX_RUN} run" if len(tasks) > MAX_RUN else ""
+        title += f", {len(tasks)} test task{'s' if len(tasks) != 1 else ''} ({where}{first})"
     block = Disclosure(title)
     for mark, items in (("✓", trigger), ("✗", skip), ("▸", tasks)):
         for text in items:
@@ -184,12 +187,14 @@ def review_block(payload: dict) -> QWidget | None:
 class SkillView(DocumentView):
     """`fileEdited(variant, text)`: a shipped file was edited; variant 1 is the first file in path order.
     `evalsRequested(request)`: run the test tasks on the SKILL.md and files as edited.
-    `reviewRequested(request)`: check the SKILL.md and files as edited again (a checked skill only)."""
+    `reviewRequested(request)`: check the SKILL.md and files as edited again (a checked skill only).
+    `testsRequested(request)`: write test tasks from the SKILL.md as edited (a checked skill whose folder has none)."""
 
     SLOGAN = "THOUGHTS IN. SKILLS OUT."
     fileEdited = pyqtSignal(int, str)
     evalsRequested = pyqtSignal(dict)
     reviewRequested = pyqtSignal(dict)
+    testsRequested = pyqtSignal(dict)
 
     def render_skill(self, payload: dict, source_thoughts: str | None = None) -> None:
         check = payload.get("check") or {}
@@ -203,8 +208,8 @@ class SkillView(DocumentView):
             state = f"Checked · {counts['required']} to fix, {counts['advice']} advice"
         # The view's own copy: edits go here and to history, never into the payload the history entry holds.
         self.file_texts = dict(sorted(extra_files(payload).items()))
-        evals, holder = self._evals_area(payload)
-        extras = [w for w in (self._files_block(), tests_block(payload.get("tests")), evals) if w]
+        tests_area = self._tests_area(payload, checked=review is not None)
+        extras = [w for w in (self._files_block(), tests_area) if w]
         check_again = (
             [("Check again", "Checks the SKILL.md and its files as edited here", self._request_review)]
             if review is not None
@@ -238,7 +243,8 @@ class SkillView(DocumentView):
             lead=[review] if review is not None else None,  # what to fix comes before a file of hundreds of lines
             show_warnings=review is None,
         )
-        self.evals_holder = holder  # after render_document: its clear() forgets the last skill's holder
+        self.tests_area = tests_area  # after render_document: its clear() forgets the last skill's area
+        self._fill_tests()
         self.show_evals(payload.get("evalRun"))
 
     def _files_block(self) -> QWidget | None:
@@ -261,21 +267,64 @@ class SkillView(DocumentView):
         self.file_texts[path] = text
         self.fileEdited.emit(variant, text)
 
-    def _evals_area(self, payload: dict) -> tuple[QWidget | None, QVBoxLayout | None]:
-        """The Run link and the layout the run's results go in; (None, None) when the skill has no test tasks."""
-        if not eval_tasks(payload.get("tests")):
-            return None, None
+    def _tests_area(self, payload: dict, *, checked: bool) -> QWidget | None:
+        """Where the test tasks, their Run link and the run's results go; None for a written skill without tasks.
+        A checked skill always has one: with no tasks in its folder it offers to write them."""
+        if not checked and tests_block(payload.get("tests")) is None:
+            return None
         area = QWidget()
         layout = QVBoxLayout(area)
         layout.setContentsMargins(0, 0, 0, 0)
-        run = text_link("Run test tasks with and without the skill")
-        run.setToolTip("Each task runs twice on the model in Settings, then a grader checks every expectation")
-        run.clicked.connect(lambda: self.evalsRequested.emit(self.evals_request()))
-        layout.addWidget(run, 0, Qt.AlignmentFlag.AlignLeft)
-        holder = QVBoxLayout()
-        holder.setContentsMargins(0, 0, 0, 0)
-        layout.addLayout(holder)
-        return area, holder
+        return area
+
+    def _fill_tests(self) -> None:
+        """The area's content for the tests the skill has now: rebuilt when test tasks are written for it."""
+        area: QWidget | None = getattr(self, "tests_area", None)
+        self.evals_holder = None
+        if area is None:
+            return
+        layout = area.layout()
+        assert layout is not None
+        while layout.count():
+            item = layout.takeAt(0)
+            if widget := item.widget():
+                widget.hide()
+                widget.deleteLater()
+        inner = QWidget()
+        column = QVBoxLayout(inner)
+        column.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(inner)
+        tests = self.payload.get("tests")
+        if (block := tests_block(tests)) is not None:
+            column.addWidget(block)
+        if eval_tasks(tests):
+            run = text_link("Run test tasks with and without the skill")
+            run.setToolTip("Each task runs twice on the model in Settings, then a grader checks every expectation")
+            run.clicked.connect(lambda: self.evalsRequested.emit(self.evals_request()))
+            column.addWidget(run, 0, Qt.AlignmentFlag.AlignLeft)
+            holder = QVBoxLayout()
+            holder.setContentsMargins(0, 0, 0, 0)
+            column.addLayout(holder)
+            self.evals_holder = holder
+        else:
+            write = text_link("Write test tasks for this skill")
+            write.setToolTip(
+                "Its folder has no evals/evals.json: three tasks with checkable expectations are written from the "
+                "SKILL.md on the model in Settings, then they can run with and without the skill"
+            )
+            write.clicked.connect(lambda: self.testsRequested.emit(self.tests_request()))
+            column.addWidget(write, 0, Qt.AlignmentFlag.AlignLeft)
+
+    def show_tests(self, tests: dict) -> None:
+        """Test tasks written for the skill on screen: shown with their Run link, and saved with it as evals/."""
+        self.payload = {**self.payload, "tests": tests}  # a copy: history gets the field through its own call
+        self._fill_tests()
+
+    def tests_request(self) -> dict:
+        request = {"skill": self.editor.toPlainText() if self.editor else self.payload.get("skill", "")}
+        if self.payload.get("intent"):
+            request["intent"] = self.payload["intent"]
+        return request
 
     def _request_review(self) -> None:
         request = {
@@ -310,6 +359,7 @@ class SkillView(DocumentView):
 
     def clear(self) -> None:
         self.evals_holder = None
+        self.tests_area = None
         super().clear()
 
     def _skill(self) -> tuple[str, str, dict[str, str]] | None:
@@ -320,7 +370,8 @@ class SkillView(DocumentView):
         return name, self.editor.toPlainText(), dict(self.file_texts)
 
     def _with_evals(self, name: str, files: dict[str, str]) -> dict[str, str]:
-        return {**files, **eval_files(name, self.payload.get("tests"))}
+        # The folder's own evals/ wins over the ones rebuilt from its tests: they keep fields a run does not use.
+        return {**eval_files(name, self.payload.get("tests")), **files}
 
     def save(self) -> None:
         skill = self._skill()

@@ -320,7 +320,7 @@ test('bridge: skillEvals runs each test task with and without the skill and retu
   try {
     const skillEvals = {
       skill: '---\nname: x\ndescription: Does x. Use when asked.\n---\n\nList decisions.\n',
-      files: { 'references/a.md': '# A', '../etc/passwd': 'no' },
+      files: { 'references/a.md': '# A', 'agents/deep/b.md': '# B', '../etc/passwd': 'no' },
       tasks: [{ prompt: 'Summarize: Ann decides.', expected_output: '', expectations: ['Names Ann'] }, { prompt: 'no checks', expectations: [] }],
     };
     const result = await run({ thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}`, skillEvals });
@@ -328,10 +328,50 @@ test('bridge: skillEvals runs each test task with and without the skill and retu
     assert.deepEqual(result.skillEvals.summary, { withSkill: { passed: 1, total: 1 }, withoutSkill: { passed: 0, total: 1 } });
     assert.equal(prompts.length, 4, 'one task: two answers, two grades');
     assert.ok(!prompts.some((p) => p.includes('etc/passwd')), 'a file outside the skill folder is dropped');
+    assert.ok(prompts.some((p) => p.includes('<file path="agents/deep/b.md">')), 'a nested file of the folder is kept');
     assert.ok(result.skillEvals.usage.calls >= 4);
     const empty = await run({ thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}`, skillEvals: { skill: 'x', tasks: [] } });
     assert.equal(empty.ok, false);
     assert.match(String(empty.error), /no test tasks/);
+  } finally {
+    server.close();
+  }
+});
+
+test('bridge: skillTests writes test tasks for an existing skill from its SKILL.md', async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const prompts: string[] = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      prompts.push(String(JSON.parse(body).prompt));
+      const tests = { trigger: ['sum up'], skip: ['calendar'], tasks: [{ prompt: 'Summarize: Ann decides.', expected_output: '', expectations: ['Names Ann'] }] };
+      res.end(JSON.stringify({ response: JSON.stringify(tests) }));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const run = (payload: unknown) => new Promise<Record<string, any>>((resolve) => {
+    const child = spawn(process.execPath, [bridge], { cwd: root });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => resolve(JSON.parse(out || '{}')));
+    child.stdin.end(JSON.stringify(payload));
+  });
+  const base = { thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}` };
+  try {
+    const skill = '---\nname: x\ndescription: Does x. Use when asked.\n---\n\nList decisions.\n';
+    const result = await run({ ...base, skillTests: { skill, intent: 'decisions' } });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.skillTests.tasks[0].prompt, 'Summarize: Ann decides.');
+    assert.ok(result.skillTests.usage.calls >= 1);
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0], /<skill>\n---\nname: x/);
+    const bad = await run({ ...base, skillTests: { intent: 'no skill' } });
+    assert.equal(bad.ok, false);
+    assert.match(String(bad.error), /SKILL\.md text/);
   } finally {
     server.close();
   }

@@ -1,5 +1,6 @@
 import { extractJson } from './json.ts';
 import { settleWithLimit } from './limit.ts';
+import { attachedFiles } from './skill-review.ts';
 import type { SkillEvalTask } from './skill.ts';
 import type { LLM } from './types.ts';
 import { PipelineError } from './types.ts';
@@ -42,11 +43,11 @@ const MAX_TASKS = 3;
 /** Calls at once: enough to finish three tasks quickly, few enough for a local model or a rate limit. */
 const PARALLEL = 3;
 
-/** The request with the skill in context, as an agent that loaded it would have it. */
+/** The request with the skill in context, as an agent that loaded it would have it. Its evals/ folder is left out:
+ *  it holds the expectations the answer is graded on (a task's input files come inside the request itself). */
 export function buildWithSkillPrompt(skill: string, files: Record<string, string>, request: string): string {
-  const attached = Object.entries(files)
-    .map(([path, text]) => `\n<file path=${JSON.stringify(path)}>\n${text}\n</file>`)
-    .join('');
+  const shipped = Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith('evals/')));
+  const attached = attachedFiles(shipped, skill);
   return `You have loaded the skill below: its SKILL.md and the files in its folder. Follow it for this request. You
 cannot run programs here: where the skill says to run a script, do the check the script describes yourself and say
 that you did.
@@ -103,8 +104,17 @@ export async function runSkillEvals(opts: SkillEvalOptions): Promise<SkillEvalRe
   const total = tasks.length * 4;
   let done = 0;
   const call = async (prompt: string, json = false) => {
-    if (opts.signal?.aborted) throw new PipelineError('Cancelled.', 'skill-eval');
-    const answer = await opts.llm(prompt, json ? { temperature: 0, json: true } : { temperature: 0.3 });
+    const options = json ? { temperature: 0, json: true } : { temperature: 0.3 };
+    let answer: string | undefined;
+    // One retry per call: a run is a dozen calls, and one empty answer from a cloud model must not lose the rest.
+    for (let attempt = 0; answer === undefined; attempt++) {
+      if (opts.signal?.aborted) throw new PipelineError('Cancelled.', 'skill-eval');
+      try {
+        answer = await opts.llm(prompt, options);
+      } catch (e) {
+        if (opts.signal?.aborted || attempt === 1) throw e;
+      }
+    }
     opts.onProgress?.(++done, total);
     return answer;
   };

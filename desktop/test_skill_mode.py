@@ -542,6 +542,71 @@ class SkillModeTest(unittest.TestCase):
         self.assertEqual(w.surface_selector.task(), CHECK_TASK)
         self.assertTrue(any('Must fix' in b.text() for b in w.skill_view.findChildren(QToolButton)))
 
+    def _show_review(self, **extra):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        w.surface_selector.set_task(CHECK_TASK)
+        review = {**SKILL, 'files': {}, 'verdict': 'accept', 'findings': [], 'intent': 'notes', **extra}
+        w.on_finished({'ok': True, 'skillReview': review})
+        return w
+
+    def _link(self, text):
+        return next(b for b in self.window.skill_view.findChildren(QPushButton) if b.text() == text)
+
+    def test_a_checked_skill_without_tests_gets_them_written_then_runs_them(self):
+        w = self._show_review()
+        gen = ({'provider': 'ollama', 'model': 'm'}, '')
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            self._link('Write test tasks for this skill').click()
+        self.assertEqual(worker.call_args.args[0]['skillTests'], {'skill': SKILL['skill'], 'intent': 'notes'})
+        w.worker = None
+        tests = {
+            'trigger': ['sum up'],
+            'skip': ['calendar'],
+            'tasks': [{'prompt': 'Summarize: Ann ships.', 'expected_output': '', 'expectations': ['Names Ann']}],
+        }
+        w.on_skill_tests_finished({'ok': True, 'skillTests': {**tests, 'usage': {'calls': 1}}})
+        self.assertIn('1 test task written', w.status.text())
+        self.assertEqual(self.store.load()[-1]['payload']['tests'], tests, 'saved with the check in history')
+        titles = [b.text() for b in w.skill_view.findChildren(QToolButton)]
+        self.assertTrue(any('1 test task (saved to evals/)' in t for t in titles), titles)
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            self._link('Run test tasks with and without the skill').click()
+        self.assertEqual(worker.call_args.args[0]['skillEvals']['tasks'], tests['tasks'])
+        w.worker = None
+        summary = {'withSkill': {'passed': 1, 'total': 1}, 'withoutSkill': {'passed': 0, 'total': 1}}
+        run = {'runs': [], 'summary': summary}
+        w.on_skill_evals_finished({'ok': True, 'skillEvals': {**run, 'usage': {}}})
+        self.assertIn('With the skill 1/1', w.status.text())
+        with tempfile.TemporaryDirectory() as folder:
+            with patch('skill_view.QFileDialog.getExistingDirectory', return_value=folder):
+                w.skill_view.save()
+            self.assertTrue((Path(folder) / 'summarizing-notes' / 'evals' / 'evals.json').is_file())
+
+    def test_a_checked_skill_with_evals_in_its_folder_runs_them_as_they_are(self):
+        evals = json.dumps({'skill_name': 'x', 'evals': [{'id': 1, 'prompt': 'p', 'files': [], 'expectations': ['e']}]})
+        tasks = [{'prompt': 'p', 'expected_output': '', 'expectations': ['e']}]
+        w = self._show_review(
+            files={'evals/evals.json': evals},
+            tests={'trigger': [], 'skip': [], 'tasks': tasks, 'from': 'evals/evals.json'},
+        )
+        titles = [b.text() for b in w.skill_view.findChildren(QToolButton)]
+        self.assertTrue(any('1 test task (from evals/evals.json)' in t for t in titles), titles)
+        links = [b.text() for b in w.skill_view.findChildren(QPushButton)]
+        self.assertNotIn('Write test tasks for this skill', links)
+        with tempfile.TemporaryDirectory() as folder:
+            with patch('skill_view.QFileDialog.getExistingDirectory', return_value=folder):
+                w.skill_view.save()
+            saved = (Path(folder) / 'summarizing-notes' / 'evals' / 'evals.json').read_text()
+        self.assertEqual(saved, evals, "the folder's own evals.json is saved as it was")
+
+    def test_a_written_skill_without_tests_has_no_tests_area(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        w.on_finished({'ok': True, 'skill': SKILL})
+        links = [b.text() for b in w.skill_view.findChildren(QPushButton)]
+        self.assertNotIn('Write test tasks for this skill', links)
+
     def test_check_task_without_a_skill_says_what_to_give(self):
         w = self.window
         w.mode_switch.set_mode(SKILL_MODE)

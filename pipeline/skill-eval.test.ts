@@ -46,3 +46,18 @@ test('nothing to run is an error, not an empty report', async () => {
   await assert.rejects(runSkillEvals({ skill: ' ', tasks, llm }), /no SKILL\.md/);
   await assert.rejects(runSkillEvals({ skill: SKILL, tasks, llm: async () => { throw new Error('rate limit'); } }), /rate limit/);
 });
+
+test('a call that fails once is asked again; the run keeps the rest', async () => {
+  let failed = false;
+  const llm: LLM = async (prompt) => {
+    if (!failed && !prompt.startsWith('Grade')) {
+      failed = true;
+      throw new Error('ollama returned an empty response');
+    }
+    if (prompt.startsWith('Grade')) return JSON.stringify({ results: [{ passed: true, evidence: 'ok' }, { passed: true, evidence: 'ok' }] });
+    return 'answer';
+  };
+  const result = await runSkillEvals({ skill: SKILL, tasks: tasks.slice(0, 1), llm });
+  assert.equal(result.summary.withSkill.passed, 2);
+  await assert.rejects(runSkillEvals({ skill: SKILL, tasks: tasks.slice(0, 1), llm: async () => { throw new Error('down'); } }), /down/);
+});
