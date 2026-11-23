@@ -20,6 +20,8 @@ import { generateSkill } from '../pipeline/skill.ts';
 import type { SkillEvalTask } from '../pipeline/skill.ts';
 import { runSkillEvals } from '../pipeline/skill-eval.ts';
 import { writeSkillTests } from '../pipeline/skill-tests.ts';
+import { fixSkill } from '../pipeline/skill-fix.ts';
+import type { FixProblem } from '../pipeline/skill-fix.ts';
 import { reviewSkill } from '../pipeline/skill-review.ts';
 import { generateClarify, parseClarify } from '../pipeline/clarify.ts';
 import type { ClarifyKind } from '../pipeline/clarify.ts';
@@ -80,6 +82,8 @@ interface BridgeRequest {
   skillReview?: unknown;
   /** Write test tasks for an existing skill from its SKILL.md: { skill, intent? }. */
   skillTests?: unknown;
+  /** Fix a checked skill: { skill, files, surface?, intent?, problems: [{ id?, text, quote?, fix? }] }. */
+  skillFix?: unknown;
 }
 
 /** A path inside the skill folder: relative, forward slashes, no part that starts with a dot (so no ..). */
@@ -107,6 +111,19 @@ function parseSkillTests(value: unknown): { skill: string; intent?: string } {
   };
 }
 
+/** The skillFix request: the skill as on screen and the problems the user chose to fix. */
+function parseSkillFix(value: unknown): { skill: string; files: Record<string, string>; surface?: SkillSurface; intent?: string; problems: FixProblem[] } {
+  const review = parseSkillReview(value);
+  const obj = value as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 2000) : '');
+  const problems = (Array.isArray(obj.problems) ? obj.problems : []).flatMap((p): FixProblem[] => {
+    const item = (p ?? {}) as Record<string, unknown>;
+    if (!text(item.text)) return [];
+    return [{ text: text(item.text), ...(text(item.id) ? { id: text(item.id) } : {}), ...(text(item.quote) ? { quote: text(item.quote) } : {}), ...(text(item.fix) ? { fix: text(item.fix) } : {}) }];
+  });
+  return { ...review, problems };
+}
+
 /** The skillReview request: the SKILL.md text, the files next to it, the surface if the user chose one, and what
  *  the skill is for. A path outside the skill folder, SKILL.md itself or a non-text value is dropped. */
 function parseSkillReview(value: unknown): { skill: string; files: Record<string, string>; surface?: SkillSurface; intent?: string } {
@@ -124,7 +141,9 @@ function parseSkillReview(value: unknown): { skill: string; files: Record<string
 }
 
 /** The skillEvals request: SKILL.md text, the files next to it, and the test tasks, each checked for shape. */
-function parseSkillEvals(value: unknown): { skill: string; files: Record<string, string>; tasks: SkillEvalTask[] } {
+function parseSkillEvals(value: unknown): {
+  skill: string; files: Record<string, string>; tasks: SkillEvalTask[]; baseline?: { skill: string; files: Record<string, string> };
+} {
   const obj = value as Record<string, unknown> | null;
   if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillEvals needs the SKILL.md text.');
   const files = folderFiles(obj.files);
@@ -134,7 +153,11 @@ function parseSkillEvals(value: unknown): { skill: string; files: Record<string,
     const expectations = item.expectations.filter((e): e is string => typeof e === 'string' && e.trim() !== '');
     return expectations.length ? [{ prompt: item.prompt, expected_output: typeof item.expected_output === 'string' ? item.expected_output : '', expectations }] : [];
   });
-  return { skill: obj.skill.slice(0, MAX_FILE_INPUT), files, tasks };
+  const base = obj.baseline as Record<string, unknown> | null | undefined;
+  const baseline = base && typeof base === 'object' && typeof base.skill === 'string'
+    ? { skill: base.skill.slice(0, MAX_FILE_INPUT), files: base.files === undefined ? files : folderFiles(base.files) }
+    : undefined;
+  return { skill: obj.skill.slice(0, MAX_FILE_INPUT), files, tasks, ...(baseline ? { baseline } : {}) };
 }
 
 /** At most this much text per attached file reaches the bridge; the pipeline keeps less. */
@@ -237,6 +260,13 @@ async function main() {
     onProgress?.(10, 'Writing test tasks from the SKILL.md');
     const tests = await writeSkillTests({ ...input, llm });
     reply({ ok: true, skillTests: { ...tests, usage: usage() } });
+    return;
+  }
+  if (req.skillFix !== undefined) {
+    const input = parseSkillFix(req.skillFix);
+    onProgress?.(10, 'Fixing what the check found');
+    const fixed = await fixSkill({ ...input, llm });
+    reply({ ok: true, skillFix: { ...fixed, usage: usage() } });
     return;
   }
   if (req.skillReview !== undefined) {

@@ -8,7 +8,8 @@ import { PipelineError } from './types.ts';
 /** With vs without: each test task is answered once with the skill loaded and once without it, and a grader that
  *  does not know which is which checks every expectation. The difference is what the skill adds (skill-creator's
  *  benchmark, in its simplest form: one run per side, the same model). The skill's scripts are not run here: the
- *  model is told to do the check they describe itself. */
+ *  model is told to do the check they describe itself. After a fix, the second side runs with the skill as it was
+ *  instead (new against old), so the run shows whether the fix helped. */
 
 export interface ExpectationResult {
   text: string;
@@ -27,6 +28,8 @@ export interface EvalRun {
   withoutSkill: EvalSide;
 }
 export interface SkillEvalResult {
+  /** What the second side ran with: no skill, or the skill before a fix ("previous"). */
+  against: 'none' | 'previous';
   runs: EvalRun[];
   summary: { withSkill: { passed: number; total: number }; withoutSkill: { passed: number; total: number } };
 }
@@ -34,6 +37,8 @@ export interface SkillEvalOptions {
   skill: string;
   files?: Record<string, string>;
   tasks: SkillEvalTask[];
+  /** The skill before a fix: the second side runs with it instead of with no skill (new against old). */
+  baseline?: { skill: string; files?: Record<string, string> };
   llm: LLM;
   onProgress?: (done: number, total: number) => void;
   signal?: AbortSignal;
@@ -101,6 +106,7 @@ export async function runSkillEvals(opts: SkillEvalOptions): Promise<SkillEvalRe
   if (!opts.skill.trim()) throw new PipelineError('There is no SKILL.md to test.', 'skill-eval');
   if (!tasks.length) throw new PipelineError('The skill has no test tasks to run.', 'skill-eval');
   const files = opts.files ?? {};
+  const baseline = opts.baseline?.skill.trim() ? opts.baseline : undefined;
   const total = tasks.length * 4;
   let done = 0;
   const call = async (prompt: string, json = false) => {
@@ -125,7 +131,7 @@ export async function runSkillEvals(opts: SkillEvalOptions): Promise<SkillEvalRe
   };
   const jobs = tasks.flatMap((task) => [
     () => side(task, buildWithSkillPrompt(opts.skill, files, task.prompt)),
-    () => side(task, task.prompt),
+    () => side(task, baseline ? buildWithSkillPrompt(baseline.skill, baseline.files ?? files, task.prompt) : task.prompt),
   ]);
   const settled = await settleWithLimit(jobs, PARALLEL, (job) => job());
   if (opts.signal?.aborted) throw new PipelineError('Cancelled.', 'skill-eval');
@@ -137,5 +143,5 @@ export async function runSkillEvals(opts: SkillEvalOptions): Promise<SkillEvalRe
     passed: runs.reduce((n, r) => n + r[key].passed, 0),
     total: runs.reduce((n, r) => n + r[key].results.length, 0),
   });
-  return { runs, summary: { withSkill: sum('withSkill'), withoutSkill: sum('withoutSkill') } };
+  return { against: baseline ? 'previous' : 'none', runs, summary: { withSkill: sum('withSkill'), withoutSkill: sum('withoutSkill') } };
 }

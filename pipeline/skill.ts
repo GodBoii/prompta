@@ -259,7 +259,7 @@ async function writeScript(opts: SkillOptions): Promise<ScriptOutcome> {
   }
 }
 
-function cleanDraft(raw: string): string {
+export function cleanDraft(raw: string): string {
   const text = unwrapFence(raw).trim();
   const start = text.indexOf('---');
   return (start > 0 ? text.slice(start) : text) + '\n';

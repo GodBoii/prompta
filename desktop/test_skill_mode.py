@@ -40,6 +40,7 @@ from skill_files import (
 )
 from skill_view import SkillView
 from widgets import PromptEdit
+from skill_view import fix_diff
 from skill_view import tests_block as skill_tests_block
 
 SKILL = {
@@ -607,6 +608,76 @@ class SkillModeTest(unittest.TestCase):
         links = [b.text() for b in w.skill_view.findChildren(QPushButton)]
         self.assertNotIn('Write test tasks for this skill', links)
 
+    def test_fix_shows_a_diff_compares_old_and_new_and_applies_only_on_use_it(self):
+        failing = {
+            'id': 'rule:description-what-when',
+            'text': 'Say when.',
+            'severity': 'required',
+            'status': 'fail',
+            'quote': 'Summarizes notes.',
+            'reason': 'no when',
+            'fix': 'Add when.',
+        }
+        advice = {**failing, 'id': 'check:lean', 'text': 'Lean.', 'severity': 'advice', 'quote': '', 'fix': 'Cut.'}
+        tasks = [{'prompt': 'p', 'expected_output': '', 'expectations': ['e']}]
+        w = self._show_review(
+            findings=[failing, advice], verdict='revise', tests={'trigger': [], 'skip': [], 'tasks': tasks}
+        )
+        gen = ({'provider': 'ollama', 'model': 'm'}, '')
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            self._link('Fix required').click()
+        sent = worker.call_args.args[0]['skillFix']
+        self.assertEqual(sent['skill'], SKILL['skill'])
+        self.assertEqual(sent['intent'], 'notes')
+        self.assertEqual(
+            sent['problems'],
+            [
+                {
+                    'id': 'rule:description-what-when',
+                    'text': 'Say when.',
+                    'quote': 'Summarizes notes.',
+                    'fix': 'Add when.',
+                }
+            ],
+        )
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            w.worker = None
+            self._link('Fix all, advice too').click()
+        texts = [p['text'] for p in worker.call_args.args[0]['skillFix']['problems']]
+        self.assertEqual(texts, ['Say when.', 'Lean.', 'a warning'], 'advice and the format notes too')
+        w.worker = None
+        fixed = SKILL['skill'].replace('Use when notes are shared.', 'Use when the user shares meeting notes.')
+        check = {'valid': True, 'errors': [], 'warnings': ['1 «INSERT HERE» placeholder to fill in.']}
+        w.on_skill_fix_finished({'ok': True, 'skillFix': {'skill': fixed, 'check': check, 'changed': True}})
+        self.assertIn('Fix proposed', w.status.text())
+        titles = [b.text() for b in w.skill_view.findChildren(QToolButton)]
+        self.assertTrue(any('Proposed fix · 1 line added, 1 removed' in t for t in titles), titles)
+        labels = ' '.join(label.text() for label in w.skill_view.findChildren(QLabel))
+        self.assertIn('INSERT HERE', labels)
+        self.assertEqual(w.skill_view.editor.toPlainText(), SKILL['skill'], 'nothing changes before Use it')
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            self._link('Compare on the test tasks').click()
+        sent = worker.call_args.args[0]['skillEvals']
+        self.assertEqual((sent['skill'], sent['baseline'], sent['tasks']), (fixed, {'skill': SKILL['skill']}, tasks))
+        w.worker = None
+        summary = {'withSkill': {'passed': 1, 'total': 1}, 'withoutSkill': {'passed': 0, 'total': 1}}
+        run = {'against': 'previous', 'runs': [], 'summary': summary}
+        w.on_skill_evals_finished({'ok': True, 'skillEvals': run})
+        self.assertIn('Fixed skill 1/1', w.status.text())
+        self.assertNotIn('evalRun', self.store.load()[-1]['payload'], 'a comparison is not the skill run')
+        titles = [b.text() for b in w.skill_view.findChildren(QToolButton)]
+        self.assertTrue(any('with the fixed skill, 0 of 1 with the one before it' in t for t in titles), titles)
+        self._link('Use it').click()
+        self.assertEqual(w.skill_view.editor.toPlainText(), fixed)
+        w.history.save_edits()
+        self.assertEqual(self.store.load()[-1]['payload']['skill'], fixed, 'the applied fix is an edit in history')
+
+    def test_a_clean_check_offers_no_fix(self):
+        self._show_review(check={'valid': True, 'errors': [], 'warnings': []})
+        links = [b.text() for b in self.window.skill_view.findChildren(QPushButton)]
+        self.assertNotIn('Fix required', links)
+        self.assertNotIn('Fix all, advice too', links)
+
     def test_check_task_without_a_skill_says_what_to_give(self):
         w = self.window
         w.mode_switch.set_mode(SKILL_MODE)
@@ -647,3 +718,13 @@ class SkillReviewRequestTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FixDiffTest(unittest.TestCase):
+    def test_only_changed_lines_with_context_are_shown_and_counted(self):
+        old = 'a\nb\nc\nd\ne\n'
+        html, added, removed = fix_diff(old, old.replace('c', 'C <x>'))
+        self.assertEqual((added, removed), (1, 1))
+        self.assertIn('+C &lt;x&gt;', html)
+        self.assertIn('-c', html)
+        self.assertNotIn('\na\n', html, 'only one line of context')

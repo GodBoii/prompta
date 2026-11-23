@@ -376,3 +376,53 @@ test('bridge: skillTests writes test tasks for an existing skill from its SKILL.
     server.close();
   }
 });
+
+test('bridge: skillFix returns the fixed SKILL.md; skillEvals with a baseline runs new against old', async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const prompts: string[] = [];
+  const fixed = '---\nname: x\ndescription: Does x. Use when asked about x.\n---\n\nList decisions.\n';
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const prompt = String(JSON.parse(body).prompt);
+      prompts.push(prompt);
+      let response = fixed;
+      if (prompt.startsWith('Grade')) response = JSON.stringify({ results: [{ passed: prompt.includes('NEW'), evidence: 'seen' }] });
+      else if (prompt.includes('Request:')) response = prompt.includes('about x') ? 'NEW' : 'OLD';
+      res.end(JSON.stringify({ response }));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const run = (payload: unknown) => new Promise<Record<string, any>>((resolve) => {
+    const child = spawn(process.execPath, [bridge], { cwd: root });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => resolve(JSON.parse(out || '{}')));
+    child.stdin.end(JSON.stringify(payload));
+  });
+  const base = { thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}` };
+  const skill = '---\nname: x\ndescription: Does x. Use when asked.\n---\n\nList decisions.\n';
+  try {
+    const problems = [{ id: 'check:description-specific', text: 'Be specific.', quote: 'Use when asked.', fix: 'Say about what.' }, { text: '' }, 'junk'];
+    const result = await run({ ...base, skillFix: { skill, files: { 'references/a.md': '# A', '../x': 'no' }, problems } });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.skillFix.skill, fixed);
+    assert.equal(result.skillFix.changed, true);
+    assert.equal(result.skillFix.problems.length, 1);
+    assert.match(prompts[0], /Change: Say about what\./);
+    assert.ok(prompts[0].includes('references/a.md') && !prompts[0].includes('../x'));
+    const tasks = [{ prompt: 'Summarize.', expectations: ['Is new'] }];
+    const evals = await run({ ...base, skillEvals: { skill: fixed, tasks, baseline: { skill } } });
+    assert.equal(evals.ok, true, JSON.stringify(evals));
+    assert.equal(evals.skillEvals.against, 'previous');
+    assert.deepEqual(evals.skillEvals.summary.withoutSkill, { passed: 0, total: 1 });
+    const none = await run({ ...base, skillFix: { skill, problems: [] } });
+    assert.equal(none.ok, false);
+    assert.match(String(none.error), /nothing to fix/);
+  } finally {
+    server.close();
+  }
+});

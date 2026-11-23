@@ -417,6 +417,7 @@ class PromptaWindow(QMainWindow):
         self.skill_view.evalsRequested.connect(self.run_skill_evals)
         self.skill_view.reviewRequested.connect(self.run_skill_review)
         self.skill_view.testsRequested.connect(self.run_skill_tests)
+        self.skill_view.fixRequested.connect(self.run_skill_fix)
         self.skill_view.hide()
         box.addWidget(self.skill_view, 1)
         self.instructions_view = InstructionsView(request_text)
@@ -726,6 +727,41 @@ class PromptaWindow(QMainWindow):
         plural = "s" if count != 1 else ""
         self.status.setText(f"{count} test task{plural} written · run them with and without the skill")
 
+    def run_skill_fix(self, request: dict) -> None:
+        """A proposed fix for what the check found: shown as a diff, applied only when the user says so."""
+        if self._running():
+            return
+        generator, missing = self.generator.request()
+        if missing:
+            self.status.setText(missing)
+            return
+        self._set_running(True)
+        self.generation_progress.setValue(0)
+        self.generation_progress.show()
+        self.status.setText("Fixing what the check found")
+        self._discard_result = False
+        name = str(self.skill_view.payload.get("name") or "skill")
+        self.worker = Worker({"thoughts": name, **generator, "skillFix": request})
+        self.worker.progress.connect(self.on_progress)
+        self.worker.finished_ok.connect(self.on_skill_fix_finished)
+        self.worker.start()
+
+    def on_skill_fix_finished(self, data: dict) -> None:
+        self.generation_progress.hide()
+        self._set_running(False)
+        if self._discard_result:
+            return
+        if not data.get("ok"):
+            self.status.setText(f"Fix failed: {data.get('error', 'unknown error')}")
+            return
+        result = {k: v for k, v in data["skillFix"].items() if k != "usage"}
+        self.skill_view.show_fix(result)
+        if not result.get("changed"):
+            self.status.setText("The fix changed nothing")
+        else:
+            valid = "" if (result.get("check") or {}).get("valid") else ", not valid"
+            self.status.setText(f"Fix proposed{valid} · Use it or Discard")
+
     def run_skill_review(self, request: dict | None = None) -> None:
         """Check an existing skill: the one pasted or dropped, or (`request`) the one on screen as edited."""
         if self._running():
@@ -765,8 +801,14 @@ class PromptaWindow(QMainWindow):
             return
         result = {k: v for k, v in data["skillEvals"].items() if k != "usage"}
         self.skill_view.show_evals(result)
-        self.history.set_shown_field("evalRun", result)
         with_skill, without = result["summary"]["withSkill"], result["summary"]["withoutSkill"]
+        if result.get("against") == "previous":  # a proposed fix against the skill before it: not kept in history
+            self.status.setText(
+                f"Fixed skill {with_skill['passed']}/{with_skill['total']} expectations pass, "
+                f"the one before it {without['passed']}/{without['total']}"
+            )
+            return
+        self.history.set_shown_field("evalRun", result)
         self.status.setText(
             f"With the skill {with_skill['passed']}/{with_skill['total']} expectations pass, "
             f"without it {without['passed']}/{without['total']}"

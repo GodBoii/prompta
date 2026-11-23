@@ -4,11 +4,12 @@ Claude Code plugin, or an install for the agents on this Mac."""
 
 from __future__ import annotations
 
+import difflib
 from html import escape
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFileDialog, QLabel, QMessageBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 
 from document_view import DocumentView
 from result_view import Disclosure, muted_label
@@ -16,7 +17,7 @@ from settings_ui import text_link
 from skill_files import eval_files, extra_files, install_skill, plan_install, plugin_skill, save_skill, zip_skill
 from widgets import PromptEdit
 
-__all__ = ["SkillView", "evals_block", "review_block", "save_skill", "tests_block"]
+__all__ = ["SkillView", "evals_block", "fix_diff", "fix_problems", "review_block", "save_skill", "tests_block"]
 
 MAX_RUN = 3  # test tasks a run takes (pipeline/skill-eval.ts)
 SURFACE_LABELS = {"portable": "Claude apps, API and Claude Code", "claudeCode": "Claude Code only"}
@@ -69,9 +70,12 @@ def evals_block(result: object) -> QWidget | None:
         return None
     summary = result["summary"]
     with_skill, without = summary.get("withSkill") or {}, summary.get("withoutSkill") or {}
+    fixed = result.get("against") == "previous"  # after a fix: the fixed skill against the one before it
+    first, second = ("the fixed skill", "the one before it") if fixed else ("the skill", "without it")
+    marks_for = ("fixed", "before") if fixed else ("with", "without")
     title = (
-        f"Test tasks: {with_skill.get('passed', 0)} of {with_skill.get('total', 0)} expectations pass with the skill, "
-        f"{without.get('passed', 0)} of {without.get('total', 0)} without it"
+        f"Test tasks: {with_skill.get('passed', 0)} of {with_skill.get('total', 0)} expectations pass with {first}, "
+        f"{without.get('passed', 0)} of {without.get('total', 0)} {'with ' if fixed else ''}{second}"
     )
     block = Disclosure(title)
     for run in result.get("runs") or []:
@@ -84,9 +88,11 @@ def evals_block(result: object) -> QWidget | None:
         ]
         for i, item in enumerate(sides[0]):
             other = sides[1][i] if i < len(sides[1]) else {}
-            marks = f"{'✓' if item.get('passed') else '✗'} with · {'✓' if other.get('passed') else '✗'} without"
+            a, b = marks_for
+            marks = f"{'✓' if item.get('passed') else '✗'} {a} · {'✓' if other.get('passed') else '✗'} {b}"
             line = _selectable(f"    {marks}  {item.get('text', '')}")
-            line.setToolTip(f"With: {item.get('evidence', '')}\nWithout: {other.get('evidence', '')}")
+            evidence = f"{a.capitalize()}: {item.get('evidence', '')}\n{b.capitalize()}: {other.get('evidence', '')}"
+            line.setToolTip(evidence)
             block.body_layout.addWidget(line)
     block.body_layout.addWidget(
         muted_label("One run per side on the model in Settings; the skill's scripts are not run here.")
@@ -184,17 +190,49 @@ def review_block(payload: dict) -> QWidget | None:
     return area
 
 
+def fix_problems(payload: dict, *, advice: bool) -> list[dict]:
+    """What a fix is asked to change: failed required items and format errors; with `advice`, the failed advice
+    items and the format check's notes too."""
+    fails = [f for f in payload.get("findings") or [] if isinstance(f, dict) and f.get("status") == "fail"]
+    picked = [f for f in fails if advice or f.get("severity") == "required"]
+    problems = [
+        {k: str(f[k]) for k in ("id", "text", "quote", "fix") if isinstance(f.get(k), str) and f[k].strip()}
+        for f in picked
+    ]
+    errors = [e for e in (payload.get("check") or {}).get("errors") or [] if isinstance(e, str)]
+    notes = check_notes(payload) if advice else []
+    return [*problems, *({"text": n} for n in (*errors, *notes))]
+
+
+def fix_diff(old: str, new: str) -> tuple[str, int, int]:
+    """The changed lines with a line of context, as rich text: removed lines red, added green. Also the counts of
+    added and removed lines."""
+    lines = list(difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=1))[2:]
+    added = sum(1 for line in lines if line.startswith("+"))
+    removed = sum(1 for line in lines if line.startswith("-"))
+    colors = {"+": "#2f7d32", "-": "#b3261e", "@": "#9a8f73"}
+    rows = []
+    for line in lines:
+        color = colors.get(line[:1])
+        text = escape(line) if not line.startswith("@@") else "⋯"
+        rows.append(f'<span style="color:{color}">{text}</span>' if color else text)
+    html = '<pre style="white-space:pre-wrap; margin:0">' + "\n".join(rows) + "</pre>"
+    return html, added, removed
+
+
 class SkillView(DocumentView):
     """`fileEdited(variant, text)`: a shipped file was edited; variant 1 is the first file in path order.
     `evalsRequested(request)`: run the test tasks on the SKILL.md and files as edited.
     `reviewRequested(request)`: check the SKILL.md and files as edited again (a checked skill only).
-    `testsRequested(request)`: write test tasks from the SKILL.md as edited (a checked skill whose folder has none)."""
+    `testsRequested(request)`: write test tasks from the SKILL.md as edited (a checked skill whose folder has none).
+    `fixRequested(request)`: fix what the check found in the SKILL.md as edited; the answer comes to show_fix."""
 
     SLOGAN = "THOUGHTS IN. SKILLS OUT."
     fileEdited = pyqtSignal(int, str)
     evalsRequested = pyqtSignal(dict)
     reviewRequested = pyqtSignal(dict)
     testsRequested = pyqtSignal(dict)
+    fixRequested = pyqtSignal(dict)
 
     def render_skill(self, payload: dict, source_thoughts: str | None = None) -> None:
         check = payload.get("check") or {}
@@ -208,6 +246,7 @@ class SkillView(DocumentView):
             state = f"Checked · {counts['required']} to fix, {counts['advice']} advice"
         # The view's own copy: edits go here and to history, never into the payload the history entry holds.
         self.file_texts = dict(sorted(extra_files(payload).items()))
+        lead, fix_holder = self._review_area(review, payload) if review is not None else (None, None)
         tests_area = self._tests_area(payload, checked=review is not None)
         extras = [w for w in (self._files_block(), tests_area) if w]
         check_again = (
@@ -240,12 +279,124 @@ class SkillView(DocumentView):
             ],
             source_thoughts=source_thoughts,
             extras=extras,
-            lead=[review] if review is not None else None,  # what to fix comes before a file of hundreds of lines
+            lead=[lead] if lead is not None else None,  # what to fix comes before a file of hundreds of lines
             show_warnings=review is None,
         )
-        self.tests_area = tests_area  # after render_document: its clear() forgets the last skill's area
+        self.tests_area = tests_area  # after render_document: its clear() forgets the last skill's areas
+        self.fix_holder = fix_holder
         self._fill_tests()
         self.show_evals(payload.get("evalRun"))
+
+    def _review_area(self, review: QWidget, payload: dict) -> tuple[QWidget, QVBoxLayout]:
+        """The check, the Fix links when something fails, and where a proposed fix is shown."""
+        area = QWidget()
+        layout = QVBoxLayout(area)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(review)
+        required, everything = fix_problems(payload, advice=False), fix_problems(payload, advice=True)
+        links = []
+        if required:
+            tip = "Fixes what must be fixed with the smallest changes; you see the diff first"
+            links.append(("Fix required", tip, False))
+        if len(everything) > len(required):
+            links.append(("Fix all, advice too", "Also follows the advice; you see the diff first", True))
+        if links:
+            row = QHBoxLayout()
+            row.setSpacing(16)
+            for label, tip, advice in links:
+                link = text_link(label)
+                link.setToolTip(tip)
+                link.clicked.connect(lambda _=False, a=advice: self._request_fix(a))
+                row.addWidget(link)
+            row.addStretch(1)
+            layout.addLayout(row)
+        holder = QVBoxLayout()
+        holder.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(holder)
+        return area, holder
+
+    def _request_fix(self, advice: bool) -> None:
+        self.fix_source = self.editor.toPlainText() if self.editor else self.payload.get("skill", "")
+        request = {
+            "skill": self.fix_source,
+            "files": dict(self.file_texts),
+            "surface": self.payload.get("surface", "portable"),
+            "problems": fix_problems(self.payload, advice=advice),
+        }
+        if self.payload.get("intent"):
+            request["intent"] = self.payload["intent"]
+        self.fixRequested.emit(request)
+
+    compare_holder: QVBoxLayout | None = None
+    fix_holder: QVBoxLayout | None = None
+
+    def _clear_fix(self) -> None:
+        self.compare_holder = None
+        holder: QVBoxLayout | None = getattr(self, "fix_holder", None)
+        while holder is not None and holder.count():
+            item = holder.takeAt(0)
+            if item is not None and (widget := item.widget()):
+                widget.hide()
+                widget.deleteLater()
+
+    def show_fix(self, result: dict) -> None:
+        """A proposed fix: what changed, whether it still passes the format check, and Use it, Compare, Discard."""
+        holder: QVBoxLayout | None = getattr(self, "fix_holder", None)
+        if holder is None:
+            return
+        self._clear_fix()
+        fixed = str(result.get("skill") or "")
+        source = getattr(self, "fix_source", "") or self.payload.get("skill", "")
+        if not result.get("changed"):
+            holder.addWidget(muted_label("The model returned the SKILL.md unchanged: nothing to apply."))
+            return
+        diff, added, removed = fix_diff(source, fixed)
+        title = f"Proposed fix · {added} line{'s' if added != 1 else ''} added, {removed} removed"
+        block = Disclosure(title, expanded=True)
+        check = result.get("check") or {}
+        notes = [] if check.get("valid") else [f"Not valid: {e}" for e in check.get("errors") or []]
+        notes += [
+            f"{w} Fill them in (Use it, then edit) before comparing: a run reads them as they are."
+            for w in check.get("warnings") or []
+            if "INSERT HERE" in w
+        ]
+        for note in notes:
+            block.body_layout.addWidget(_selectable(f"?  {note}"))
+        label = QLabel(diff)
+        label.setTextFormat(Qt.TextFormat.RichText)
+        label.setWordWrap(True)
+        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        block.body_layout.addWidget(label)
+        row = QHBoxLayout()
+        row.setSpacing(16)
+        use = text_link("Use it")
+        use.setToolTip("Puts the fixed SKILL.md in the editor; Check again shows what is left")
+        use.clicked.connect(lambda: self._use_fix(fixed))
+        row.addWidget(use)
+        if eval_tasks(self.payload.get("tests")):
+            compare = text_link("Compare on the test tasks")
+            compare.setToolTip("Runs each test task with the fixed skill and with the one before it")
+            compare.clicked.connect(lambda: self.evalsRequested.emit(self._compare_request(fixed, source)))
+            row.addWidget(compare)
+        discard = text_link("Discard")
+        discard.clicked.connect(self._clear_fix)
+        row.addWidget(discard)
+        row.addStretch(1)
+        block.body_layout.addLayout(row)
+        self.compare_holder = QVBoxLayout()
+        block.body_layout.addLayout(self.compare_holder)
+        holder.addWidget(block)
+
+    def _compare_request(self, fixed: str, source: str) -> dict:
+        return {**self.evals_request(), "skill": fixed, "baseline": {"skill": source}}
+
+    def _use_fix(self, fixed: str) -> None:
+        if self.editor is not None:
+            self.editor.setPlainText(fixed)  # an edit like any other: it reaches history and Save
+        self._clear_fix()
+        holder: QVBoxLayout | None = getattr(self, "fix_holder", None)
+        if holder is not None:
+            holder.addWidget(muted_label("The fixed SKILL.md is in the editor. Check again to see what is left."))
 
     def _files_block(self) -> QWidget | None:
         """Each file that ships next to SKILL.md, editable like SKILL.md itself."""
@@ -287,7 +438,7 @@ class SkillView(DocumentView):
         assert layout is not None
         while layout.count():
             item = layout.takeAt(0)
-            if widget := item.widget():
+            if item is not None and (widget := item.widget()):
                 widget.hide()
                 widget.deleteLater()
         inner = QWidget()
@@ -344,13 +495,15 @@ class SkillView(DocumentView):
         }
 
     def show_evals(self, result: object) -> None:
-        """Puts a run's results under the Run link, in place of the last ones."""
-        holder: QVBoxLayout | None = getattr(self, "evals_holder", None)
+        """Puts a run's results under the Run link, in place of the last ones; a comparison after a fix goes under
+        the fix."""
+        compare = isinstance(result, dict) and result.get("against") == "previous"
+        holder: QVBoxLayout | None = getattr(self, "compare_holder" if compare else "evals_holder", None)
         if holder is None:
             return
         while holder.count():
             item = holder.takeAt(0)
-            if widget := item.widget():
+            if item is not None and (widget := item.widget()):
                 widget.hide()
                 widget.deleteLater()
         block = evals_block(result)
@@ -360,6 +513,8 @@ class SkillView(DocumentView):
     def clear(self) -> None:
         self.evals_holder = None
         self.tests_area = None
+        self.fix_holder = None
+        self.compare_holder = None
         super().clear()
 
     def _skill(self) -> tuple[str, str, dict[str, str]] | None:
