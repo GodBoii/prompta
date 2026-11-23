@@ -58,3 +58,28 @@ def pipeline_status(name: str, warnings: int) -> str:
     if not warnings:
         return f"{name} · ready"
     return f"{name} · {warnings} warning{'s' if warnings != 1 else ''} below the prompt"
+
+
+def skill_review_request(thoughts: str, files: Sequence[dict], surface: str) -> tuple[dict | None, str]:
+    """The skillReview request for Skill mode's Check task, or (None, what is missing).
+
+    The skill is the request text when it starts with frontmatter (pasted SKILL.md); the attached files then ship
+    with it. Otherwise it is the attached SKILL.md nearest the top, its folder's files ship with it, and the request
+    text, if any, says what the skill is for. `surface` "auto" leaves it to the skill's own frontmatter."""
+    text = thoughts.strip()
+    texts = {str(f.get("path", "")): str(f.get("content", "")) for f in files if isinstance(f, dict)}
+    if text.startswith("---"):
+        skill, shipped, intent = text, texts, ""
+    else:
+        found = sorted((p for p in texts if p.rsplit("/", 1)[-1] == "SKILL.md"), key=lambda p: (p.count("/"), p))
+        if not found:
+            return None, "Paste a SKILL.md into the request, or drop the skill's folder"
+        root = found[0][: -len("SKILL.md")]
+        skill, intent = texts[found[0]], text
+        shipped = {p[len(root) :]: t for p, t in texts.items() if p.startswith(root) and p != found[0]}
+    request: dict = {"skill": skill, "files": {p: t for p, t in shipped.items() if p != "SKILL.md"}}
+    if surface in ("portable", "claudeCode"):
+        request["surface"] = surface
+    if intent:
+        request["intent"] = intent
+    return request, ""

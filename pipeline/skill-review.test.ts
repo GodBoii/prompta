@@ -128,3 +128,13 @@ test('files next to SKILL.md go into the prompt, long ones cut', () => {
   assert.match(prompt, /\[… cut: 5 more characters\]/);
   assert.match(prompt, /1\. \[rule:a\] A/);
 });
+
+test('past the total cap the remaining files are listed by path; files SKILL.md names go first', () => {
+  const files: Record<string, string> = {};
+  for (let i = 0; i < 6; i++) files[`references/r${i}.md`] = 'y'.repeat(19_000);
+  const prompt = buildAuditPrompt(`${SKILL}See references/r5.md.\n`, files, [{ id: 'rule:a', text: 'A', severity: 'advice' }]);
+  assert.ok(prompt.indexOf('references/r5.md">') < prompt.indexOf('references/r0.md">'), 'the named file comes first');
+  assert.match(prompt, /\[Not shown, too long to include: references\/r4\.md\]/);
+  assert.match(prompt, /<file path="references\/r3\.md">\ny{4000}\n\[… cut: 15000 more characters\]/, '80k: four whole, one cut');
+  assert.match(prompt, /<file path="references\/r2\.md">\ny{19000}\n<\/file>/);
+});

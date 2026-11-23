@@ -91,9 +91,12 @@ class DocumentView(QScrollArea):
         source_thoughts: str | None = None,
         extras: list[QWidget] | None = None,
         more_actions: list[tuple[str, str, Callable[[], None]]] | None = None,
+        lead: list[QWidget] | None = None,
+        show_warnings: bool = True,
     ) -> None:
-        """Title, status line, check notes, the editable file, the save link, `extras`, the rules and the usage;
-        the questions and assumptions it was written on go to the window as a card."""
+        """Title, status line, check notes, `lead`, the editable file, the save link, `extras`, the rules and the
+        usage; the questions and assumptions it was written on go to the window as a card. `show_warnings` False:
+        `lead` lists the check's warnings itself, so only its errors are shown above it."""
         self.clear()
         self.payload = payload
         clarify = payload.get("clarify") if isinstance(payload.get("clarify"), dict) else None
@@ -115,8 +118,10 @@ class DocumentView(QScrollArea):
         self.output_layout.addWidget(muted_label(status))
         for error in check.get("errors") or []:
             self.output_layout.addWidget(self._note(error, "error"))
-        for warning in check.get("warnings") or []:
+        for warning in (check.get("warnings") or []) if show_warnings else []:
             self.output_layout.addWidget(self._note(warning, "warn"))
+        for widget in lead or []:
+            self.output_layout.addWidget(widget)
 
         self.editor = PromptEdit(text, self)
         self.editor.setAccessibleName(file_label)

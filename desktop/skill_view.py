@@ -4,6 +4,7 @@ Claude Code plugin, or an install for the agents on this Mac."""
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -15,7 +16,7 @@ from settings_ui import text_link
 from skill_files import eval_files, extra_files, install_skill, plan_install, plugin_skill, save_skill, zip_skill
 from widgets import PromptEdit
 
-__all__ = ["SkillView", "evals_block", "save_skill", "tests_block"]
+__all__ = ["SkillView", "evals_block", "review_block", "save_skill", "tests_block"]
 
 SURFACE_LABELS = {"portable": "Claude apps, API and Claude Code", "claudeCode": "Claude Code only"}
 
@@ -90,13 +91,105 @@ def evals_block(result: object) -> QWidget | None:
     return block
 
 
+VERDICTS = {
+    "accept": "Accept: nothing required is broken",
+    "revise": "Revise: a required rule fails",
+    "reject": "Reject: the file does not pass the format check",
+}
+
+
+def _finding(item: dict) -> QLabel:
+    """One rule or checklist item: the mark, the rule with its source, then the quote, why and the fix."""
+    mark = {"fail": "✗", "pass": "✓", "n/a": "–"}.get(item.get("status", ""), "?")
+    source = ""
+    if item.get("source_url"):
+        source = (
+            f' <a href="{escape(str(item["source_url"]))}" style="color:#9a7b1f">'
+            f"{escape(str(item.get('source_title') or 'source'))}</a>"
+        )
+    lines = [f"{mark}  {escape(str(item.get('text', '')))}{source}"]
+    if item.get("quote"):
+        lines.append(f"<i>“{escape(str(item['quote']))}”</i>")
+    if item.get("reason"):
+        lines.append(escape(str(item["reason"])))
+    if item.get("fix"):
+        lines.append(f"→ {escape(str(item['fix']))}")
+    label = QLabel("<br>".join(lines))
+    label.setObjectName("muted")
+    label.setTextFormat(Qt.TextFormat.RichText)
+    label.setWordWrap(True)
+    label.setOpenExternalLinks(True)
+    label.setTextInteractionFlags(
+        Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.LinksAccessibleByMouse
+    )
+    return label
+
+
+def check_notes(payload: dict) -> list[str]:
+    """The format check's warnings and notes: advice in a check (its errors stay above, where the verdict comes
+    from)."""
+    check = payload.get("check") or {}
+    notes = [*(check.get("warnings") or []), *(check.get("structure") or []), *(check.get("leftovers") or [])]
+    return [n for n in notes if isinstance(n, str)]
+
+
+def review_counts(payload: dict) -> dict[str, int]:
+    """Failed required items, then advice: failed advice items and the format check's notes."""
+    fails = [f for f in payload.get("findings") or [] if isinstance(f, dict) and f.get("status") == "fail"]
+    required = sum(1 for f in fails if f.get("severity") == "required")
+    return {"required": required, "advice": len(fails) - required + len(check_notes(payload))}
+
+
+def review_block(payload: dict) -> QWidget | None:
+    """A check of an existing skill: the verdict, what must be fixed (open), the advice, then what passed.
+    None for a skill the app wrote."""
+    findings = [f for f in payload.get("findings") or [] if isinstance(f, dict)]
+    if not findings and "verdict" not in payload:
+        return None
+    area = QWidget()
+    layout = QVBoxLayout(area)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(10)
+    layout.addWidget(muted_label(VERDICTS.get(str(payload.get("verdict")), "")))
+    fails = [f for f in findings if f.get("status") == "fail"]
+    required = [f for f in fails if f.get("severity") == "required"]
+    advice = [f for f in fails if f.get("severity") != "required"]
+    notes = check_notes(payload)
+    rest = [f for f in findings if f.get("status") != "fail"]
+    sections = [
+        (f"Must fix · {len(required)}", required, [], True),
+        (f"Advice · {len(advice) + len(notes)}", advice, notes, False),
+        (f"Passed or not applicable · {len(rest)}", rest, [], False),
+    ]
+    for title, items, extra_notes, expanded in sections:
+        if not items and not extra_notes:
+            continue
+        block = Disclosure(title, expanded=expanded)
+        for item in items:
+            block.body_layout.addWidget(_finding(item))
+        for note in extra_notes:
+            block.body_layout.addWidget(_selectable(f"?  {note}"))
+        layout.addWidget(block)
+    if any(f.get("status") == "unchecked" for f in findings):
+        layout.addWidget(muted_label("? the model gave no usable mark for this item: check it yourself."))
+    layout.addWidget(
+        muted_label(
+            "Checked by the model in Settings against the official skill rules; "
+            "a quote is shown only when it is in the file."
+        )
+    )
+    return area
+
+
 class SkillView(DocumentView):
     """`fileEdited(variant, text)`: a shipped file was edited; variant 1 is the first file in path order.
-    `evalsRequested(request)`: run the test tasks on the SKILL.md and files as edited."""
+    `evalsRequested(request)`: run the test tasks on the SKILL.md and files as edited.
+    `reviewRequested(request)`: check the SKILL.md and files as edited again (a checked skill only)."""
 
     SLOGAN = "THOUGHTS IN. SKILLS OUT."
     fileEdited = pyqtSignal(int, str)
     evalsRequested = pyqtSignal(dict)
+    reviewRequested = pyqtSignal(dict)
 
     def render_skill(self, payload: dict, source_thoughts: str | None = None) -> None:
         check = payload.get("check") or {}
@@ -104,10 +197,19 @@ class SkillView(DocumentView):
         state = "Valid" if check.get("valid") else "Not valid"
         reviewed = " · reviewed" if payload.get("reviewed") else ""
         repaired = " · fixed after the first check" if payload.get("repaired") else ""
+        review = review_block(payload)
+        if review is not None:
+            counts = review_counts(payload)
+            state = f"Checked · {counts['required']} to fix, {counts['advice']} advice"
         # The view's own copy: edits go here and to history, never into the payload the history entry holds.
         self.file_texts = dict(sorted(extra_files(payload).items()))
         evals, holder = self._evals_area(payload)
         extras = [w for w in (self._files_block(), tests_block(payload.get("tests")), evals) if w]
+        check_again = (
+            [("Check again", "Checks the SKILL.md and its files as edited here", self._request_review)]
+            if review is not None
+            else []
+        )
         self.render_document(
             payload,
             title=payload.get("name") or "SKILL.md",
@@ -129,9 +231,12 @@ class SkillView(DocumentView):
                     "Puts the skill in ~/.agents/skills and links it into each agent's skills folder",
                     self.install,
                 ),
+                *check_again,
             ],
             source_thoughts=source_thoughts,
             extras=extras,
+            lead=[review] if review is not None else None,  # what to fix comes before a file of hundreds of lines
+            show_warnings=review is None,
         )
         self.evals_holder = holder  # after render_document: its clear() forgets the last skill's holder
         self.show_evals(payload.get("evalRun"))
@@ -171,6 +276,16 @@ class SkillView(DocumentView):
         holder.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(holder)
         return area, holder
+
+    def _request_review(self) -> None:
+        request = {
+            "skill": self.editor.toPlainText() if self.editor else self.payload.get("skill", ""),
+            "files": dict(self.file_texts),
+            "surface": self.payload.get("surface", "portable"),
+        }
+        if self.payload.get("intent"):
+            request["intent"] = self.payload["intent"]
+        self.reviewRequested.emit(request)
 
     def evals_request(self) -> dict:
         return {

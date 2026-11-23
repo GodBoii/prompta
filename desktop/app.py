@@ -16,7 +16,7 @@ from pathlib import Path
 from history import HistoryStore
 from library import LibraryWidget
 from mode_guide import placeholder
-from run_request import document_status, manual_status, pipeline_status, prompt_request
+from run_request import document_status, manual_status, pipeline_status, prompt_request, skill_review_request
 from settings_ui import field_label
 from mcp_settings import McpSettingsWidget
 
@@ -50,12 +50,15 @@ from instructions_mode import InstructionTargetSelector
 from instructions_view import InstructionsView
 from skill_mode import (
     AGENT_MODE,
+    CHECK_TASK,
     INSTRUCTIONS_MODE,
     PROMPT_MODE,
     SKILL_MODE,
+    WRITE_TASK,
     ModeSwitch,
     SurfaceSelector,
 )
+from skill_files import extra_files
 from skill_view import SkillView
 from about_page import AboutPage
 from dictation import DictationPage
@@ -312,6 +315,8 @@ class PromptaWindow(QMainWindow):
         box.addWidget(self.target_selector)
         self.surface_selector = SurfaceSelector()  # Skill mode only: replaces the prompt controls
         self.surface_selector.hide()
+        # Write or Check changes what the request box asks for and what the button says.
+        self.surface_selector.taskChanged.connect(lambda _task: self._apply_mode(self.mode_switch.mode()))
         box.addWidget(self.surface_selector)
         self.instruction_target = InstructionTargetSelector()  # Project mode only
         self.instruction_target.hide()
@@ -410,6 +415,7 @@ class PromptaWindow(QMainWindow):
         self.skill_view.textEdited.connect(lambda text: self.history.prompt_edited(0, text))
         self.skill_view.fileEdited.connect(self.history.prompt_edited)  # references/ and scripts/ edits, by path order
         self.skill_view.evalsRequested.connect(self.run_skill_evals)
+        self.skill_view.reviewRequested.connect(self.run_skill_review)
         self.skill_view.hide()
         box.addWidget(self.skill_view, 1)
         self.instructions_view = InstructionsView(request_text)
@@ -610,10 +616,16 @@ class PromptaWindow(QMainWindow):
         label = {SKILL_MODE: "Build skill", INSTRUCTIONS_MODE: "Build file", AGENT_MODE: "Build subagent"}.get(
             mode, "Build prompt"
         )
+        if self._checking_skill(mode):
+            label = "Check skill"
         self.build_label = label + "   ⌘↵"
-        self.thoughts.setPlaceholderText(placeholder(mode))
+        self.thoughts.setPlaceholderText(placeholder("skillCheck" if self._checking_skill(mode) else mode))
         self._sync_build_label()
         self._fit_input_column()
+
+    def _checking_skill(self, mode: str | None = None) -> bool:
+        """Skill mode with the Check task: the request is an existing SKILL.md, not a description."""
+        return (mode or self.mode_switch.mode()) == SKILL_MODE and self.surface_selector.task() == CHECK_TASK
 
     def _swap_draft(self, mode: str) -> None:
         """The request box shows the text typed in `mode`: the one being left keeps its own for when it comes back."""
@@ -679,6 +691,35 @@ class PromptaWindow(QMainWindow):
         self.worker.finished_ok.connect(self.on_skill_evals_finished)
         self.worker.start()
 
+    def run_skill_review(self, request: dict | None = None) -> None:
+        """Check an existing skill: the one pasted or dropped, or (`request`) the one on screen as edited."""
+        if self._running():
+            return
+        if request is None:
+            request, missing = skill_review_request(
+                self.thoughts.toPlainText(), self.attachments.files(), self.surface_selector.surface()
+            )
+            if request is None:
+                self.status.setText(missing)
+                return
+        generator, missing = self.generator.request()
+        if missing:
+            self.status.setText(missing)
+            return
+        self._set_running(True)
+        self.generation_progress.setValue(0)
+        self.generation_progress.show()
+        self.status.setText("Checking the skill against the official rules")
+        self._rebuilding_brief = False
+        self._active_thoughts = self.thoughts.toPlainText().strip()
+        self._discard_result = False
+        # The bridge wants a request text; the skill itself goes in skillReview, not as project reference.
+        thoughts = str(request.get("intent") or "Check a skill")
+        self.worker = Worker({"thoughts": thoughts, **generator, "skillReview": request})
+        self.worker.progress.connect(self.on_progress)
+        self.worker.finished_ok.connect(self.on_finished)
+        self.worker.start()
+
     def on_skill_evals_finished(self, data: dict) -> None:
         self.generation_progress.hide()
         self._set_running(False)
@@ -698,6 +739,9 @@ class PromptaWindow(QMainWindow):
 
     def run_pipeline(self, *, revised_brief: dict | None = None) -> None:
         if self.worker and self.worker.isRunning():
+            return
+        if self._checking_skill():
+            self.run_skill_review()  # the skill may be only a dropped folder, with no request text
             return
         if revised_brief is None:
             revised_brief = self._card_revision()  # edited assumptions rebuild from the brief, not a new one
@@ -783,6 +827,15 @@ class PromptaWindow(QMainWindow):
             self.status.setText("Error")
             return
 
+        if data.get("skillReview"):
+            # Only files in the skill's folders stay with it (LICENSE.txt at the top does not): the view, history
+            # edits by file order, Save and Check again then all count the same files.
+            review = {**data["skillReview"], "files": extra_files(data["skillReview"])}
+            self.skill_view.render_skill(review, source_thoughts=self._active_thoughts)
+            self._save_result(review.get("name") or "SKILL.md", "skill", review)
+            self.status.setText(f"{review.get('name') or 'SKILL.md'} · checked: {review.get('verdict', '')}")
+            return
+
         if data.get("skill"):
             skill = data["skill"]
             self.skill_view.render_skill(skill, source_thoughts=self._active_thoughts)
@@ -833,6 +886,7 @@ class PromptaWindow(QMainWindow):
         self.mode_switch.set_mode(modes.get(kind, PROMPT_MODE))  # first: the switch swaps the request box's text
         self.thoughts.setPlainText(entry["thoughts"])
         if kind == "skill":
+            self.surface_selector.set_task(CHECK_TASK if "findings" in payload else WRITE_TASK)
             self.surface_selector.set_surface(payload.get("surface", "portable"))
             self.skill_view.render_skill(payload, source_thoughts=entry["thoughts"])
         elif kind == "instructions":

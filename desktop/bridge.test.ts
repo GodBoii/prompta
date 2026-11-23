@@ -245,6 +245,53 @@ test('bridge: file modes ask what is open first; Rebuild with the edited answers
   }
 });
 
+test('bridge: skillReview checks an existing skill and keeps only files inside its folder', async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const prompts: string[] = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const prompt = String(JSON.parse(body).prompt);
+      prompts.push(prompt);
+      const ids = [...prompt.matchAll(/^\d+\. \[([^\]]+)\]/gm)].map((m) => m[1]);
+      const results = ids.map((id) => ({ id, status: id === 'check:lean' ? 'fail' : 'pass', quote: '', reason: 'seen', fix: 'Cut it.' }));
+      res.end(JSON.stringify({ response: JSON.stringify({ results }) }));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const run = (payload: unknown) => new Promise<Record<string, any>>((resolve) => {
+    const child = spawn(process.execPath, [bridge], { cwd: root });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => resolve(JSON.parse(out || '{}')));
+    child.stdin.end(JSON.stringify(payload));
+  });
+  const base = { thoughts: 'check', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}` };
+  try {
+    const skillReview = {
+      skill: '---\nname: grading-runs\ndescription: Grades eval runs. Use when runs finish.\n---\n\nRead `agents/grader.md`.\n',
+      files: { 'agents/grader.md': '# Grader', '../etc/passwd': 'no', '.git/config': 'no', 'SKILL.md': 'dup' },
+      intent: 'grade runs',
+    };
+    const result = await run({ ...base, skillReview });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.deepEqual(Object.keys(result.skillReview.files), ['agents/grader.md']);
+    assert.equal(result.skillReview.verdict, 'accept', 'a failed advice item does not send it back');
+    assert.equal(result.skillReview.findings.find((f: any) => f.id === 'check:lean').status, 'fail');
+    assert.equal(result.skillReview.intent, 'grade runs');
+    assert.equal(prompts.length, 1);
+    assert.ok(!prompts[0].includes('etc/passwd') && !prompts[0].includes('.git/config'));
+    const bad = await run({ ...base, skillReview: { skill: 'x', surface: 'everywhere' } });
+    assert.equal(bad.ok, false);
+    assert.match(String(bad.error), /surface/);
+  } finally {
+    server.close();
+  }
+});
+
 test('bridge: skillEvals runs each test task with and without the skill and returns the graded runs', async () => {
   const { createServer } = await import('node:http');
   const { spawn } = await import('node:child_process');

@@ -240,6 +240,10 @@ class Dropdown(QPushButton):
     def current_key(self) -> str:
         return self._current
 
+    def item_keys(self) -> list[str]:
+        """The keys of the items it offers, in order."""
+        return [str(i.get("key")) for i in self._items]
+
     def current_keys(self) -> list[str]:
         if self._multi:
             return list(self._selected)

@@ -19,6 +19,7 @@ import { settleWithLimit } from '../pipeline/limit.ts';
 import { generateSkill } from '../pipeline/skill.ts';
 import type { SkillEvalTask } from '../pipeline/skill.ts';
 import { runSkillEvals } from '../pipeline/skill-eval.ts';
+import { reviewSkill } from '../pipeline/skill-review.ts';
 import { generateClarify, parseClarify } from '../pipeline/clarify.ts';
 import type { ClarifyKind } from '../pipeline/clarify.ts';
 import type { SkillSurface } from '../pipeline/skill-rules.ts';
@@ -74,6 +75,34 @@ interface BridgeRequest {
   files?: unknown;
   /** Run a generated skill's test tasks with and without it: { skill, files, tasks }. */
   skillEvals?: unknown;
+  /** Check an existing skill: { skill, files, surface?, intent? }; files are paths in the skill folder. */
+  skillReview?: unknown;
+}
+
+/** A path inside the skill folder: relative, forward slashes, no part that starts with a dot (so no ..). */
+const SKILL_FOLDER_PATH = /^(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/;
+const MAX_REVIEW_FILES = 64;
+
+/** The skillReview request: the SKILL.md text, the files next to it, the surface if the user chose one, and what
+ *  the skill is for. A path outside the skill folder, SKILL.md itself or a non-text value is dropped. */
+function parseSkillReview(value: unknown): { skill: string; files: Record<string, string>; surface?: SkillSurface; intent?: string } {
+  const obj = value as Record<string, unknown> | null;
+  if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillReview needs the SKILL.md text.');
+  const files: Record<string, string> = {};
+  if (obj.files && typeof obj.files === 'object') {
+    for (const [path, text] of Object.entries(obj.files as Record<string, unknown>)) {
+      if (Object.keys(files).length >= MAX_REVIEW_FILES) break;
+      if (typeof text === 'string' && path !== 'SKILL.md' && SKILL_FOLDER_PATH.test(path)) files[path] = text.slice(0, MAX_FILE_INPUT);
+    }
+  }
+  if (obj.surface !== undefined && !['portable', 'claudeCode'].includes(obj.surface as string)) {
+    throw new Error('skillReview surface must be "portable" or "claudeCode".');
+  }
+  return {
+    skill: obj.skill.slice(0, MAX_FILE_INPUT), files,
+    ...(obj.surface !== undefined ? { surface: obj.surface as SkillSurface } : {}),
+    ...(typeof obj.intent === 'string' && obj.intent.trim() ? { intent: obj.intent.trim().slice(0, 4000) } : {}),
+  };
 }
 
 /** The skillEvals request: SKILL.md text, the files next to it, and the test tasks, each checked for shape. */
@@ -188,6 +217,13 @@ async function main() {
       onProgress: (done, total) => onProgress?.(5 + Math.round((90 * done) / total), `Test tasks: ${done} of ${total} calls`),
     });
     reply({ ok: true, skillEvals: { ...result, usage: usage() } });
+    return;
+  }
+  if (req.skillReview !== undefined) {
+    const input = parseSkillReview(req.skillReview);
+    onProgress?.(10, 'Checking the skill against the official rules');
+    const review = await reviewSkill({ ...input, llm });
+    reply({ ok: true, skillReview: { ...review, usage: usage() } });
     return;
   }
   if ([req.skill, req.instructions, req.agent].filter((v) => v !== undefined).length > 1) {

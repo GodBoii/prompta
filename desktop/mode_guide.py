@@ -23,6 +23,10 @@ GUIDES = {
         "\n\nThen click Save as folder… and pick ~/.claude/skills for Claude Code, "
         "or zip the saved folder and upload it in the Claude app."
     ),
+    "skillCheck": (
+        "Paste a SKILL.md here, or drop the skill's folder and say in a line what it is for. "
+        "You'll get what breaks the official skill rules, each with a quote from the file and a fix."
+    ),
     "agent": (
         "Describe the specialist: its one job, when to call it, what it must not touch. "
         "You'll get a subagent: your main agent hands it that job and gets the result back."

@@ -13,7 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # Files the pipeline may hand over, one level under the skill folder (skill-split.ts, skill-script.ts).
-SHIPPED_PATH = re.compile(r"(?:references|scripts|assets)/[A-Za-z0-9_-][A-Za-z0-9_.-]*")
+# A file in a folder of the skill (references/a.md, agents/grader.md): no part starts with a dot, so no "..".
+SHIPPED_PATH = re.compile(r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)+[A-Za-z0-9_-][A-Za-z0-9_.-]*")
 SHARED_DIR = Path(".agents/skills")
 # Skills folders of agents that read SKILL.md, relative to home. A folder is linked only when it already exists,
 # so an agent that is not installed gets nothing. OpenClaw also reads ~/.agents/skills itself.
@@ -43,7 +44,8 @@ AGENT_GLOBS = (".hermes/profiles/*/skills",)
 
 
 def extra_files(payload: dict) -> dict[str, str]:
-    """references/… and scripts/… from the run; anything with another path, or not text, is left out."""
+    """Files in the skill's folders (references/…, scripts/…, agents/…); a top-level file, a path that leaves the
+    folder, or anything not text is left out."""
     files = payload.get("files")
     if not isinstance(files, dict):
         return {}

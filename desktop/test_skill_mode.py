@@ -25,7 +25,8 @@ from app import PromptaWindow
 from generator_settings import GeneratorSettings
 from history import HistoryStore
 from history_view import HistoryView
-from skill_mode import PROMPT_MODE, SKILL_MODE
+from run_request import skill_review_request
+from skill_mode import CHECK_TASK, PROMPT_MODE, SKILL_MODE, WRITE_TASK
 from result_view import Disclosure
 from skill_files import (
     agent_dirs,
@@ -449,6 +450,134 @@ class SkillModeTest(unittest.TestCase):
         )
         # Installing again replaces only the shared copy; the links already point at it.
         self.assertEqual(plan_install('summarizing-notes', home).conflicts, [shared])
+
+    def test_check_task_sends_the_dropped_skill_folder_and_shows_what_to_fix(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        w.surface_selector.set_task(CHECK_TASK)
+        self.assertTrue(w.run_button.text().startswith('Check skill'))
+        self.assertIn('Paste a SKILL.md', w.thoughts.placeholderText())
+        self.assertEqual(w.surface_selector.surface(), 'auto', 'a check reads the surface from the file')
+        w.thoughts.setPlainText('grade eval runs')
+        files = [
+            {'path': 'grading/SKILL.md', 'content': SKILL['skill']},
+            {'path': 'grading/agents/grader.md', 'content': '# Grader\n'},
+            {'path': 'notes.txt', 'content': 'not in the skill'},
+        ]
+        with (
+            patch.object(w.attachments, 'files', return_value=files),
+            patch.object(w.generator, 'request', return_value=({'provider': 'ollama', 'model': 'm'}, '')),
+            patch('app.Worker') as worker,
+        ):
+            w.run_pipeline()
+        sent = worker.call_args.args[0]
+        self.assertEqual(
+            sent['skillReview'],
+            {'skill': SKILL['skill'], 'files': {'agents/grader.md': '# Grader\n'}, 'intent': 'grade eval runs'},
+        )
+        self.assertNotIn('files', sent, 'the skill is not sent again as project reference')
+        finding = lambda id_, status, severity, **kw: {
+            'id': id_,
+            'text': f'Rule {id_}',
+            'severity': severity,
+            'status': status,
+            'quote': '',
+            'reason': 'seen',
+            'fix': '',
+            **kw,
+        }
+        review = {
+            **SKILL,
+            'files': {'LICENSE.txt': 'MIT', 'agents/grader.md': '# Grader\n'},
+            'verdict': 'revise',
+            'intent': 'grade eval runs',
+            'findings': [
+                finding(
+                    'rule:description-what-when',
+                    'fail',
+                    'required',
+                    quote='Summarizes notes',
+                    fix='Say when.',
+                    source_url='https://example.com/skills',
+                    source_title='Skills guide',
+                ),
+                finding('rule:name-gerund', 'fail', 'advice'),
+                finding('rule:name-format', 'pass', 'required'),
+            ],
+            'usage': {'calls': 1},
+        }
+        w.worker = None  # the mocked run has finished
+        w.on_finished({'ok': True, 'skillReview': review})
+        view = w.skill_view
+        self.assertIn('checked: revise', w.status.text())
+        titles = [b.text() for b in view.findChildren(QToolButton)]
+        self.assertTrue(any('Must fix · 1' in t for t in titles), titles)
+        self.assertTrue(any('Advice · 2' in t for t in titles), titles)
+        texts = ' '.join(label.text() for label in view.findChildren(QLabel))
+        self.assertIn('Checked · 1 to fix, 2 advice', texts)  # the fixture's format warning is advice too
+        self.assertIn('“Summarizes notes”', texts)
+        self.assertIn('→ Say when.', texts)
+        self.assertEqual(view.file_texts, {'agents/grader.md': '# Grader\n'}, 'files in any skill folder are kept')
+        # A shipped file edited in the view is saved into that file in history, not into LICENSE.txt.
+        grader = next(e for e in view.findChildren(PromptEdit) if e.accessibleName() == 'agents/grader.md')
+        grader.setPlainText('# Grader v2\n')
+        w.history.save_edits()
+        saved = self.store.load()[-1]['payload']['files']
+        self.assertEqual(saved, {'agents/grader.md': '# Grader v2\n'})
+        # Check again sends the file as edited, on the surface the check used.
+        view.editor.setPlainText(SKILL['skill'] + '\nMore.\n')
+        with (
+            patch.object(w.generator, 'request', return_value=({'provider': 'ollama', 'model': 'm'}, '')),
+            patch('app.Worker') as worker,
+        ):
+            again = next(b for b in view.findChildren(QPushButton) if b.text() == 'Check again')
+            again.click()
+        sent = worker.call_args.args[0]['skillReview']
+        self.assertTrue(sent['skill'].endswith('More.\n'))
+        self.assertEqual(sent['surface'], SKILL.get('surface', 'portable'))
+        self.assertEqual(sent['intent'], 'grade eval runs')
+        # From history the check comes back in the Check task.
+        w.surface_selector.set_task(WRITE_TASK)
+        w._render_history_entry(self.store.load()[-1])
+        self.assertEqual(w.surface_selector.task(), CHECK_TASK)
+        self.assertTrue(any('Must fix' in b.text() for b in w.skill_view.findChildren(QToolButton)))
+
+    def test_check_task_without_a_skill_says_what_to_give(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        w.surface_selector.set_task(CHECK_TASK)
+        w.thoughts.setPlainText('a skill for notes')
+        with patch('app.Worker') as worker:
+            w.run_pipeline()
+        worker.assert_not_called()
+        self.assertIn('Paste a SKILL.md', w.status.text())
+        w.surface_selector.set_task(WRITE_TASK)
+        self.assertEqual(w.surface_selector.surface(), 'portable', 'writing has no file to read the surface from')
+        self.assertTrue(w.run_button.text().startswith('Build skill'))
+
+
+class SkillReviewRequestTest(unittest.TestCase):
+    def test_a_pasted_skill_ships_the_attached_files(self):
+        request, missing = skill_review_request(
+            '---\nname: x\n---\nBody', [{'path': 'references/a.md', 'content': 'A'}], 'claudeCode'
+        )
+        self.assertEqual(missing, '')
+        self.assertEqual(
+            request, {'skill': '---\nname: x\n---\nBody', 'files': {'references/a.md': 'A'}, 'surface': 'claudeCode'}
+        )
+
+    def test_the_shallowest_attached_skill_is_checked_with_its_own_folder(self):
+        files = [
+            {'path': 'a/b/SKILL.md', 'content': 'deep'},
+            {'path': 'a/SKILL.md', 'content': 'top'},
+            {'path': 'a/references/r.md', 'content': 'R'},
+            {'path': 'other/x.md', 'content': 'X'},
+        ]
+        request, _ = skill_review_request('', files, 'auto')
+        self.assertEqual(request, {'skill': 'top', 'files': {'b/SKILL.md': 'deep', 'references/r.md': 'R'}})
+
+    def test_no_skill_is_an_explained_miss(self):
+        self.assertEqual(skill_review_request('just words', [], 'auto')[0], None)
 
 
 if __name__ == '__main__':
