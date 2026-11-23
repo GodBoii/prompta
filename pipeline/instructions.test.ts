@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import rules from '../instructions_rules/rules.json' with { type: 'json' };
 import sources from '../instructions_rules/sources.json' with { type: 'json' };
-import { generateInstructions, pathsNotIn } from './instructions.ts';
+import { buildInstructionsPrompt, generateInstructions, pathsNotIn } from './instructions.ts';
 import { INSTRUCTION_TARGETS, loadInstructionRules } from './instructions-rules.ts';
 import { validateInstructions } from './instructions-validate.ts';
 import type { LLM } from './types.ts';
@@ -92,6 +92,22 @@ test('validator: frontmatter per target, sizes, emphasis, placeholders', () => {
   assert.match(validateInstructions('plain text', 'agentsMd').warnings.join(), /No headings.*backticks/s);
   assert.equal(validateInstructions('', 'agentsMd').valid, false);
   assert.match(validateInstructions('---\nalwaysApply: true\n---\ndescription: x\n# A\n`x`\n', 'cursor').errors.join(), /"description:" is below the frontmatter/);
+});
+
+test('a linter labelled as a type check fails validation; real type checkers pass', () => {
+  assert.match(validateInstructions('# A\n- Typecheck / lint: `uv run ruff check .`\n', 'agentsMd').errors.join(), /calls a linter a type check/);
+  assert.equal(validateInstructions('# A\n- Lint: `uv run ruff check .`\n', 'agentsMd').valid, true);
+  assert.equal(validateInstructions('# A\n- Typecheck: `uv run mypy src`\n', 'agentsMd').valid, true);
+  assert.equal(validateInstructions('# A\n- Typecheck / lint: `npx tsc --noEmit && npx eslint .`\n', 'agentsMd').valid, true);
+});
+
+test('the writer keeps the task\'s lists, turns pointers into placeholders and says each fact once', () => {
+  const prompt = buildInstructionsPrompt('methods: map-reduce, refine', [], 'agentsMd');
+  assert.match(prompt, /name each item; never shrink such a list/);
+  assert.match(prompt, /«INSERT HERE: <what>, see <where>»/);
+  assert.match(prompt, /a linter \(ruff, eslint, flake8\) is "Lint"/);
+  assert.match(prompt, /Say each fact once/);
+  assert.match(prompt, /- Lint: `\.\.\.`\n- Typecheck: `\.\.\.`/, 'the skeleton splits the two');
 });
 
 test('an @AGENTS.md import the task never mentioned is flagged', async () => {

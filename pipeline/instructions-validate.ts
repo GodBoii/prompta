@@ -11,6 +11,16 @@ const MAX_LINES: Partial<Record<InstructionTarget, number>> = { claudeMd: 200, c
 const AGENTS_MAX_BYTES = 32 * 1024;
 const SHOUTING = /\b(IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS)\b/;
 const PLACEHOLDER = /«INSERT HERE[^»]*»/g;
+const LINTER = /\b(ruff|eslint|flake8|pylint|biome|rubocop|stylelint|golangci-lint)\b/i;
+const TYPE_CHECKER = /\b(mypy|pyright|pytype|pyre|tsc|vue-tsc|flow)\b/i;
+
+/** "Typecheck: `ruff check .`": the label promises a type check the command does not run. */
+function linterCalledTypecheck(body: string): string | undefined {
+  return body.split(/\r?\n/).find((line) => {
+    const label = line.split('`')[0];
+    return /type ?check/i.test(label) && LINTER.test(line) && !TYPE_CHECKER.test(line);
+  });
+}
 
 export interface InstructionCheck {
   valid: boolean;
@@ -59,6 +69,10 @@ export function validateInstructions(text: string, target: InstructionTarget): I
   if (lines && !/`[^`\n]+`/.test(body)) warnings.push('No command or path in backticks: name the exact build and test commands.');
   if (SHOUTING.test(body.replace(/`[^`\n]*`/g, ''))) {
     warnings.push('Capitalised emphasis (IMPORTANT, MUST, NEVER…): it does not make a rule stick; a rule without exceptions belongs in a hook or CI.');
+  }
+  const mislabelled = linterCalledTypecheck(body);
+  if (mislabelled) {
+    errors.push(`"${mislabelled.trim()}" calls a linter a type check: label it Lint, or add the type checker's own command.`);
   }
   const placeholders = (body.match(PLACEHOLDER) ?? []).length;
   if (placeholders) warnings.push(`${placeholders} «INSERT HERE» placeholder${placeholders === 1 ? '' : 's'} to fill in.`);

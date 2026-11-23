@@ -7,7 +7,8 @@ One or two sentences: what this repository is and its main stack.
 - Install: `...`
 - Run one test file: `...`
 - Full test suite: `...`
-- Typecheck / lint: `...`
+- Lint: `...`
+- Typecheck: `...`
 
 ## Layout
 
