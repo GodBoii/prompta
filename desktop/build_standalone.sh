@@ -53,12 +53,20 @@ trap 'rm -rf "$WORK"' EXIT
 # so nothing personal (providers.local.json) or generated rides along.
 STAGE="$WORK/prompta"
 mkdir -p "$STAGE"
-(cd "$ROOT" && git ls-files package.json pipeline mcp catalog '*_prompt_rules/*' hermes_agent_prompt_guides \
-   open_model_prompt_guides skill_rules/rules.json skill_rules/sources.json skill_rules/SKILL-template.md \
-   instructions_rules/rules.json instructions_rules/sources.json instructions_rules/INSTRUCTIONS-template.md \
-   agent_rules/rules.json agent_rules/sources.json agent_rules/AGENT-template.md \
-   desktop/bridge.ts desktop/app.qss 'desktop/*.svg' 'desktop/*.png' \
-   | grep -vE '\.test\.ts$|\.py$' > "$WORK/files")
+RUNTIME=(package.json pipeline mcp catalog '*_prompt_rules/*' hermes_agent_prompt_guides
+  open_model_prompt_guides skill_rules/rules.json skill_rules/sources.json skill_rules/SKILL-template.md
+  instructions_rules/rules.json instructions_rules/sources.json instructions_rules/INSTRUCTIONS-template.md
+  agent_rules/rules.json agent_rules/sources.json agent_rules/AGENT-template.md
+  desktop/bridge.ts desktop/app.qss 'desktop/*.svg' 'desktop/*.png')
+# A new file git does not know yet would be left out while the code that imports it ships: the app then fails
+# on its first request. Stop instead (commit it, or `git add` it).
+UNTRACKED="$(cd "$ROOT" && git ls-files --others --exclude-standard -- "${RUNTIME[@]}" | grep -vE '\.test\.ts$|\.py$' || true)"
+if [ -n "$UNTRACKED" ]; then
+  echo "Not in git, so they would be left out of the app (commit them or git add them first):" >&2
+  echo "$UNTRACKED" | sed 's/^/  /' >&2
+  exit 1
+fi
+(cd "$ROOT" && git ls-files -- "${RUNTIME[@]}" | grep -vE '\.test\.ts$|\.py$' > "$WORK/files")
 rsync -a --files-from="$WORK/files" "$ROOT" "$STAGE"
 # Every target's rules must ride along: a pathspec that matched nothing once shipped an app without them.
 for rules in "$ROOT"/*_prompt_rules/rules.json "$ROOT"/skill_rules/rules.json "$ROOT"/instructions_rules/rules.json "$ROOT"/agent_rules/rules.json; do
