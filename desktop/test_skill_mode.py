@@ -634,6 +634,33 @@ class SkillModeTest(unittest.TestCase):
                 w.skill_view.save()
             self.assertTrue((Path(folder) / 'summarizing-notes' / 'evals' / 'evals.json').is_file())
 
+    def test_a_check_puts_its_tests_above_the_file_and_one_quote_once(self):
+        fail = lambda id_, quote: {
+            'id': id_,
+            'text': f'Rule {id_}',
+            'severity': 'required',
+            'status': 'fail',
+            'quote': quote,
+            'reason': 'seen',
+            'fix': 'Fill it in.',
+        }
+        findings = [fail('a', '[INSERT HERE]'), fail('b', 'Summarizes notes'), fail('c', '[INSERT HERE]')]
+        w = self._show_review(verdict='revise', findings=findings)
+        view = w.skill_view
+        layout = view.output_layout
+        self.assertLess(layout.indexOf(view.tests_area), layout.indexOf(view.editor), 'not under a long file')
+        must = next(d for d in view.findChildren(Disclosure) if 'Must fix' in d.button.text())
+        lines = [label.text() for label in must.findChildren(QLabel)]
+        self.assertEqual([line.split('<br>')[0] for line in lines], ['✗  Rule a', '✗  Rule c', '✗  Rule b'])
+        self.assertIn('<i>the same words as above</i>', lines[1])
+        self.assertEqual(sum('[INSERT HERE]' in line for line in lines), 1)
+        w.mode_switch.set_mode(SKILL_MODE)
+        w.on_finished({'ok': True, 'skill': {**SKILL, 'tests': {'trigger': ['sum up'], 'skip': []}}})
+        view = w.skill_view
+        self.assertGreater(
+            view.output_layout.indexOf(view.tests_area), view.output_layout.indexOf(view.editor), 'a written one'
+        )
+
     def test_a_checked_skill_with_evals_in_its_folder_runs_them_as_they_are(self):
         evals = json.dumps({'skill_name': 'x', 'evals': [{'id': 1, 'prompt': 'p', 'files': [], 'expectations': ['e']}]})
         tasks = [{'prompt': 'p', 'expected_output': '', 'expectations': ['e']}]

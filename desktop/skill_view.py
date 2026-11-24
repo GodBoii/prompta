@@ -166,8 +166,19 @@ VERDICTS = {
 }
 
 
-def _finding(item: dict) -> QLabel:
-    """One rule or checklist item: the mark, the rule with its source, then the quote, why and the fix."""
+def by_quote(items: list[dict]) -> list[tuple[dict, bool]]:
+    """Items in order, those that quote the same words moved next to the first one: (item, its quote is the one
+    above). Several rules failing on one line (an INSERT HERE) then read as one place with several problems."""
+    groups: dict[str, list[dict]] = {}
+    for n, item in enumerate(items):
+        quote = str(item.get("quote") or "").strip()
+        groups.setdefault(quote or f"\0{n}", []).append(item)
+    return [(item, i > 0) for group in groups.values() for i, item in enumerate(group)]
+
+
+def _finding(item: dict, *, same_quote: bool = False) -> QLabel:
+    """One rule or checklist item: the mark, the rule with its source, then the quote, why and the fix.
+    `same_quote`: the item above quotes the same words, so they are not repeated."""
     mark = {"fail": "✗", "pass": "✓", "n/a": "–"}.get(item.get("status", ""), "?")
     source = ""
     if item.get("source_url"):
@@ -177,7 +188,7 @@ def _finding(item: dict) -> QLabel:
         )
     lines = [f"{mark}  {escape(str(item.get('text', '')))}{source}"]
     if item.get("quote"):
-        lines.append(f"<i>“{escape(str(item['quote']))}”</i>")
+        lines.append("<i>the same words as above</i>" if same_quote else f"<i>“{escape(str(item['quote']))}”</i>")
     if item.get("reason"):
         lines.append(escape(str(item["reason"])))
     if item.get("fix"):
@@ -233,8 +244,8 @@ def review_block(payload: dict) -> QWidget | None:
         if not items and not extra_notes:
             continue
         block = Disclosure(title, expanded=expanded)
-        for item in items:
-            block.body_layout.addWidget(_finding(item))
+        for item, same_quote in by_quote(items):
+            block.body_layout.addWidget(_finding(item, same_quote=same_quote))
         for note in extra_notes:
             block.body_layout.addWidget(_selectable(f"?  {note}"))
         layout.addWidget(block)
@@ -309,7 +320,9 @@ class SkillView(DocumentView):
         self.file_texts = dict(sorted(extra_files(payload).items()))
         lead, fix_holder = self._review_area(review, payload) if review is not None else (None, None)
         tests_area = self._tests_area(payload, checked=review is not None)
-        extras = [w for w in (self._files_block(), tests_area) if w]
+        # A checked skill's tests sit under the check, before a file of hundreds of lines; a written one's after it.
+        lead_widgets = [w for w in (lead, tests_area) if w] if review is not None else []
+        extras = [w for w in (self._files_block(), None if review is not None else tests_area) if w]
         check_again = (
             [("Check again", "Checks the SKILL.md and its files as edited here", self._request_review)]
             if review is not None
@@ -340,7 +353,7 @@ class SkillView(DocumentView):
             ],
             source_thoughts=source_thoughts,
             extras=extras,
-            lead=[lead] if lead is not None else None,  # what to fix comes before a file of hundreds of lines
+            lead=lead_widgets or None,  # what to fix comes before a file of hundreds of lines
             show_warnings=review is None,
         )
         self.tests_area = tests_area  # after render_document: its clear() forgets the last skill's areas
