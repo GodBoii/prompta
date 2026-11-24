@@ -426,3 +426,42 @@ test('bridge: skillFix returns the fixed SKILL.md; skillEvals with a baseline ru
     server.close();
   }
 });
+
+test('bridge: skillTriggers tries each request against the description and returns both sides', async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const prompts: string[] = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const prompt = String(JSON.parse(body).prompt);
+      prompts.push(prompt);
+      const message = prompt.split('<message>')[1] ?? '';
+      res.end(JSON.stringify({ response: JSON.stringify({ skill: /notes/.test(message) ? 'x-notes' : null, why: 'w' }) }));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const run = (payload: unknown) => new Promise<Record<string, any>>((resolve) => {
+    const child = spawn(process.execPath, [bridge], { cwd: root });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => resolve(JSON.parse(out || '{}')));
+    child.stdin.end(JSON.stringify(payload));
+  });
+  try {
+    const base = { thoughts: 'x', provider: 'ollama', model: 'synthetic', baseUrl: `http://127.0.0.1:${port}` };
+    const skill = '---\nname: x-notes\ndescription: Summarizes notes. Use when asked.\n---\n\nList decisions.\n';
+    const result = await run({ ...base, skillTriggers: { skill, trigger: ['my notes', 7, ' '], skip: ['schedule a call'] } });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.deepEqual(result.skillTriggers.summary, { trigger: { passed: 1, total: 1 }, skip: { passed: 1, total: 1 } });
+    assert.equal(prompts.length, 6, 'two requests, three runs each; a non-text request is dropped');
+    assert.ok(result.skillTriggers.usage.calls >= 6);
+    const none = await run({ ...base, skillTriggers: { skill, trigger: [] } });
+    assert.equal(none.ok, false);
+    assert.match(String(none.error), /no requests/);
+  } finally {
+    server.close();
+  }
+});

@@ -554,6 +554,56 @@ class SkillModeTest(unittest.TestCase):
     def _link(self, text):
         return next(b for b in self.window.skill_view.findChildren(QPushButton) if b.text() == text)
 
+    def test_requests_are_tried_against_the_description_and_the_result_is_kept(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        tests = {'trigger': ['here are my notes', 'recap the call'], 'skip': ['schedule a call']}
+        w.on_finished({'ok': True, 'skill': {**SKILL, 'tests': tests}})
+        view = w.skill_view
+        view.editor.setPlainText(SKILL['skill'].replace('Summarizes', 'Condenses'))
+        gen = ({'provider': 'ollama', 'model': 'm'}, '')
+        with patch.object(w.generator, 'request', return_value=gen), patch('app.Worker') as worker:
+            self._link('Check when it loads').click()
+        sent = worker.call_args.args[0]['skillTriggers']
+        self.assertIn('Condenses', sent['skill'], 'the SKILL.md as edited, so a changed description is what is tried')
+        self.assertEqual((sent['trigger'], sent['skip']), (tests['trigger'], tests['skip']))
+        run = lambda q, should, loaded, passed: {
+            'query': q,
+            'shouldTrigger': should,
+            'loaded': loaded,
+            'runs': 3,
+            'passed': passed,
+            'picks': [{'skill': 'spreadsheets', 'why': 'a table'}] * 3,
+        }
+        result = {
+            'name': SKILL['name'],
+            'others': ['pdf-forms', 'spreadsheets'],
+            'failed': ['recap the call'],
+            'runs': [run('here are my notes', True, 3, True), run('schedule a call', False, 2, False)],
+            'summary': {'trigger': {'passed': 1, 'total': 1}, 'skip': {'passed': 0, 'total': 1}},
+        }
+        w.on_skill_triggers_finished({'ok': True, 'skillTriggers': {**result, 'usage': {'calls': 9}}})
+        self.assertIn('1/1', w.status.text())
+        titles = [b.text() for b in view.findChildren(QToolButton)]
+        title = 'When it loads: 1 of 1 requests load it, 0 of 1 near misses leave it alone'
+        self.assertIn(f'▸  {title}', titles)
+        lines = [label.text() for label in view.findChildren(QLabel)]
+        self.assertIn('✗  should not · loaded 2/3  schedule a call', lines)
+        self.assertIn('?  no answer, not counted · recap the call', lines)
+        self.assertTrue(any('among 2 other skills' in t for t in lines))
+        self.assertEqual(self.store.load()[-1]['payload']['triggerRun'], result)
+        w._render_history_entry(self.store.load()[-1])
+        self.assertIn(f'▸  {title}', [b.text() for b in w.skill_view.findChildren(QToolButton)])
+
+    def test_a_skill_without_trigger_requests_has_no_trigger_check(self):
+        w = self.window
+        w.mode_switch.set_mode(SKILL_MODE)
+        tasks = [{'prompt': 'Do it.', 'expected_output': '', 'expectations': ['Done']}]
+        w.on_finished({'ok': True, 'skill': {**SKILL, 'tests': {'trigger': [], 'skip': [], 'tasks': tasks}}})
+        texts = [b.text() for b in w.skill_view.findChildren(QPushButton)]
+        self.assertNotIn('Check when it loads', texts)
+        self.assertTrue(any(t.startswith('Run test tasks') for t in texts))
+
     def test_a_checked_skill_without_tests_gets_them_written_then_runs_them(self):
         w = self._show_review()
         gen = ({'provider': 'ollama', 'model': 'm'}, '')

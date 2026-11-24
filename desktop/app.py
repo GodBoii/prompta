@@ -418,6 +418,7 @@ class PromptaWindow(QMainWindow):
         self.skill_view.reviewRequested.connect(self.run_skill_review)
         self.skill_view.testsRequested.connect(self.run_skill_tests)
         self.skill_view.fixRequested.connect(self.run_skill_fix)
+        self.skill_view.triggersRequested.connect(self.run_skill_triggers)
         self.skill_view.hide()
         box.addWidget(self.skill_view, 1)
         self.instructions_view = InstructionsView(request_text)
@@ -692,6 +693,42 @@ class PromptaWindow(QMainWindow):
         self.worker.progress.connect(self.on_progress)
         self.worker.finished_ok.connect(self.on_skill_evals_finished)
         self.worker.start()
+
+    def run_skill_triggers(self, request: dict) -> None:
+        """The requests that should and should not load the skill, tried against its description."""
+        if self._running():
+            return
+        generator, missing = self.generator.request()
+        if missing:
+            self.status.setText(missing)
+            return
+        self._set_running(True)
+        self.generation_progress.setValue(0)
+        self.generation_progress.show()
+        self.status.setText("Checking when the skill loads")
+        self._discard_result = False
+        name = str(self.skill_view.payload.get("name") or "skill")
+        self.worker = Worker({"thoughts": name, **generator, "skillTriggers": request})
+        self.worker.progress.connect(self.on_progress)
+        self.worker.finished_ok.connect(self.on_skill_triggers_finished)
+        self.worker.start()
+
+    def on_skill_triggers_finished(self, data: dict) -> None:
+        self.generation_progress.hide()
+        self._set_running(False)
+        if self._discard_result:
+            return
+        if not data.get("ok"):
+            self.status.setText(f"Trigger check failed: {data.get('error', 'unknown error')}")
+            return
+        result = {k: v for k, v in data["skillTriggers"].items() if k != "usage"}
+        self.skill_view.show_triggers(result)
+        self.history.set_shown_field("triggerRun", result)
+        trigger, skip = result["summary"]["trigger"], result["summary"]["skip"]
+        self.status.setText(
+            f"Loads on {trigger['passed']}/{trigger['total']} requests that need it, "
+            f"leaves {skip['passed']}/{skip['total']} near misses alone"
+        )
 
     def run_skill_tests(self, request: dict) -> None:
         """Test tasks for a checked skill whose folder has none, written from its SKILL.md."""

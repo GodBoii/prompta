@@ -19,6 +19,8 @@ import { settleWithLimit } from '../pipeline/limit.ts';
 import { generateSkill } from '../pipeline/skill.ts';
 import type { SkillEvalTask } from '../pipeline/skill.ts';
 import { runSkillEvals } from '../pipeline/skill-eval.ts';
+import { runSkillTriggers } from '../pipeline/skill-trigger.ts';
+import type { TriggerQuery } from '../pipeline/skill-trigger.ts';
 import { writeSkillTests } from '../pipeline/skill-tests.ts';
 import { fixSkill } from '../pipeline/skill-fix.ts';
 import type { FixProblem } from '../pipeline/skill-fix.ts';
@@ -85,6 +87,18 @@ interface BridgeRequest {
   skillTests?: unknown;
   /** Fix a checked skill: { skill, files, surface?, intent?, problems: [{ id?, text, quote?, fix? }] }. */
   skillFix?: unknown;
+  /** Check when a skill loads: { skill, trigger: [requests that should load it], skip: [near misses] }. */
+  skillTriggers?: unknown;
+}
+
+/** The skillTriggers request: the SKILL.md text and the requests to try it with, each kept as text. */
+function parseSkillTriggers(value: unknown): { skill: string; queries: TriggerQuery[] } {
+  const obj = value as Record<string, unknown> | null;
+  if (!obj || typeof obj !== 'object' || typeof obj.skill !== 'string') throw new Error('skillTriggers needs the SKILL.md text.');
+  const list = (v: unknown, shouldTrigger: boolean): TriggerQuery[] => (Array.isArray(v) ? v : [])
+    .filter((q): q is string => typeof q === 'string' && q.trim() !== '')
+    .map((query) => ({ query: query.trim().slice(0, 2000), shouldTrigger }));
+  return { skill: obj.skill.slice(0, MAX_FILE_INPUT), queries: [...list(obj.trigger, true), ...list(obj.skip, false)] };
 }
 
 /** The skillTests request: the SKILL.md text and what it is for. */
@@ -237,6 +251,16 @@ async function main() {
       onProgress: (done, total) => onProgress?.(5 + Math.round((90 * done) / total), `Test tasks: ${done} of ${total} calls`),
     });
     reply({ ok: true, skillEvals: { ...result, usage: usage() } });
+    return;
+  }
+  if (req.skillTriggers !== undefined) {
+    const input = parseSkillTriggers(req.skillTriggers);
+    onProgress?.(5, 'Trying the requests against its description');
+    const result = await runSkillTriggers({
+      ...input, llm,
+      onProgress: (done, total) => onProgress?.(5 + Math.round((90 * done) / total), `When it loads: ${done} of ${total} calls`),
+    });
+    reply({ ok: true, skillTriggers: { ...result, usage: usage() } });
     return;
   }
   if (req.skillTests !== undefined) {

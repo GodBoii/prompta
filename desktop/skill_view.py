@@ -17,7 +17,16 @@ from settings_ui import text_link
 from skill_files import eval_files, extra_files, install_skill, plan_install, plugin_skill, save_skill, zip_skill
 from widgets import PromptEdit
 
-__all__ = ["SkillView", "evals_block", "fix_diff", "fix_problems", "review_block", "save_skill", "tests_block"]
+__all__ = [
+    "SkillView",
+    "evals_block",
+    "fix_diff",
+    "fix_problems",
+    "review_block",
+    "save_skill",
+    "tests_block",
+    "triggers_block",
+]
 
 MAX_RUN = 3  # test tasks a run takes (pipeline/skill-eval.ts)
 SURFACE_LABELS = {"portable": "Claude apps, API and Claude Code", "claudeCode": "Claude Code only"}
@@ -96,6 +105,56 @@ def evals_block(result: object) -> QWidget | None:
             block.body_layout.addWidget(line)
     block.body_layout.addWidget(
         muted_label("One run per side on the model in Settings; the skill's scripts are not run here.")
+    )
+    return block
+
+
+def trigger_queries(tests: object) -> tuple[list[str], list[str]]:
+    """The requests that should load the skill and the near misses that should not."""
+    if not isinstance(tests, dict):
+        return [], []
+    trigger = [t for t in tests.get("trigger") or [] if isinstance(t, str) and t.strip()]
+    skip = [t for t in tests.get("skip") or [] if isinstance(t, str) and t.strip()]
+    return trigger, skip
+
+
+def triggers_block(result: object) -> QWidget | None:
+    """When the skill loads: both sides' counts, then each request with how many runs loaded it and what was
+    picked instead."""
+    if not isinstance(result, dict) or not isinstance(result.get("summary"), dict):
+        return None
+    trigger, skip = result["summary"].get("trigger") or {}, result["summary"].get("skip") or {}
+    title = (
+        f"When it loads: {trigger.get('passed', 0)} of {trigger.get('total', 0)} requests load it, "
+        f"{skip.get('passed', 0)} of {skip.get('total', 0)} near misses leave it alone"
+    )
+    block = Disclosure(title)
+    name = str(result.get("name") or "")
+    for run in result.get("runs") or []:
+        if not isinstance(run, dict):
+            continue
+        should = run.get("shouldTrigger")
+        mark = "✓" if run.get("passed") else "✗"
+        side = "should load" if should else "should not"
+        loaded = f"loaded {run.get('loaded', 0)}/{run.get('runs', 0)}"
+        line = _selectable(f"{mark}  {side} · {loaded}  {run.get('query', '')}")
+        picks = [p for p in run.get("picks") or [] if isinstance(p, dict)]
+        line.setToolTip(
+            "\n".join(
+                f"{'this skill' if p.get('skill') == name else p.get('skill') or 'no skill'}: {p.get('why', '')}"
+                for p in picks
+            )
+        )
+        block.body_layout.addWidget(line)
+    for query in result.get("failed") or []:
+        block.body_layout.addWidget(_selectable(f"?  no answer, not counted · {query}"))
+    block.body_layout.addWidget(
+        muted_label(
+            "Each request runs 3 times on the model in Settings, which sees this skill's name and description among "
+            f"{len(result.get('others') or [])} other skills and picks one or none. A simulation: an "
+            "agent's own routing may differ, and requests written from the description flatter it; the name counts "
+            "as much as the description."
+        )
     )
     return block
 
@@ -225,7 +284,8 @@ class SkillView(DocumentView):
     `evalsRequested(request)`: run the test tasks on the SKILL.md and files as edited.
     `reviewRequested(request)`: check the SKILL.md and files as edited again (a checked skill only).
     `testsRequested(request)`: write test tasks from the SKILL.md as edited (a checked skill whose folder has none).
-    `fixRequested(request)`: fix what the check found in the SKILL.md as edited; the answer comes to show_fix."""
+    `fixRequested(request)`: fix what the check found in the SKILL.md as edited; the answer comes to show_fix.
+    `triggersRequested(request)`: try the requests that should and should not load it against its description."""
 
     SLOGAN = "THOUGHTS IN. SKILLS OUT."
     fileEdited = pyqtSignal(int, str)
@@ -233,6 +293,7 @@ class SkillView(DocumentView):
     reviewRequested = pyqtSignal(dict)
     testsRequested = pyqtSignal(dict)
     fixRequested = pyqtSignal(dict)
+    triggersRequested = pyqtSignal(dict)
 
     def render_skill(self, payload: dict, source_thoughts: str | None = None) -> None:
         check = payload.get("check") or {}
@@ -286,6 +347,7 @@ class SkillView(DocumentView):
         self.fix_holder = fix_holder
         self._fill_tests()
         self.show_evals(payload.get("evalRun"))
+        self.show_triggers(payload.get("triggerRun"))
 
     def _review_area(self, review: QWidget, payload: dict) -> tuple[QWidget, QVBoxLayout]:
         """The check, the Fix links when something fails, and where a proposed fix is shown."""
@@ -329,6 +391,7 @@ class SkillView(DocumentView):
 
     compare_holder: QVBoxLayout | None = None
     fix_holder: QVBoxLayout | None = None
+    triggers_holder: QVBoxLayout | None = None
 
     def _clear_fix(self) -> None:
         self.compare_holder = None
@@ -432,6 +495,7 @@ class SkillView(DocumentView):
         """The area's content for the tests the skill has now: rebuilt when test tasks are written for it."""
         area: QWidget | None = getattr(self, "tests_area", None)
         self.evals_holder = None
+        self.triggers_holder = None
         if area is None:
             return
         layout = area.layout()
@@ -448,6 +512,18 @@ class SkillView(DocumentView):
         tests = self.payload.get("tests")
         if (block := tests_block(tests)) is not None:
             column.addWidget(block)
+        if any(trigger_queries(tests)):
+            check = text_link("Check when it loads")
+            check.setToolTip(
+                "Each request runs 3 times: the model sees this skill's name and description among others and "
+                "picks one or none, as an agent does before it reads a skill"
+            )
+            check.clicked.connect(lambda: self.triggersRequested.emit(self.triggers_request()))
+            column.addWidget(check, 0, Qt.AlignmentFlag.AlignLeft)
+            triggers = QVBoxLayout()
+            triggers.setContentsMargins(0, 0, 0, 0)
+            column.addLayout(triggers)
+            self.triggers_holder = triggers
         if eval_tasks(tests):
             run = text_link("Run test tasks with and without the skill")
             run.setToolTip("Each task runs twice on the model in Settings, then a grader checks every expectation")
@@ -494,6 +570,25 @@ class SkillView(DocumentView):
             "tasks": eval_tasks(self.payload.get("tests")),
         }
 
+    def triggers_request(self) -> dict:
+        trigger, skip = trigger_queries(self.payload.get("tests"))
+        skill = self.editor.toPlainText() if self.editor else self.payload.get("skill", "")
+        return {"skill": skill, "trigger": trigger, "skip": skip}
+
+    def show_triggers(self, result: object) -> None:
+        """Puts a trigger check's results under its link, in place of the last ones."""
+        holder: QVBoxLayout | None = getattr(self, "triggers_holder", None)
+        if holder is None:
+            return
+        while holder.count():
+            item = holder.takeAt(0)
+            if item is not None and (widget := item.widget()):
+                widget.hide()
+                widget.deleteLater()
+        block = triggers_block(result)
+        if block is not None:
+            holder.addWidget(block)
+
     def show_evals(self, result: object) -> None:
         """Puts a run's results under the Run link, in place of the last ones; a comparison after a fix goes under
         the fix."""
@@ -512,6 +607,7 @@ class SkillView(DocumentView):
 
     def clear(self) -> None:
         self.evals_holder = None
+        self.triggers_holder = None
         self.tests_area = None
         self.fix_holder = None
         self.compare_holder = None
