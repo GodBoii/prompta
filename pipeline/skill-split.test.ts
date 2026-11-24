@@ -47,6 +47,8 @@ test('the split skill passes the checks once its files ship with it', () => {
   assert.ok(!check.warnings.some((w) => /Ship these files|never mentions|lines; keep it under/.test(w)), check.warnings.join(' | '));
   assert.match(validateSkill(skill, 'portable').warnings.join(' '), /Ship these files next to SKILL\.md or remove the mentions: references\/camera\.md/);
   assert.match(validateSkill(front + 'Body.\n', 'portable', ['scripts/check.py']).warnings.join(' '), /never mentions scripts\/check\.py/);
+  // Test files are for testing the skill, not read by the agent: SKILL.md need not name them.
+  assert.deepEqual(validateSkill(front + 'Body.\n', 'portable', ['evals/evals.json', 'evals/README.md']).structure, []);
 });
 
 test('a second section moves when one is not enough; a file without subheadings gets no contents list', () => {

@@ -104,9 +104,10 @@ export function validateSkill(markdown: string, surface: SkillSurface, shipped: 
   if (missing.length) warnings.push(`Ship these files next to SKILL.md or remove the mentions: ${missing.join(', ')}.`);
   // A shipped file SKILL.md never names is never read or run: a structure problem, so the repair pass adds it.
   // Named means its path anywhere in the body (agents/grader.md) or its module (python -m scripts.run_loop);
-  // a package's __init__.py is never named.
+  // a package's __init__.py is never named. evals/ is for testing the skill (skill-creator's evals.json and the
+  // like): the agent never reads it, so asking SKILL.md to name it would put the tests into the instructions.
   const named = (f: string) => files.includes(f) || body.includes(f) || body.includes(f.replace(/\.py$/, '').replace(/\//g, '.'));
-  const unmentioned = shipped.filter((f) => !named(f) && !f.endsWith('__init__.py')).map((f) => f.startsWith('scripts/')
+  const unmentioned = shipped.filter((f) => !named(f) && !f.endsWith('__init__.py') && !f.startsWith('evals/')).map((f) => f.startsWith('scripts/')
     ? `SKILL.md never mentions ${f}, which ships with the skill. List it under "## Scripts" with its command, and make the validation step run it on the finished output.`
     : `SKILL.md never mentions ${f}, which ships with the skill: say in the step that needs it when to read it.`);
 
