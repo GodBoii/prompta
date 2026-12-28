@@ -1,10 +1,10 @@
-# Prompta — Prompt generator for Claude, ChatGPT, Gemini, Grok and MCP
+# Prompta — Prompt generator for Claude, GPT & MCP
 
 Turn a rough, stream-of-thoughts request into a structured prompt—or a `SKILL.md`—and compare it against a zero-shot baseline.
 
 Unlike generic prompt templates, Prompta compiles prompts from a 90-technique catalog or dated snapshots of official provider guides (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, and 20 open-weight models), listing the exact rule IDs and source links used.
 
-https://github.com/user-attachments/assets/a0e466d1-8abf-4098-8850-2ec7262cec62
+![Prompta desktop app turning a changelog request into release-notes prompts with two tabs, Prompt and Skill](docs/demo/demo.gif)
 
 90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
 
