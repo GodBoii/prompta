@@ -127,7 +127,7 @@ git config core.hooksPath .githooks
 - `pipeline/` — core TypeScript pipeline (`cli.ts`, `brief.ts`, `select.ts`, `synthesize.ts`, `llm.ts`)
 - `catalog/` — 90-technique catalog and `validate.py`
 - `*_prompt_rules/`, `hermes_agent_prompt_guides/`, `open_model_prompt_guides/` — dated official snapshots and rules (20 open-weight models)
-- `skill_rules/` — official docs and rules for the **Skill** tab (`agent_rules/` and `instructions_rules/` remain in the repo as pipeline modules without desktop tabs)
+- `skill_rules/` — official docs and rules for the **Skill** tab
 - `desktop/` — PyQt6 macOS window; `bridge.ts` passes JSON between Python and the pipeline
 - `mcp/server.ts` — MCP server (`improve_prompt`, `suggest_next_prompts`, `review_skill`)
 - `eval/` — live evaluation suite (28 tasks in `tasks.json`), rubric judge, and regression gate

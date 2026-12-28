@@ -291,7 +291,7 @@ class DesktopSmokeTest(WindowTestCase):
         self.assertIn('When it hurts', read_material(ROOT, cot)[1], 'techniques read as pages, not JSON')
         claude = next(e for e in entries if e['category'] == 'Official rules' and e['title'] == 'Claude')
         self.assertIn('Applies:', read_material(ROOT, claude)[1])
-        for folder, title in (('skill_rules', 'Skill'), ('instructions_rules', 'Project'), ('agent_rules', 'Subagent')):
+        for folder, title in (('skill_rules', 'Skill'),):
             entry = next(e for e in entries if e['path'] == f'{folder}/rules.json')
             self.assertEqual((entry['category'], entry['title']), ('File rules', title))
             page = read_material(ROOT, entry)[1]

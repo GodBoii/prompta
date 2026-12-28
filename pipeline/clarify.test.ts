@@ -2,8 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildClarifyPrompt, clarifySection, generateClarify, parseClarify } from './clarify.ts';
 import { buildSkillPrompt } from './skill.ts';
-import { buildAgentPrompt } from './agent.ts';
-import { buildInstructionsPrompt, generateInstructions } from './instructions.ts';
 import type { LLM } from './types.ts';
 
 test('clarify: questions with defaults and assumptions are read from a model answer or the window', () => {
@@ -40,26 +38,9 @@ test('clarify: answers, assumptions and open questions reach every file prompt',
   assert.match(section, /INSERT HERE/);
   assert.equal(clarifySection({ questions: [], assumptions: [] }), '');
   assert.equal(clarifySection(undefined), '');
-  for (const prompt of [
-    buildSkillPrompt('task', [], 'portable', clarify),
-    buildAgentPrompt('task', [], 'claudeCode', clarify),
-    buildInstructionsPrompt('task', [], 'agentsMd', clarify),
-  ]) {
-    assert.ok(prompt.endsWith(section), 'the answers follow the task');
-  }
+  const prompt = buildSkillPrompt('task', [], 'portable', clarify);
+  assert.ok(prompt.endsWith(section), 'the answers follow the task');
   assert.ok(!buildSkillPrompt('task', [], 'portable').includes('Decisions for'));
-});
-
-test('clarify: a path given as an answer is not flagged as invented', async () => {
-  const file = '# AGENTS.md\n\n## Commands\n\n- Test: `scripts/test.sh`\n';
-  const llm: LLM = async () => file;
-  const clarify = { questions: [{ question: 'Test command?', default: 'scripts/test.sh' }], assumptions: [] };
-  const withAnswer = await generateInstructions({ thoughts: 'a repo', llm, target: 'agentsMd', clarify });
-  const without = await generateInstructions({ thoughts: 'a repo', llm, target: 'agentsMd' });
-  assert.ok(!withAnswer.check.warnings.some((w) => w.includes('scripts/test.sh')));
-  assert.ok(without.check.warnings.some((w) => w.includes('scripts/test.sh')));
-  assert.deepEqual(withAnswer.clarify, clarify);
-  assert.equal(without.clarify, undefined);
 });
 
 test('file-mode questions are asked in English, with concrete defaults and no invented values', () => {

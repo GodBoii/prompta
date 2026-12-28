@@ -28,12 +28,6 @@ import { reviewSkill } from '../pipeline/skill-review.ts';
 import { generateClarify, parseClarify } from '../pipeline/clarify.ts';
 import type { ClarifyKind } from '../pipeline/clarify.ts';
 import type { SkillSurface } from '../pipeline/skill-rules.ts';
-import { generateInstructions } from '../pipeline/instructions.ts';
-import { INSTRUCTION_TARGETS } from '../pipeline/instructions-rules.ts';
-import type { InstructionTarget } from '../pipeline/instructions-rules.ts';
-import { generateAgent } from '../pipeline/agent.ts';
-import { AGENT_TARGETS } from '../pipeline/agent-rules.ts';
-import type { AgentTarget } from '../pipeline/agent-rules.ts';
 import type { Provider } from '../pipeline/llm.ts';
 import { folderFiles, MAX_FILE_INPUT } from '../pipeline/skill-folder.ts';
 import techniqueSources from '../catalog/source-links.json' with { type: 'json' };
@@ -49,7 +43,7 @@ const MANUAL_CONCURRENCY = 4;
 interface BridgeRequest {
   thoughts: string;
   brief?: unknown;
-  /** Skill, Project, Subagent: the edited questions and assumptions (Rebuild); no new clarify call then. */
+  /** Skill: the edited questions and assumptions (Rebuild); no new clarify call then. */
   clarify?: unknown;
   reportProgress?: boolean;
   oneShot?: boolean;
@@ -73,10 +67,6 @@ interface BridgeRequest {
   variants?: number;
   /** Write a SKILL.md instead of a prompt, for this surface. */
   skill?: SkillSurface;
-  /** Write a project-instruction file (AGENTS.md, CLAUDE.md, Cursor rule, Copilot) instead of a prompt. */
-  instructions?: InstructionTarget;
-  /** Write a subagent definition (Claude Code, Cursor, Codex, Copilot) instead of a prompt. */
-  agent?: AgentTarget;
   /** Project files read by the UI, used as reference next to the request in every mode. */
   files?: unknown;
   /** Run a generated skill's test tasks with and without it: { skill, files, tasks }. */
@@ -197,8 +187,8 @@ async function main() {
   // The request alone is checked above: files come next to it, never instead of it.
   const files = parseFiles(req.files);
   // A prompt works on the files (a report to check): they are its material and are appended to it in full.
-  // Skill, Project and Subagent read them as project reference.
-  const promptMode = req.skill === undefined && req.instructions === undefined && req.agent === undefined;
+  // Skill reads them as project reference.
+  const promptMode = req.skill === undefined;
   const { thoughts, uses } = composeFiles(req.thoughts, files, promptMode ? 'material' : 'reference');
   const withFiles = <T,>(result: T): T => embedFilesInResult(result, files);
   // Every answer says how each attached file reached the model (whole, outline, only in the tree): the rows show it.
@@ -284,18 +274,6 @@ async function main() {
     reply({ ok: true, skillReview: { ...review, usage: usage() } });
     return;
   }
-  if ([req.skill, req.instructions, req.agent].filter((v) => v !== undefined).length > 1) {
-    throw new Error('Choose one of a skill, project instructions or an agent.');
-  }
-  if (req.agent !== undefined) {
-    if (!AGENT_TARGETS.includes(req.agent)) throw new Error(`agent must be one of ${AGENT_TARGETS.join(', ')}.`);
-    if (target || req.manualTechnique || req.manualTechniques) throw new Error('An agent cannot be combined with a prompt target or technique.');
-    const clarify = await getClarify('agent');
-    onProgress?.(30, 'Writing the agent');
-    const agent = await generateAgent({ thoughts, llm, target: req.agent, clarify });
-    reply({ ok: true, agent: { ...agent, usage: usage() } });
-    return;
-  }
   if (req.skill !== undefined) {
     if (!['portable', 'claudeCode'].includes(req.skill)) throw new Error('skill must be "portable" or "claudeCode".');
     if (target || req.manualTechnique || req.manualTechniques) throw new Error('A skill cannot be combined with a prompt target or technique.');
@@ -303,16 +281,6 @@ async function main() {
     onProgress?.(30, 'Writing SKILL.md');
     const skill = await generateSkill({ thoughts, llm, surface: req.skill, clarify });
     reply({ ok: true, skill: { ...skill, usage: usage() } });
-    return;
-  }
-
-  if (req.instructions !== undefined) {
-    if (!INSTRUCTION_TARGETS.includes(req.instructions)) throw new Error(`instructions must be one of ${INSTRUCTION_TARGETS.join(', ')}.`);
-    if (target || req.manualTechnique || req.manualTechniques) throw new Error('Project instructions cannot be combined with a prompt target or technique.');
-    const clarify = await getClarify('instructions');
-    onProgress?.(30, 'Writing project instructions');
-    const instructions = await generateInstructions({ thoughts, llm, target: req.instructions, clarify });
-    reply({ ok: true, instructions: { ...instructions, usage: usage() } });
     return;
   }
 

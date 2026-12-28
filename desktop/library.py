@@ -106,8 +106,6 @@ def _rules_page(label: str, organization: str, data: dict) -> str:
 # folder → (title, what the mode writes) for the modes that write a file instead of a prompt
 FILE_RULES = [
     ("skill_rules", "Skill", "a SKILL.md"),
-    ("instructions_rules", "Project", "a project instruction file (AGENTS.md, CLAUDE.md, Cursor, Copilot)"),
-    ("agent_rules", "Subagent", "a subagent file"),
 ]
 
 

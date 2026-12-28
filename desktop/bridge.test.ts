@@ -160,35 +160,9 @@ test('bridge: skill requests reject unknown surfaces and prompt targets before c
   }
 });
 
-test('bridge: instruction requests reject unknown targets, prompt targets and skills before calling a model', () => {
-  for (const payload of [
-    { thoughts: 'x', model: 'dummy', instructions: 'vim' },
-    { thoughts: 'x', model: 'dummy', instructions: 'agentsMd', target: 'chatgpt' },
-    { thoughts: 'x', model: 'dummy', instructions: 'cursor', manualTechnique: 'few_shot' },
-    { thoughts: 'x', model: 'dummy', instructions: 'claudeMd', skill: 'portable' },
-  ]) {
-    const { data } = call(payload);
-    assert.equal(data.ok, false);
-    assert.match(String(data.error), /instructions/i);
-  }
-});
-
-test('bridge: agent requests reject unknown targets, prompt targets and other file modes before calling a model', () => {
-  for (const payload of [
-    { thoughts: 'x', model: 'dummy', agent: 'vim' },
-    { thoughts: 'x', model: 'dummy', agent: 'codex', target: 'claude' },
-    { thoughts: 'x', model: 'dummy', agent: 'cursor', manualTechnique: 'few_shot' },
-    { thoughts: 'x', model: 'dummy', agent: 'claudeCode', instructions: 'agentsMd' },
-  ]) {
-    const { data } = call(payload);
-    assert.equal(data.ok, false);
-    assert.match(String(data.error), /agent/i);
-  }
-});
-
 test('bridge: project files without text or in invalid shape are rejected', () => {
   for (const files of ['README.md', [{ path: 'a.md' }], [{ path: '', content: 'x' }], Array.from({ length: 201 }, (_, i) => ({ path: `${i}.md`, content: 'x' })), Array.from({ length: 6 }, (_, i) => ({ path: `${i}.md`, content: 'x'.repeat(900_000) }))]) {
-    const { data } = call({ thoughts: 'опиши проект', model: 'dummy', instructions: 'agentsMd', files });
+    const { data } = call({ thoughts: 'опиши проект', model: 'dummy', skill: 'portable', files });
     assert.equal(data.ok, false);
     assert.match(String(data.error), /files|file needs|MB of text/);
   }
