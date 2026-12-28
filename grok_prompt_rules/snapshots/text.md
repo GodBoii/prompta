@@ -1,6 +1,6 @@
-#### Model Capabilities
+#### Model capabilities
 
-# Generate Text
+# Generate text
 
 The Responses API is the preferred way of interacting with our models via API. It allows optional **stateful interactions** with our models,
 where **previous input prompts, reasoning content, and model responses are saved and stored on SpaceXSI's servers**. You can continue the interaction by appending new
@@ -9,11 +9,11 @@ prompt messages instead of resending the full conversation. This behavior is on 
 **The responses will be stored for 30 days, after which they will be removed. This means you can use the response ID to retrieve or continue a conversation within 30 days of sending the request.**
 If you want to continue a conversation after 30 days, please store your responses history and the encrypted thinking content locally, and pass them in a new request body.
 
-For Python, we also offer our [xAI SDK](https://github.com/xai-org/xai-sdk-python) which covers all of our features and uses gRPC for optimal performance. It's fine to mix both. The xAI SDK allows you to interact with all our products such as Collections, Voice API, API key management, and more, while the Responses API is more suited for chatbots and usage in RESTful APIs.
+For Python, we also offer our [xAI SDK](https://github.com/xai-org/xai-sdk-python) which covers all of our features and uses gRPC for optimal performance. It's fine to mix both. The xAI SDK allows you to interact with our other products such as Collections, Files, Image and Video generation, the Batch API, and API key information, while the Responses API is more suited for chatbots and usage in RESTful APIs.
 
 ## Prerequisites
 
-Create an API key on the [xAI Console API Keys Page](https://console.x.ai/team/default/api-keys?utm_source=docs\&utm_medium=referral\&utm_campaign=developers-model-capabilities-text-generate-text\&utm_content=api-keys). Set your API key in your environment:
+Create an API key on the [Grok Console API Keys Page](https://console.x.ai/team/default/api-keys?utm_source=docs\&utm_medium=referral\&utm_campaign=developers-model-capabilities-text-generate-text\&utm_content=api-keys). Set your API key in your environment:
 
 ```bash
 export XAI_API_KEY="your_api_key"
@@ -23,12 +23,38 @@ export XAI_API_KEY="your_api_key"
 
 Start by creating a response:
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        {
+            role: "system",
+            content: "You are Grok, an AI agent built to answer helpful questions."
+        },
+        {
+            role: "user",
+            content: "How big is the universe?"
+        },
+    ],
+    store: true,
+});
+
+console.log(response.toText());
+
+// The response ID that can be used to recall the conversation later
+console.log(response.id);
+```
+
 ```javascript customLanguage="javascriptAISDK"
 import { xai } from '@ai-sdk/xai';
 import { generateText } from 'ai';
 
 const { text, response } = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: "You are Grok, an AI agent built to answer helpful questions.",
   prompt: "How big is the universe?",
 });
@@ -45,8 +71,8 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -69,9 +95,9 @@ print(response.id)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.create({
@@ -95,7 +121,7 @@ console.log(response.id);
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -121,11 +147,10 @@ from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 
-chat = client.chat.create(model="grok-4.7")
+chat = client.chat.create(model="grok-4.7", store_messages=True)
 chat.append(system("You are Grok, an AI agent built to answer helpful questions."))
 chat.append(user("How big is the universe?"))
 response = chat.sample()
@@ -141,14 +166,37 @@ print(response.id)
 
 If you do not want to store your previous request/response on the server, you can set `store: false` on the request.
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        {
+            role: "system",
+            content: "You are Grok, an AI agent built to answer helpful questions."
+        },
+        {
+            role: "user",
+            content: "How big is the universe?"
+        },
+    ],
+    store: false,
+});
+
+console.log(response.toText());
+```
+
 ```python customLanguage="pythonOpenAISDK"
 import os
 import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -168,9 +216,9 @@ print(response)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.create({
@@ -192,7 +240,7 @@ console.log(response);
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -219,7 +267,6 @@ from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 
@@ -233,7 +280,7 @@ print(response)
 
 ### Returning encrypted thinking content
 
-If you want to return the encrypted thinking traces, you need to specify `use_encrypted_content=True` in xAI SDK or gRPC request message, or `include: ["reasoning.encrypted_content"]` in the request body.
+Reasoning models return encrypted thinking traces by default on the Responses API, and by the xAI SDK and gRPC. Non-reasoning models do not return `encrypted_content`. Even though `encrypted_content` is enabled by default, it is still recommended to explicitly add `reasoning.encrypted_content` to the `include` list. You can also set `use_encrypted_content=True` in the xAI SDK or gRPC request message.
 
 > [!NOTE]
 >
@@ -241,9 +288,36 @@ If you want to return the encrypted thinking traces, you need to specify `use_en
 
 > [!NOTE]
 >
-> `grok-4.7` always returns `reasoning.encrypted_content` on the Responses API, whether or not `include` lists it. See [Encrypted reasoning content](/developers/model-capabilities/text/reasoning#encrypted-reasoning-content).
+> Grok reasoning models always return `reasoning.encrypted_content` on the Responses API, whether or not `include` lists it. Non-reasoning models do not return `encrypted_content`. See [Encrypted reasoning content](/developers/model-capabilities/text/reasoning#encrypted-reasoning-content).
 
 Modify the steps to create a chat client (xAI SDK) or change the request body as following:
+
+```javascript customLanguage="javascriptXAI"
+import { Grok, isReasoning } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        {
+            role: "system",
+            content: "You are Grok, an AI agent built to answer helpful questions."
+        },
+        {
+            role: "user",
+            content: "How big is the universe?"
+        },
+    ],
+    include: ["reasoning.encrypted_content"],
+});
+
+for (const item of response.output) {
+    if (isReasoning(item)) {
+        console.log(item.encrypted_content);
+    }
+}
+```
 
 ```javascript customLanguage="javascriptAISDK"
 import { xai } from '@ai-sdk/xai';
@@ -252,16 +326,30 @@ import { generateText } from 'ai';
 // Encrypted reasoning content is included automatically by the AI SDK
 // as long as `store: false` is not set. No extra configuration is needed.
 const { text, reasoning } = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: "You are Grok, an AI agent built to answer helpful questions.",
   prompt: "How big is the universe?",
 });
 
 console.log(text);
-console.log(reasoning); // Contains encrypted reasoning content
+
+for (const part of reasoning) {
+  console.log(part.text); // The plain-text reasoning summary, not the encrypted content
+  console.log(part.providerMetadata?.xai?.reasoningEncryptedContent); // The encrypted reasoning content
+}
 ```
 
 ```python customLanguage="pythonOpenAISDK"
+import os
+import httpx
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
+    timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
+)
+
 response = client.responses.create(
     model="grok-4.7",
     input=[
@@ -270,9 +358,21 @@ response = client.responses.create(
     ],
     include=["reasoning.encrypted_content"]
 )
+
+for item in response.output:
+    if item.type == "reasoning":
+        print(item.encrypted_content)
 ```
 
-```javascript customLanguage="javascriptWithoutSDK"
+```javascript customLanguage="javascriptOpenAISDK"
+import OpenAI from "openai";
+
+const client = new OpenAI({
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
+});
+
 const response = await client.responses.create({
     model: "grok-4.7",
     input: [
@@ -282,10 +382,15 @@ const response = await client.responses.create({
     include: ["reasoning.encrypted_content"],
 });
 
+for (const item of response.output) {
+    if (item.type === "reasoning") {
+        console.log(item.encrypted_content);
+    }
+}
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -306,8 +411,21 @@ curl https://api.x.ai/v1/responses \
 ```
 
 ```python customLanguage="pythonXAI"
-chat = client.chat.create(model="grok-4.7",
-        use_encrypted_content=True)
+import os
+from xai_sdk import Client
+from xai_sdk.chat import user, system
+
+client = Client(api_key=os.getenv("XAI_API_KEY"), timeout=3600)
+
+chat = client.chat.create(
+    model="grok-4.7",
+    use_encrypted_content=True,
+)
+chat.append(system("You are Grok, an AI agent built to answer helpful questions."))
+chat.append(user("How big is the universe?"))
+response = chat.sample()
+
+print(response.encrypted_content)
 ```
 
 See [Adding encrypted thinking content](#adding-encrypted-thinking-content) on how to use the returned encrypted thinking content when making a new request.
@@ -318,13 +436,53 @@ We now have the `id` of the first response. With Chat Completions API, we typica
 
 With Responses API, we can send the `id` of the previous response, and the new messages to append to it.
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        {
+            role: "system",
+            content: "You are Grok, an AI agent built to answer helpful questions."
+        },
+        {
+            role: "user",
+            content: "How big is the universe?"
+        },
+    ],
+    store: true,
+});
+
+console.log(response.toText());
+
+// The response ID that can be used to recall the conversation later
+console.log(response.id);
+
+const secondResponse = await client.responses.create({
+    model: "grok-4.7",
+    previous_response_id: response.id,
+    input: [
+        { role: "user", content: "How do stars form?" },
+    ],
+    store: true,
+});
+
+console.log(secondResponse.toText());
+
+// The response ID that can be used to recall the conversation later
+console.log(secondResponse.id);
+```
+
 ```javascript customLanguage="javascriptAISDK"
 import { xai } from '@ai-sdk/xai';
 import { generateText } from 'ai';
 
 // First request
 const result = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: "You are Grok, an AI agent built to answer helpful questions.",
   prompt: "How big is the universe?",
 });
@@ -336,7 +494,7 @@ const responseId = result.response.id;
 
 // Continue the conversation using previousResponseId
 const { text: secondResponse } = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   prompt: "How do stars form?",
   providerOptions: {
     xai: {
@@ -355,8 +513,8 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -391,14 +549,14 @@ print(second_response)
 print(second_response.id)
 ```
 
-```javascript customLanguage="javascriptWithoutSDK"
+```javascript customLanguage="javascriptOpenAISDK"
 // Previous steps
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.create({
@@ -435,7 +593,7 @@ console.log(secondResponse.id);
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -458,7 +616,6 @@ from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 
@@ -498,6 +655,44 @@ After returning the encrypted thinking content, you can also add it to a new res
 >
 > Make sure to use a reasoning model when working with encrypted thinking content.
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const input = [
+    {
+        role: "system",
+        content: "You are Grok, an AI agent built to answer helpful questions."
+    },
+    {
+        role: "user",
+        content: "How big is the universe?"
+    },
+];
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input,
+    include: ["reasoning.encrypted_content"],
+});
+
+console.log(response.toText());
+
+// toInput() carries the output items, including the encrypted reasoning, into the next request
+const secondResponse = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        ...input,
+        ...response.toInput(),
+        { role: "user", content: "How do stars form?" },
+    ],
+    include: ["reasoning.encrypted_content"],
+});
+
+console.log(secondResponse.toText());
+```
+
 ```javascript customLanguage="javascriptAISDK"
 import { xai } from '@ai-sdk/xai';
 import { generateText } from 'ai';
@@ -505,7 +700,7 @@ import { generateText } from 'ai';
 // First request. Encrypted reasoning content is included automatically
 // by the AI SDK as long as `store: false` is not set.
 const result = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: "You are Grok, an AI agent built to answer helpful questions.",
   prompt: "How big is the universe?",
 });
@@ -515,7 +710,7 @@ console.log(result.text);
 // Continue the conversation using previousResponseId
 // The encrypted content is automatically included when using previousResponseId
 const { text: secondResponse } = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   prompt: "How do stars form?",
   providerOptions: {
     xai: {
@@ -534,8 +729,8 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -571,14 +766,14 @@ print(second_response)
 print(second_response.id)
 ```
 
-```javascript customLanguage="javascriptWithoutSDK"
+```javascript customLanguage="javascriptOpenAISDK"
 // Previous steps
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.create({
@@ -616,7 +811,7 @@ console.log(secondResponse.id);
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -670,7 +865,6 @@ from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 
@@ -703,6 +897,16 @@ print(second_response.id)
 
 If you have a previous response's ID, you can retrieve the content of the response.
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.get("<The previous response's id>");
+
+console.log(response.toText());
+```
+
 ```javascript customLanguage="javascriptAISDK"
 // Note: The Vercel AI SDK does not provide a method to retrieve previous responses.
 // Use the OpenAI SDK as shown above for this functionality.
@@ -710,9 +914,9 @@ If you have a previous response's ID, you can retrieve the content of the respon
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000,
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000,
 });
 
 const response = await client.responses.retrieve("<The previous response's id>");
@@ -726,8 +930,8 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -740,9 +944,9 @@ print(response)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.retrieve("<The previous response's id>");
@@ -751,7 +955,7 @@ console.log(response);
 ```
 
 ```bash
-curl https://api.x.ai/v1/responses/{response_id} \
+curl https://api.grok.com/v1/responses/{response_id} \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600
@@ -760,11 +964,9 @@ curl https://api.x.ai/v1/responses/{response_id} \
 ```python customLanguage="pythonXAI"
 import os
 from xai_sdk import Client
-from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 
@@ -777,6 +979,16 @@ print(response)
 
 If you no longer want to store the previous model response, you can delete it.
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const deleted = await client.responses.delete("<The previous response's id>");
+
+console.log(deleted);
+```
+
 ```javascript customLanguage="javascriptAISDK"
 // Note: The Vercel AI SDK does not provide a method to delete previous responses.
 // Use the OpenAI SDK as shown above for this functionality.
@@ -784,9 +996,9 @@ If you no longer want to store the previous model response, you can delete it.
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000,
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000,
 });
 
 const response = await client.responses.delete("<The previous response's id>");
@@ -800,8 +1012,8 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(3600.0), # Override default timeout with longer timeout for reasoning models
 )
 
@@ -814,9 +1026,9 @@ print(response)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
-    timeout: 360000, // Override default timeout with longer timeout for reasoning models
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
+    timeout: 900000, // Override default timeout with longer timeout for reasoning models
 });
 
 const response = await client.responses.delete("<The previous response's id>");
@@ -825,7 +1037,7 @@ console.log(response);
 ```
 
 ```bash
-curl -X DELETE https://api.x.ai/v1/responses/{response_id} \
+curl -X DELETE https://api.grok.com/v1/responses/{response_id} \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600
@@ -834,11 +1046,9 @@ curl -X DELETE https://api.x.ai/v1/responses/{response_id} \
 ```python customLanguage="pythonXAI"
 import os
 from xai_sdk import Client
-from xai_sdk.chat import user, system
 
 client = Client(
     api_key=os.getenv("XAI_API_KEY"),
-    management_api_key=os.getenv("XAI_MANAGEMENT_API_KEY"),
     timeout=3600,
 )
 

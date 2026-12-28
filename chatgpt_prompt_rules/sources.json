@@ -6,8 +6,8 @@
       "url": "https://learn.chatgpt.com/docs/prompting",
       "download_url": "https://learn.chatgpt.com/docs/prompting.md",
       "snapshot": "snapshots/chatgpt-prompting.md",
-      "sha256": "c43142cb5c847afb5a2292abe9260667e9001563dceb4e48c0550809e10306f2",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "8f5007824d785653e40f40ce58f9d0c4deff937c7bd3362a899816167f2524a3",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -28,56 +28,56 @@
         {
           "title": "Add useful context",
           "url": "https://learn.chatgpt.com/docs/prompting#context",
-          "line": 42
+          "line": 43
         },
         {
           "title": "Use connected sources",
           "url": "https://learn.chatgpt.com/docs/prompting#use-connected-sources",
-          "line": 57
+          "line": 58
         },
         {
           "title": "Use plugins",
           "url": "https://learn.chatgpt.com/docs/prompting#use-plugins",
-          "line": 70
+          "line": 72
         },
         {
           "title": "Personalize ChatGPT",
           "url": "https://learn.chatgpt.com/docs/prompting#personalize-chatgpt",
-          "line": 87
+          "line": 86
         },
         {
           "title": "Set boundaries that prevent real problems",
           "url": "https://learn.chatgpt.com/docs/prompting#set-boundaries-that-prevent-real-problems",
-          "line": 102
+          "line": 98
         },
         {
           "title": "Make the result ready to use",
           "url": "https://learn.chatgpt.com/docs/prompting#make-the-result-ready-to-use",
-          "line": 117
+          "line": 113
         },
         {
           "title": "Improve the result with follow-up messages",
           "url": "https://learn.chatgpt.com/docs/prompting#improve-the-result-with-follow-up-messages",
-          "line": 133
+          "line": 129
         },
         {
           "title": "Steering and queuing",
           "url": "https://learn.chatgpt.com/docs/prompting#steering-and-queuing",
-          "line": 146
+          "line": 143
         },
         {
           "title": "Put the pieces together",
           "url": "https://learn.chatgpt.com/docs/prompting#put-the-pieces-together",
-          "line": 167
+          "line": 164
         },
         {
           "title": "Use voice dictation",
           "url": "https://learn.chatgpt.com/docs/prompting#use-voice-dictation",
-          "line": 188
+          "line": 186
         },
         {
-          "title": "Prompting examples for Chat",
-          "url": "https://learn.chatgpt.com/docs/prompting#chats",
+          "title": "Ask for a quick answer",
+          "url": "https://learn.chatgpt.com/docs/prompting#prompting-examples-for-chat",
           "line": 205
         },
         {
@@ -88,167 +88,167 @@
         {
           "title": "Draft and refine writing",
           "url": "https://learn.chatgpt.com/docs/prompting#draft-and-refine-writing",
-          "line": 217
+          "line": 218
         },
         {
           "title": "Compare options",
           "url": "https://learn.chatgpt.com/docs/prompting#compare-options",
-          "line": 224
+          "line": 226
         },
         {
           "title": "Make a practical plan",
           "url": "https://learn.chatgpt.com/docs/prompting#make-a-practical-plan",
-          "line": 232
+          "line": 235
         },
         {
-          "title": "Prompting for ChatGPT Work",
-          "url": "https://learn.chatgpt.com/docs/prompting#prompting-in-work-mode",
-          "line": 242
+          "title": "Give ChatGPT a multi-step task",
+          "url": "https://learn.chatgpt.com/docs/prompting#prompting-for-chatgpt-work",
+          "line": 248
         },
         {
-          "title": "Use ChatGPT Work efficiently",
-          "url": "https://learn.chatgpt.com/docs/prompting#use-work-mode-efficiently",
-          "line": 255
+          "title": "Scope the task",
+          "url": "https://learn.chatgpt.com/docs/prompting#use-chatgpt-work-efficiently",
+          "line": 263
         },
         {
           "title": "Turn source material into finished files",
           "url": "https://learn.chatgpt.com/docs/prompting#turn-source-material-into-finished-files",
-          "line": 273
+          "line": 281
         },
         {
           "title": "Research a decision",
           "url": "https://learn.chatgpt.com/docs/prompting#research-a-decision",
-          "line": 284
+          "line": 293
         },
         {
           "title": "Coordinate a launch",
           "url": "https://learn.chatgpt.com/docs/prompting#coordinate-a-launch",
-          "line": 293
+          "line": 303
         },
         {
           "title": "Prompting Codex",
           "url": "https://learn.chatgpt.com/docs/prompting#use-editor-context",
-          "line": 308
+          "line": 319
         },
         {
           "title": "How to read these examples",
           "url": "https://learn.chatgpt.com/docs/prompting#how-to-read-these-examples",
-          "line": 323
+          "line": 338
         },
         {
           "title": "Explain a codebase",
           "url": "https://learn.chatgpt.com/docs/prompting#explain-a-codebase",
-          "line": 338
+          "line": 353
         },
         {
           "title": "IDE extension workflow (fastest for local exploration)",
           "url": "https://learn.chatgpt.com/docs/prompting#ide-extension-workflow-fastest-for-local-exploration",
-          "line": 342
+          "line": 357
         },
         {
           "title": "CLI workflow (good when you want a transcript + shell commands)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-good-when-you-want-a-transcript--shell-commands",
-          "line": 369
+          "line": 386
         },
         {
           "title": "Fix a bug",
           "url": "https://learn.chatgpt.com/docs/prompting#fix-a-bug",
-          "line": 391
+          "line": 410
         },
         {
           "title": "CLI workflow (tight loop with reproduction and verification)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-tight-loop-with-reproduction-and-verification",
-          "line": 395
+          "line": 414
         },
         {
           "title": "IDE extension workflow",
           "url": "https://learn.chatgpt.com/docs/prompting#ide-extension-workflow",
-          "line": 440
+          "line": 462
         },
         {
           "title": "Write a test",
           "url": "https://learn.chatgpt.com/docs/prompting#write-a-test",
-          "line": 453
+          "line": 476
         },
         {
           "title": "IDE extension workflow (selection-based)",
           "url": "https://learn.chatgpt.com/docs/prompting#ide-extension-workflow-selection-based",
-          "line": 457
+          "line": 480
         },
         {
           "title": "CLI workflow (path + line range described in prompt)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-path--line-range-described-in-prompt",
-          "line": 475
+          "line": 499
         },
         {
           "title": "Prototype from a screenshot",
           "url": "https://learn.chatgpt.com/docs/prompting#prototype-from-a-screenshot",
-          "line": 493
+          "line": 519
         },
         {
           "title": "CLI workflow (image + prompt)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-image--prompt",
-          "line": 497
+          "line": 523
         },
         {
           "title": "IDE extension workflow (image + existing files)",
           "url": "https://learn.chatgpt.com/docs/prompting#ide-extension-workflow-image--existing-files",
-          "line": 540
+          "line": 569
         },
         {
           "title": "Iterate on UI with live updates",
           "url": "https://learn.chatgpt.com/docs/prompting#iterate-on-ui-with-live-updates",
-          "line": 554
+          "line": 584
         },
         {
           "title": "CLI workflow (run Vite, then iterate with small prompts)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-run-vite-then-iterate-with-small-prompts",
-          "line": 558
+          "line": 588
         },
         {
           "title": "Delegate refactor to the cloud",
           "url": "https://learn.chatgpt.com/docs/prompting#delegate-refactor-to-the-cloud",
-          "line": 606
+          "line": 641
         },
         {
           "title": "Local planning (IDE)",
           "url": "https://learn.chatgpt.com/docs/prompting#local-planning-ide",
-          "line": 610
+          "line": 645
         },
         {
           "title": "Cloud delegation (IDE → Cloud)",
           "url": "https://learn.chatgpt.com/docs/prompting#cloud-delegation-ide--cloud",
-          "line": 645
+          "line": 682
         },
         {
           "title": "Do a local code review",
           "url": "https://learn.chatgpt.com/docs/prompting#do-a-local-code-review",
-          "line": 669
+          "line": 707
         },
         {
           "title": "CLI workflow (review your working tree)",
           "url": "https://learn.chatgpt.com/docs/prompting#cli-workflow-review-your-working-tree",
-          "line": 673
+          "line": 711
         },
         {
           "title": "Review a GitHub pull request",
           "url": "https://learn.chatgpt.com/docs/prompting#review-a-github-pull-request",
-          "line": 701
+          "line": 742
         },
         {
           "title": "GitHub workflow (comment-driven)",
           "url": "https://learn.chatgpt.com/docs/prompting#github-workflow-comment-driven",
-          "line": 707
+          "line": 748
         },
         {
           "title": "Update documentation",
           "url": "https://learn.chatgpt.com/docs/prompting#update-documentation",
-          "line": 726
+          "line": 769
         },
         {
           "title": "IDE or CLI workflow (local edits + local validation)",
           "url": "https://learn.chatgpt.com/docs/prompting#ide-or-cli-workflow-local-edits--local-validation",
-          "line": 730
+          "line": 773
         }
       ]
     },
@@ -258,8 +258,8 @@
       "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
       "download_url": "https://developers.openai.com/api/docs/guides/prompt-engineering.md",
       "snapshot": "snapshots/prompt-engineering.md",
-      "sha256": "79c72a47f0b129a3b5408f37890e455eeb9bafaff523b4b79b8829c8d318d28d",
-      "retrieved_at": "2026-11-05T01:38:51+00:00",
+      "sha256": "9ae04dddfe96aa5e65c77505f7cc71ba9e42715808a4adfbc4257ff521b2f04b",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -270,92 +270,92 @@
         {
           "title": "Choosing a model",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#choosing-a-model",
-          "line": 163
+          "line": 164
         },
         {
           "title": "Prompt engineering",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompt-engineering-1",
-          "line": 173
+          "line": 174
         },
         {
           "title": "Message roles and instruction following",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#message-roles-and-instruction-following",
-          "line": 186
+          "line": 187
         },
         {
           "title": "Version prompts in code",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#version-prompts-in-code",
-          "line": 547
+          "line": 548
         },
         {
           "title": "Message formatting with Markdown and XML",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#message-formatting-with-markdown-and-xml",
-          "line": 567
+          "line": 562
         },
         {
           "title": "Save on cost and latency with prompt caching",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#save-on-cost-and-latency-with-prompt-caching",
-          "line": 760
+          "line": 796
         },
         {
           "title": "Few-shot learning",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#few-shot-learning",
-          "line": 764
+          "line": 800
         },
         {
           "title": "Include relevant context information",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#include-relevant-context-information",
-          "line": 810
+          "line": 847
         },
         {
           "title": "Planning for the context window",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#planning-for-the-context-window",
-          "line": 819
+          "line": 856
         },
         {
           "title": "Prompting current models",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompting-current-models",
-          "line": 828
+          "line": 865
         },
         {
-          "title": "Prompting best practices for the latest model",
-          "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompting-best-practices-for-the-latest-model",
-          "line": 840
+          "title": "Prompting best practices for GPT-6.3",
+          "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompting-best-practices-for-gpt-63",
+          "line": 880
         },
         {
           "title": "Coding",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#coding",
-          "line": 846
+          "line": 886
         },
         {
           "title": "Coding",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#coding-1",
-          "line": 850
+          "line": 890
         },
         {
           "title": "Front-end engineering",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#front-end-engineering",
-          "line": 874
+          "line": 914
         },
         {
           "title": "Agentic tasks",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#agentic-tasks",
-          "line": 919
+          "line": 957
         },
         {
           "title": "Prompting reasoning models",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#prompting-reasoning-models",
-          "line": 963
+          "line": 1003
         },
         {
           "title": "Next steps",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#next-steps",
-          "line": 974
+          "line": 1014
         },
         {
           "title": "Other resources",
           "url": "https://developers.openai.com/api/docs/guides/prompt-engineering#other-resources",
-          "line": 996
+          "line": 1036
         }
       ]
     },
@@ -365,8 +365,8 @@
       "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices",
       "download_url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices.md",
       "snapshot": "snapshots/reasoning.md",
-      "sha256": "00d3f8ee705eb2340513512da669b45aa534ea8c8412e65470cf576aa59baa76",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "f78343bafbed1a03533eca627e242652c9d97acb76b8bd4d72d4774b5f2eb6f9",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -395,49 +395,49 @@
           "line": 52
         },
         {
-          "title": "2. Finding a needle in a haystack",
-          "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#2-finding-a-needle-in-a-haystack",
-          "line": 60
+          "title": "2. Finding key details across documents",
+          "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#2-finding-key-details-across-documents",
+          "line": 65
         },
         {
           "title": "3. Finding relationships and nuance across a large dataset",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#3-finding-relationships-and-nuance-across-a-large-dataset",
-          "line": 68
+          "line": 73
         },
         {
           "title": "4. Multistep agentic planning",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#4-multistep-agentic-planning",
-          "line": 82
+          "line": 87
         },
         {
           "title": "5. Visual reasoning",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#5-visual-reasoning",
-          "line": 94
+          "line": 99
         },
         {
           "title": "6. Reviewing, debugging, and improving code quality",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#6-reviewing-debugging-and-improving-code-quality",
-          "line": 106
+          "line": 111
         },
         {
           "title": "7. Evaluation and benchmarking for other model responses",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#7-evaluation-and-benchmarking-for-other-model-responses",
-          "line": 120
+          "line": 125
         },
         {
           "title": "How to prompt reasoning models effectively",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#how-to-prompt-reasoning-models-effectively",
-          "line": 128
+          "line": 133
         },
         {
           "title": "How to keep costs low and accuracy high",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#how-to-keep-costs-low-and-accuracy-high",
-          "line": 141
+          "line": 146
         },
         {
           "title": "Other resources",
           "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices#other-resources",
-          "line": 149
+          "line": 154
         }
       ]
     },
@@ -447,8 +447,8 @@
       "url": "https://developers.openai.com/api/docs/guides/prompting",
       "download_url": "https://developers.openai.com/api/docs/guides/prompting.md",
       "snapshot": "snapshots/prompting.md",
-      "sha256": "87257ecc56e3e15ce7199533ac55debcfb2b96c06ca3f7ea67a8508425917916",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "bf5cabdeaf4eb95125d8a3f2044d18c88b7d399e1185ddc5cbbd72926c84c19f",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -479,7 +479,7 @@
         {
           "title": "Next steps",
           "url": "https://developers.openai.com/api/docs/guides/prompting#next-steps",
-          "line": 43
+          "line": 35
         }
       ]
     },
@@ -489,8 +489,8 @@
       "url": "https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide",
       "download_url": "https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide.md",
       "snapshot": "snapshots/enterprise-guide.md",
-      "sha256": "a49e2d13a313c62c913c001c60d61d61e11d80b444252c913ef5805adb65f2b4",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "161c9da82261b8b3a6a2feca682768122f266e778a5e5b86b48c9a8d08ab550e",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -671,8 +671,8 @@
       "url": "https://developers.openai.com/api/docs/guides/prompt-generation",
       "download_url": "https://developers.openai.com/api/docs/guides/prompt-generation.md",
       "snapshot": "snapshots/prompt-generation.md",
-      "sha256": "f1cd9ec1767862fb10c8fd0973efc8483f332145e5b530732275d2a716d0a872",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "f5a85f67e4479cc6f178a3f8c3d81ea225a9e04c29089298f31df5bdafaff9dc",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "reference-only",
       "sections": [
         {
@@ -728,8 +728,8 @@
       "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
       "download_url": "https://developers.openai.com/api/docs/guides/structured-outputs.md",
       "snapshot": "snapshots/structured-outputs.md",
-      "sha256": "dcd211d602a85c8573033559384424d6ebc86af73a844e752822ed868d82032b",
-      "retrieved_at": "2026-11-05T01:38:52+00:00",
+      "sha256": "9a1bf786933f7f59466da3ccc5ad7d05f30baf347a5a7a3f145f041d9425b991",
+      "retrieved_at": "2026-12-28T16:34:20+00:00",
       "scope": "general",
       "sections": [
         {
@@ -745,67 +745,67 @@
         {
           "title": "Structured Outputs vs JSON mode",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#structured-outputs-vs-json-mode",
-          "line": 331
+          "line": 330
         },
         {
           "title": "Examples",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#examples",
-          "line": 350
+          "line": 349
         },
         {
           "title": "Chain of thought",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#chain-of-thought",
-          "line": 358
+          "line": 357
         },
         {
           "title": "Example response",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#example-response",
-          "line": 717
+          "line": 716
         },
         {
           "title": "Structured data extraction",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#structured-data-extraction",
-          "line": 757
+          "line": 756
         },
         {
           "title": "Example response",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#example-response-1",
-          "line": 1116
+          "line": 1115
         },
         {
           "title": "UI Generation",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#ui-generation",
-          "line": 1144
+          "line": 1143
         },
         {
           "title": "Example response",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#example-response-2",
-          "line": 1585
+          "line": 1597
         },
         {
           "title": "Moderation",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#moderation",
-          "line": 1672
+          "line": 1684
         },
         {
           "title": "Example response",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#example-response-3",
-          "line": 2018
+          "line": 2033
         },
         {
           "title": "Step 1: Define your schema",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#step-1-define-your-schema",
-          "line": 2041
+          "line": 2054
         },
         {
           "title": "Tips for your JSON Schema",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#tips-for-your-json-schema",
-          "line": 2049
+          "line": 2062
         },
         {
           "title": "Step 2: Supply your schema in the API call",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#step-2-supply-your-schema-in-the-api-call",
-          "line": 2063
+          "line": 2076
         },
         {
           "title": "Step 3: Handle edge cases",
@@ -815,107 +815,107 @@
         {
           "title": "Handling user-generated input",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#handling-user-generated-input",
-          "line": 3621
+          "line": 3619
         },
         {
           "title": "Handling mistakes",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#handling-mistakes",
-          "line": 3629
+          "line": 3627
         },
         {
           "title": "Avoid JSON schema divergence",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#avoid-json-schema-divergence",
-          "line": 3633
+          "line": 3631
         },
         {
           "title": "Streaming",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#streaming",
-          "line": 3639
+          "line": 3637
         },
         {
           "title": "Supported schemas",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas",
-          "line": 3881
+          "line": 3974
         },
         {
           "title": "Supported types",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#supported-types",
-          "line": 3887
+          "line": 3984
         },
         {
           "title": "Supported properties",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#supported-properties",
-          "line": 3900
+          "line": 3997
         },
         {
           "title": "Root objects must not be `anyOf` and must be an object",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#root-objects-must-not-be-anyof-and-must-be-an-object",
-          "line": 4016
+          "line": 4110
         },
         {
           "title": "All fields must be `required`",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#all-fields-must-be-required",
-          "line": 4041
+          "line": 4346
         },
         {
           "title": "Objects have limitations on nesting depth and size",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#objects-have-limitations-on-nesting-depth-and-size",
-          "line": 4103
+          "line": 4406
         },
         {
           "title": "Limitations on total string size",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#limitations-on-total-string-size",
-          "line": 4107
+          "line": 4410
         },
         {
           "title": "Limitations on enum size",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#limitations-on-enum-size",
-          "line": 4111
+          "line": 4414
         },
         {
           "title": "`additionalProperties: false` must always be set in objects",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#additionalproperties-false-must-always-be-set-in-objects",
-          "line": 4117
+          "line": 4420
         },
         {
           "title": "Key ordering",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#key-ordering",
-          "line": 4152
+          "line": 4453
         },
         {
           "title": "Some type-specific keywords are not yet supported",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#some-type-specific-keywords-are-not-yet-supported",
-          "line": 4156
+          "line": 4459
         },
         {
           "title": "For `anyOf`, the nested schemas must each be a valid JSON Schema per this subset",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#for-anyof-the-nested-schemas-must-each-be-a-valid-json-schema-per-this-subset",
-          "line": 4169
+          "line": 4472
         },
         {
           "title": "Definitions are supported",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#definitions-are-supported",
-          "line": 4233
+          "line": 4536
         },
         {
           "title": "Recursive schemas are supported",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#recursive-schemas-are-supported",
-          "line": 4278
+          "line": 4581
         },
         {
           "title": "JSON mode",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#json-mode",
-          "line": 4377
+          "line": 4680
         },
         {
           "title": "Handling edge cases",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#handling-edge-cases",
-          "line": 4400
+          "line": 4703
         },
         {
           "title": "Resources",
           "url": "https://developers.openai.com/api/docs/guides/structured-outputs#resources",
-          "line": 4738
+          "line": 5041
         }
       ]
     }

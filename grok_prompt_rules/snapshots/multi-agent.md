@@ -1,6 +1,6 @@
-#### Model Capabilities
+#### Model capabilities
 
-# Multi Agent
+# Multi agent
 
 > [!WARNING]
 >
@@ -17,16 +17,32 @@ Multi-agent research goes beyond single-turn tool use by coordinating a team of 
 * **Synthesize** comprehensive answers with citations and supporting evidence
 * **Iterate** on research in real time, refining results based on intermediate findings
 
-## Getting Started
+## Getting started
 
 To use Realtime Multi-agent Research, specify `grok-4.20-multi-agent` as the model name in your API requests. This model is optimized for orchestrating multiple agents that collaborate on research tasks.
+
+```typescript customLanguage="javascriptXAI" highlightedLines="7"
+import { Grok } from "@grok/sdk";
+import { webSearch, xSearch } from "@grok/sdk/tools";
+
+const client = new Grok();
+
+const response = await client.responses.create({
+  model: "grok-4.20-multi-agent",
+  input:
+    "Research the latest breakthroughs in quantum computing and summarize the key findings.",
+  tools: [webSearch(), xSearch()],
+});
+
+console.log(response.toText());
+```
 
 ```typescript customLanguage="javascriptAISDK" highlightedLines="5"
 import { xai } from "@ai-sdk/xai";
 import { generateText } from "ai";
 
 const { text } = await generateText({
-  model: xai.responses("grok-4.20-multi-agent"),
+  model: xai("grok-4.20-multi-agent"),
   prompt:
     "Research the latest breakthroughs in quantum computing and summarize the key findings.",
   tools: {
@@ -44,7 +60,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 response = client.responses.create(
@@ -68,7 +84,7 @@ print(response)
 import os
 import requests
 
-url = "https://api.x.ai/v1/responses"
+url = "https://api.grok.com/v1/responses"
 headers = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
@@ -91,7 +107,7 @@ print(response.json())
 ```
 
 ```bash customLanguage="bash" highlightedLines="5"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -d '{
@@ -139,15 +155,15 @@ print("\n\nUsage:")
 print(response.usage)
 ```
 
-## How Multi-agent Works
+## How multi-agent works
 
 When you send a request to the multi-agent model, multiple agents are launched to discuss and collaborate on your query. Each agent contributes its own perspective, reasoning, and findings. A designated **leader agent** is responsible for synthesizing the discussion and presenting the final answer back to you.
 
-### Supported Models
+### Supported models
 
 * `grok-4.20-multi-agent`
 
-### Built-in Tools Support
+### Built-in tools support
 
 SpaceXSI provides a set of built-in tools you can enable in the request to help with the most common use cases, e.g., `web_search`, `x_search`, `code_execution`, `collections_search`. Check out [this doc](/developers/tools/overview) for more information.
 
@@ -157,9 +173,9 @@ Once you enable those tools in the request, the server will perform the agent lo
 >
 > Using built-in tools will incur an additional cost. Please review the [pricing details for built-in tools](/developers/pricing#tools-pricing).
 
-### Output Behavior
+### Output behavior
 
-Only the **tool calls** and the **final response** from the leader agent are sent back to the user. All sub-agent state — including their intermediate reasoning, tool calls, and outputs — is encrypted and included in the response only when `use_encrypted_content` is set to `True` in the xAI SDK. This keeps the default response clean and focused while still allowing you to preserve the full multi-agent context for multi-turn conversations.
+Only the **tool calls** and the **final response** from the leader agent are returned in plain text. All sub-agent state — including their intermediate reasoning, tool calls, and outputs — is encrypted and included in the response by default. Even though `encrypted_content` is enabled by default, it is still recommended to explicitly add `reasoning.encrypted_content` to the `include` list, or set `use_encrypted_content=True` in the xAI SDK. Pass that encrypted state back unchanged to preserve the full multi-agent context for multi-turn conversations.
 
 ## Configuration
 
@@ -174,14 +190,28 @@ You can configure how many agents collaborate on a request. The two available se
 
 **Best For:** Use 4 agents for quick research and focused queries. Use 16 agents for deep research and complex multi-faceted topics.
 
-### 4-Agent Setup
+### 4-agent setup
+
+```typescript customLanguage="javascriptXAI" highlightedLines="6,7"
+import { Grok } from "@grok/sdk";
+
+const client = new Grok();
+
+const response = await client.responses.create({
+  model: "grok-4.20-multi-agent",
+  reasoning: { effort: "low" },
+  input: "What are the key differences between TCP and UDP?",
+});
+
+console.log(response.toText());
+```
 
 ```typescript customLanguage="javascriptAISDK" highlightedLines="5,8"
 import { xai } from "@ai-sdk/xai";
 import { generateText } from "ai";
 
 const { text } = await generateText({
-  model: xai.responses("grok-4.20-multi-agent"),
+  model: xai("grok-4.20-multi-agent"),
   prompt: "What are the key differences between TCP and UDP?",
   providerOptions: {
     xai: { reasoningEffort: "low" },
@@ -197,7 +227,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 response = client.responses.create(
@@ -218,7 +248,7 @@ print(response.output_text)
 import os
 import requests
 
-url = "https://api.x.ai/v1/responses"
+url = "https://api.grok.com/v1/responses"
 headers = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
@@ -238,7 +268,7 @@ print(response.json())
 ```
 
 ```bash customLanguage="bash" highlightedLines="5,6"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -d '{
@@ -271,14 +301,29 @@ for response, chunk in chat.stream():
         print(chunk.content, end="", flush=True)
 ```
 
-### 16-Agent Setup
+### 16-agent setup
+
+```typescript customLanguage="javascriptXAI" highlightedLines="6,7"
+import { Grok } from "@grok/sdk";
+
+const client = new Grok();
+
+const response = await client.responses.create({
+  model: "grok-4.20-multi-agent",
+  reasoning: { effort: "high" },
+  input:
+    "Analyze the design trade-offs in modern programming languages: compare Rust's ownership model, Go's simplicity philosophy, and Haskell's pure functional approach. Cover memory safety, concurrency, developer productivity, and ecosystem maturity.",
+});
+
+console.log(response.toText());
+```
 
 ```typescript customLanguage="javascriptAISDK" highlightedLines="5,9"
 import { xai } from "@ai-sdk/xai";
 import { generateText } from "ai";
 
 const { text } = await generateText({
-  model: xai.responses("grok-4.20-multi-agent"),
+  model: xai("grok-4.20-multi-agent"),
   prompt:
     "Analyze the design trade-offs in modern programming languages: compare Rust's ownership model, Go's simplicity philosophy, and Haskell's pure functional approach. Cover memory safety, concurrency, developer productivity, and ecosystem maturity.",
   providerOptions: {
@@ -295,7 +340,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 response = client.responses.create(
@@ -316,7 +361,7 @@ print(response.output_text)
 import os
 import requests
 
-url = "https://api.x.ai/v1/responses"
+url = "https://api.grok.com/v1/responses"
 headers = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
@@ -336,7 +381,7 @@ print(response.json())
 ```
 
 ```bash customLanguage="bash" highlightedLines="5,6"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -d '{
@@ -373,18 +418,32 @@ for response, chunk in chat.stream():
 >
 > The 16-agent setup uses significantly more tokens than the 4-agent setup. Choose the agent count based on the complexity of your research task — use 4 agents for focused queries and 16 agents when you need comprehensive, multi-perspective analysis.
 
-## Common Patterns
+## Common patterns
 
-### Without Built-in Tools
+### Without built-in tools
 
 Multi-agent works without any built-in tools — the agents rely purely on their collective knowledge and reasoning to collaborate on a response.
+
+```typescript customLanguage="javascriptXAI"
+import { Grok } from "@grok/sdk";
+
+const client = new Grok();
+
+const response = await client.responses.create({
+  model: "grok-4.20-multi-agent",
+  input:
+    "Compare the major approaches to distributed consensus in computer science: Paxos, Raft, and Byzantine fault tolerance. Analyze the trade-offs in safety guarantees, performance, and implementation complexity.",
+});
+
+console.log(response.toText());
+```
 
 ```typescript customLanguage="javascriptAISDK"
 import { xai } from "@ai-sdk/xai";
 import { generateText } from "ai";
 
 const { text } = await generateText({
-  model: xai.responses("grok-4.20-multi-agent"),
+  model: xai("grok-4.20-multi-agent"),
   prompt:
     "Compare the major approaches to distributed consensus in computer science: Paxos, Raft, and Byzantine fault tolerance. Analyze the trade-offs in safety guarantees, performance, and implementation complexity.",
 });
@@ -398,7 +457,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 response = client.responses.create(
@@ -418,7 +477,7 @@ print(response)
 import os
 import requests
 
-url = "https://api.x.ai/v1/responses"
+url = "https://api.grok.com/v1/responses"
 headers = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {os.getenv('XAI_API_KEY')}"
@@ -437,7 +496,7 @@ print(response.json())
 ```
 
 ```bash customLanguage="bash"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -d '{
@@ -479,7 +538,7 @@ print("\n\nUsage:")
 print(response.usage)
 ```
 
-### Multi-turn Conversation
+### Multi-turn conversation
 
 Multi-agent research supports multi-turn conversations using `previous_response_id`, just like any other model. You can ask follow-up questions to refine or expand on previous research results, and the agents will use the prior context to deliver more targeted answers.
 
@@ -493,7 +552,7 @@ Because multiple agents may run in parallel and each can independently invoke to
 
 For detailed pricing information, see the [Pricing](/developers/pricing) page and the [Tool Pricing](/developers/pricing#tools-pricing) page.
 
-## Prompting Guide
+## Prompting guide
 
 Getting the most out of multi-agent research starts with how you frame your request. Here are patterns that work well:
 
@@ -502,8 +561,8 @@ Getting the most out of multi-agent research starts with how you frame your requ
 Rather than asking a broad question, tell the agents exactly what dimensions to cover:
 
 ```text
-❌  "Tell me about electric vehicles."
-✅  "Compare the top 3 EV manufacturers by battery technology, range, charging infrastructure, and 2025 sales projections."
+Too broad: "Tell me about electric vehicles."
+Better:    "Compare the top 3 EV manufacturers by battery technology, range, charging infrastructure, and 2025 sales projections."
 ```
 
 **Ask for structured output**
@@ -511,7 +570,7 @@ Rather than asking a broad question, tell the agents exactly what dimensions to 
 Multi-agent research excels when you request organized, structured responses:
 
 ```text
-✅  "Research the pros and cons of microservices vs monolithic architecture. Present your findings as a comparison table with categories: scalability, complexity, deployment, and team size requirements."
+"Research the pros and cons of microservices vs monolithic architecture. Present your findings as a comparison table with categories: scalability, complexity, deployment, and team size requirements."
 ```
 
 **Specify sources or perspectives**
@@ -519,7 +578,7 @@ Multi-agent research excels when you request organized, structured responses:
 Guide the agents toward the types of evidence you value:
 
 ```text
-✅  "Analyze the environmental impact of large language model training, citing recent academic papers and industry reports from 2024-2025."
+"Analyze the environmental impact of large language model training, citing recent academic papers and industry reports from 2024-2025."
 ```
 
 **Break complex research into a conversation**
@@ -537,12 +596,12 @@ Turn 3: "What are the main engineering challenges preventing that approach from 
 If your research builds on prior knowledge or specific constraints, include that context in the prompt:
 
 ```text
-✅  "I'm building a fintech app targeting Southeast Asian markets. Research the regulatory requirements for digital payments in Singapore, Indonesia, and the Philippines."
+"I'm building a fintech app targeting Southeast Asian markets. Research the regulatory requirements for digital payments in Singapore, Indonesia, and the Philippines."
 ```
 
 ## Limitations
 
-* **Only leader agent output is exposed:** Only the leader agent's output is returned, including its tool calls and response content. Sub-agent state is encrypted and only included when `use_encrypted_content` is enabled — see [Output Behavior](#output-behavior) for details.
+* **Only leader agent output is exposed:** Only the leader agent's output is returned in plain text, including its tool calls and response content. Sub-agent state is encrypted and included by default — see [Output Behavior](#output-behavior) for details.
 * **No client-side or custom tools:** Client-side tools (function calling) and custom tools are not currently supported by the multi-agent model variant. We do support a set of built-in tools (e.g., `web_search`, `x_search`) and remote MCP tools. See our [built-in tool docs](/developers/tools/overview) for more details.
 * **Chat Completions API not supported:** The multi-agent model does **not** work with the OpenAI Chat Completions API. Use the [xAI SDK](https://github.com/xai-org/xai-sdk-python) or the [Responses API](/developers/model-capabilities/text/generate-text) instead.
-* **`max_tokens` is not supported:** The `max_tokens` parameter is not currently supported by the multi-agent model variant.
+* **Cap the output with `max_output_tokens`:** The multi-agent model accepts `max_output_tokens` on the Responses API. The Chat Completions field `max_tokens` does not exist on `/v1/responses` and is rejected with `400`: `'max_tokens' is not supported on /v1/responses — use 'max_output_tokens' on /v1/responses (this field exists on /v1/chat/completions only)`.

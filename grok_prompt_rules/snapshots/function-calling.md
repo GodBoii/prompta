@@ -1,6 +1,6 @@
 #### Tools
 
-# Function Calling
+# Function calling
 
 Define custom tools that the model can invoke during a conversation. The model requests the call, you execute it locally, and return the result. This enables integration with databases, APIs, and any external system.
 
@@ -8,13 +8,64 @@ Define custom tools that the model can invoke during a conversation. The model r
 >
 > With streaming, the function call is returned in whole in a single chunk, not streamed across chunks.
 
+## How it works
+
+\[Figure: A sequence between your app and Grok. Your app sends the question “What is the temperature in San Francisco?” with a get\_temperature tool. Grok replies with a tool call instead of an answer: get\_temperature with the location San Francisco. Your code runs the function and sends the result, 59 degrees Fahrenheit, back with the tool call's ID. Grok answers: “It's 59°F in San Francisco right now.”]
+
 1. Define tools with a name, description, and JSON schema for parameters
 2. Include tools in your request
 3. Model returns a `tool_call` when it needs external data
 4. Execute the function locally and return the result
 5. Model continues with your result
 
-## Quick Start
+## Quick start
+
+```javascriptXAI
+import { Grok, isFunctionCall } from '@grok/sdk';
+
+const client = new Grok();
+
+const tools = [
+  {
+    type: 'function',
+    name: 'get_temperature',
+    description: 'Get current temperature for a location',
+    parameters: {
+      type: 'object',
+      properties: {
+        location: { type: 'string', description: 'City name' },
+        unit: { type: 'string', enum: ['celsius', 'fahrenheit'], default: 'fahrenheit' },
+      },
+      required: ['location'],
+    },
+  },
+];
+
+const input = [{ role: 'user', content: 'What is the temperature in San Francisco?' }];
+
+let response = await client.responses.create({
+  model: 'grok-4.7',
+  input,
+  tools,
+});
+
+const outputs = [];
+for (const call of response.output.filter(isFunctionCall)) {
+  const args = JSON.parse(call.arguments);
+  const result = { location: args.location, temperature: 59, unit: args.unit ?? 'fahrenheit' };
+  outputs.push({ type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(result) });
+}
+
+if (outputs.length > 0) {
+  response = await client.responses.create({
+    model: 'grok-4.7',
+    input: [...input, ...response.toInput(), ...outputs],
+    tools,
+  });
+}
+
+console.log(response.toText());
+```
 
 ```javascriptAISDK
 import { xai } from '@ai-sdk/xai';
@@ -22,7 +73,7 @@ import { streamText, tool, stepCountIs } from 'ai';
 import { z } from 'zod';
 
 const result = streamText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   tools: {
     getTemperature: tool({
       description: 'Get current temperature for a location',
@@ -55,7 +106,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 tools = [
@@ -80,18 +131,21 @@ response = client.responses.create(
     tools=tools,
 )
 
-# Handle function calls
+# Handle function calls, then send all results in one request
+outputs = []
 for item in response.output:
     if item.type == "function_call":
         args = json.loads(item.arguments)
         result = {"location": args["location"], "temperature": 59, "unit": args.get("unit", "fahrenheit")}
+        outputs.append({"type": "function_call_output", "call_id": item.call_id, "output": json.dumps(result)})
 
-        response = client.responses.create(
-            model="grok-4.7",
-            input=[{"type": "function_call_output", "call_id": item.call_id, "output": json.dumps(result)}],
-            tools=tools,
-            previous_response_id=response.id,
-        )
+if outputs:
+    response = client.responses.create(
+        model="grok-4.7",
+        input=outputs,
+        tools=tools,
+        previous_response_id=response.id,
+    )
 
 for item in response.output:
     if item.type == "message":
@@ -99,7 +153,7 @@ for item in response.output:
 ```
 
 ```bash customLanguage="bash"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -d '{
@@ -164,14 +218,14 @@ if response.tool_calls:
         args = json.loads(tc.function.arguments)
         # Execute your function
         result = {"location": args["location"], "temperature": 59, "unit": args.get("unit", "fahrenheit")}
-        chat.append(tool_result(json.dumps(result)))
+        chat.append(tool_result(json.dumps(result), tool_call_id=tc.id))
 
     response = chat.sample()
 
 print(response.content)
 ```
 
-## Defining Tools with Pydantic
+## Defining tools with Pydantic
 
 Use Pydantic models for type-safe parameter schemas:
 
@@ -229,9 +283,54 @@ tools = [
 ]
 ```
 
-## Handling Tool Calls
+## Handling tool calls
 
 When the model wants to use your tool, execute the function and return the result:
+
+```javascriptXAI
+import { isFunctionCall } from '@grok/sdk';
+
+function getTemperature({ location, unit = 'fahrenheit' }) {
+  const temperature = unit === 'fahrenheit' ? 59 : 15;
+  return { location, temperature, unit };
+}
+
+function getCeiling({ location }) {
+  return { location, ceiling: 15000, unit: 'ft' };
+}
+
+const toolsMap = {
+  get_temperature: getTemperature,
+  get_ceiling: getCeiling,
+};
+
+const input = [{ role: 'user', content: "What's the weather in Denver?" }];
+
+let response = await client.responses.create({
+  model: 'grok-4.7',
+  input,
+  tools,
+});
+
+const outputs = [];
+for (const call of response.output.filter(isFunctionCall)) {
+  const handler = toolsMap[call.name];
+  const output = handler
+    ? handler(JSON.parse(call.arguments))
+    : { error: `Unknown function: ${call.name}` };
+  outputs.push({ type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(output) });
+}
+
+if (outputs.length > 0) {
+  response = await client.responses.create({
+    model: 'grok-4.7',
+    input: [...input, ...response.toInput(), ...outputs],
+    tools,
+  });
+}
+
+console.log(response.toText());
+```
 
 ```pythonOpenAISDK
 import json
@@ -242,7 +341,8 @@ def get_temperature(location: str, unit: str = "fahrenheit") -> dict:
 
 tools_map = {"get_temperature": get_temperature}
 
-# Process function calls
+# Process function calls, then send all results in one request
+outputs = []
 for item in response.output:
     if item.type == "function_call":
         name = item.name
@@ -253,12 +353,15 @@ for item in response.output:
         else:
             output = json.dumps(tools_map[name](**args))
 
-        response = client.responses.create(
-            model="grok-4.7",
-            input=[{"type": "function_call_output", "call_id": item.call_id, "output": output}],
-            tools=tools,
-            previous_response_id=response.id,
-        )
+        outputs.append({"type": "function_call_output", "call_id": item.call_id, "output": output})
+
+if outputs:
+    response = client.responses.create(
+        model="grok-4.7",
+        input=outputs,
+        tools=tools,
+        previous_response_id=response.id,
+    )
 
 for item in response.output:
     if item.type == "message":
@@ -293,16 +396,37 @@ if response.tool_calls:
         args = json.loads(tool_call.function.arguments)
 
         result = tools_map[name](**args)
-        chat.append(tool_result(json.dumps(result)))
+        chat.append(tool_result(json.dumps(result), tool_call_id=tool_call.id))
 
     response = chat.sample()
 
 print(response.content)
 ```
 
-## Combining with Built-in Tools
+## Combining with built-in tools
 
 Function calling works alongside built-in agentic tools. The model can use web search, then call your custom function:
+
+```javascriptXAI
+import { webSearch, xSearch } from '@grok/sdk/tools';
+
+const tools = [
+  webSearch(),
+  xSearch(),
+  {
+    type: 'function',
+    name: 'save_to_database',
+    description: 'Save research results to the database',
+    parameters: {
+      type: 'object',
+      properties: {
+        data: { type: 'string', description: 'Data to save' },
+      },
+      required: ['data'],
+    },
+  },
+];
+```
 
 ```pythonOpenAISDK
 tools = [
@@ -354,9 +478,11 @@ When mixing tools:
 * **Built-in tools** execute automatically on SpaceXSI servers
 * **Custom tools** pause execution and return to you for handling
 
+With the xAI SDK, `response.tool_calls` also lists the built-in calls the server already ran. Execute only the client-side ones: check `get_tool_call_type(tool_call) == "client_side_tool"` (from `xai_sdk.tools`) before looking a call up in your own functions.
+
 See [Advanced Usage](/developers/tools/advanced-usage#mixing-server-side-and-client-side-tools) for complete examples with tool loops.
 
-## Tool Choice
+## Tool choice
 
 Control when the model uses tools:
 
@@ -365,30 +491,64 @@ Control when the model uses tools:
 | `"auto"` | Model decides whether to call a tool (default) |
 | `"required"` | Model must call at least one tool |
 | `"none"` | Disable tool calling |
-| `{"type": "function", "function": {"name": "..."}}` | Force a specific tool |
+| `{"type": "function", "name": "..."}` | Force a specific tool |
 
-## Parallel Function Calling
+On the legacy Chat Completions API, force a specific tool with `{"type": "function", "function": {"name": "..."}}` instead. Each endpoint rejects the other's shape.
+
+## Parallel function calling
 
 By default, parallel function calling is enabled — the model can request multiple tool calls in a single response. Process all of them before continuing:
 
-```pythonWithoutSDK
-# response.tool_calls may contain multiple calls
-for tool_call in response.tool_calls:
-    result = tools_map[tool_call.function.name](**json.loads(tool_call.function.arguments))
-    # Append each result...
+```javascriptXAI
+const outputs = [];
+for (const call of response.output.filter(isFunctionCall)) {
+  const result = toolsMap[call.name](JSON.parse(call.arguments));
+  outputs.push({ type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(result) });
+}
+response = await client.responses.create({
+  model: 'grok-4.7',
+  input: [...input, ...response.toInput(), ...outputs],
+  tools,
+});
 ```
 
-Disable with `parallel_tool_calls: false` in your request.
+```pythonOpenAISDK
+# response.output may contain multiple function_call items
+outputs = []
+for item in response.output:
+    if item.type == "function_call":
+        result = tools_map[item.name](**json.loads(item.arguments))
+        outputs.append({"type": "function_call_output", "call_id": item.call_id, "output": json.dumps(result)})
+response = client.responses.create(
+    model="grok-4.7",
+    input=outputs,
+    tools=tools,
+    previous_response_id=response.id,
+)
+```
 
-## Tool Schema Reference
+```pythonXAI
+# response.tool_calls may contain multiple calls
+chat.append(response)
+for tool_call in response.tool_calls:
+    result = tools_map[tool_call.function.name](**json.loads(tool_call.function.arguments))
+    chat.append(tool_result(json.dumps(result), tool_call_id=tool_call.id))
+response = chat.sample()
+```
+
+Disable with `parallel_tool_calls: false` in your request. If the model repeats calls or mixes up results across turns, see [Troubleshooting tool call IDs](/developers/advanced-api-usage/troubleshooting-tool-call-ids).
+
+## Tool schema reference
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | Unique identifier (max 350 tools per request) |
+| `name` | Yes | Unique identifier for the tool |
 | `description` | No | What the tool does. Treated as empty if omitted; a clear description helps the model decide when to use it |
 | `parameters` | Yes | JSON Schema defining function inputs |
 
-### Parameter Schema
+A request can include up to a maximum of 1,000 tools. Requests over the limit are rejected with a `400` error.
+
+### Parameter schema
 
 ```json
 {
@@ -437,7 +597,7 @@ The root of a `parameters` schema must be an object (`"type": "object"`); nest a
 >
 > A tool whose `parameters` root is neither an object nor a union of objects (for example, a scalar, an array, or an `anyOf`/`oneOf` with a non-object branch) cannot be compiled into a tool-call grammar and is rejected with a `400` error that names the tool.
 
-## Complete Vercel AI SDK Example
+## Complete Vercel AI SDK example
 
 The Vercel AI SDK handles tool definition, execution, and the request/response loop automatically:
 
@@ -447,7 +607,7 @@ import { streamText, tool, stepCountIs } from 'ai';
 import { z } from 'zod';
 
 const result = streamText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   tools: {
     getCurrentTemperature: tool({
       description: 'Get current temperature for a location',

@@ -40,7 +40,7 @@ class TargetTest(WindowTestCase):
             window = PromptaWindow()
         try:
             picker = window.target_picker
-            self.assertEqual(sum(1 for item in picker._items if item['key'].startswith('open:')), 15)
+            self.assertEqual(sum(1 for item in picker._items if item['key'].startswith('open:')), 20)
             picker._choose('chatgpt')
             picker._choose('open:kimi-k3-1-pro')
             self.assertEqual(window.target_selector.target(), 'openModel')
@@ -133,8 +133,8 @@ class TargetTest(WindowTestCase):
 
         root = ROOT / 'open_model_prompt_guides'
         models = json.loads((root / 'manifest.json').read_text())['models']
-        self.assertEqual(len(models), 15)
-        self.assertEqual(len({m['id'] for m in models}), 15)
+        self.assertEqual(len(models), 20)
+        self.assertEqual(len({m['id'] for m in models}), 20)
         paths = {e['path'] for e in library_entries(ROOT)}
         for model in models:
             self.assertTrue(model['weight_files_present'])

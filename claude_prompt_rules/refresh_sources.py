@@ -25,7 +25,19 @@ PAGES = {
     'prompt-leak': 'test-and-evaluate/strengthen-guardrails/reduce-prompt-leak',
     'evaluations': 'test-and-evaluate/develop-tests',
 }
-for name in ('fable-5-1', 'fable-5', 'opus-5-5', 'opus-5', 'opus-4-8', 'sonnet-5-5', 'sonnet-5', 'haiku-5-5'):
+for name in (
+    'fable-5-2',
+    'fable-5-1',
+    'fable-5',
+    'opus-5-6',
+    'opus-5-5',
+    'opus-5',
+    'opus-4-8',
+    'sonnet-5-6',
+    'sonnet-5-5',
+    'sonnet-5',
+    'haiku-5-5',
+):
     PAGES[name] = 'build-with-claude/prompt-engineering/prompting-claude-' + name
 
 

@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 from app import PromptaWindow
 from generator_settings import GeneratorSettings
 from history import HistoryStore
-from skill_mode import AGENT_MODE, INSTRUCTIONS_MODE, PROMPT_MODE, SKILL_MODE
+from skill_mode import PROMPT_MODE, SKILL_MODE
 from attachments import MAX_EMBED_CHARS, MAX_FILE_CHARS, Attachments, read_text_file, relative_names
 
 
@@ -258,7 +258,7 @@ class AttachmentsTest(unittest.TestCase):
 
     def test_every_mode_sends_the_files_next_to_the_request(self):
         self.window.attachments.add_paths([self.root / 'README.md'])
-        for mode in (PROMPT_MODE, SKILL_MODE, INSTRUCTIONS_MODE, AGENT_MODE):
+        for mode in (PROMPT_MODE, SKILL_MODE):
             with self.subTest(mode=mode):
                 payload = self.run_with(mode)
                 self.assertEqual(payload['thoughts'], 'describe the shop', 'the request stays the user text')

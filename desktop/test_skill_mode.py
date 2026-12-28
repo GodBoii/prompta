@@ -94,6 +94,12 @@ class SkillModeTest(unittest.TestCase):
         self.app.processEvents()
         self.temp.cleanup()
 
+    def test_only_prompt_and_skill_tabs_are_visible(self):
+        w = self.window
+        w.show()
+        visible = [b.text() for b in w.mode_switch.buttons.buttons() if b.isVisible()]
+        self.assertEqual(visible, ['Prompt', 'Skill'])
+
     def test_switch_swaps_prompt_controls_for_skill_ones_and_back(self):
         w = self.window
         w.show()

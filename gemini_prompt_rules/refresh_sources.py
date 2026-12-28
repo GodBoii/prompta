@@ -22,6 +22,10 @@ PAGES = {
     'safety': 'https://aistudio.google.com/docs/safety-guidance',
     'files': 'https://aistudio.google.com/docs/files',
     'gemini-3-migration': 'https://ai.google.dev/gemini-api/docs/gemini-3',
+    'gemini-helium': 'https://aistudio.google.com/docs/whats-new-gemini-helium',
+    'gemini-4-carbon': 'https://aistudio.google.com/docs/whats-new-gemini-4-carbon',
+    'gemini-4-neon': 'https://aistudio.google.com/docs/whats-new-gemini-4-neon',
+    'gemini-4-hydrogen': 'https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen',
 }
 
 
@@ -46,7 +50,7 @@ def sections(text, url):
             elif len(code[1]) >= fence:
                 fence = 0
             continue
-        if re.match(r'^#{1,4} .*\{% id=', line):
+        if re.match(r'^#{1,4} .*(?:\{#|\{% id=)', line):
             fence = 0
         if fence:
             continue
@@ -55,12 +59,12 @@ def sections(text, url):
             pending_anchor = anchor[1]
             continue
         match = re.match(r'^(#{1,4}) (.+)', line)
-        if match and ('{% id=' in line or (len(match[1]) == 1 and not result)):
-            explicit = re.search(r'\{% id="([^"]+)" %\}', match[2])
-            heading = re.sub(r'\s*\{%.*?%\}', '', match[2]).strip()
+        if match:
+            explicit = re.search(r'\{#([^}]+)\}|\{% id="([^"]+)" %\}', match[2])
+            heading = re.sub(r'\s*(?:\{#[^}]+\}|\{%.*?%\})', '', match[2]).strip()
             title = re.sub(r'\[(.*?)\]\(.*?\)', r'\1', heading).strip()
             if explicit:
-                pending_anchor = explicit[1]
+                pending_anchor = explicit[1] or explicit[2]
             slug = re.sub(r'[^\w\s-]', '', title.lower()).strip().replace(' ', '-')
             count = used.get(slug, 0)
             used[slug] = count + 1
@@ -92,7 +96,7 @@ def download(item):
     ):
         raise ValueError('Unexpected Markdown response: ' + url)
     canonical = final_url.split('?')[0].removesuffix('.md')
-    title = re.sub(r'\s*\{%.*?%\}', '', re.search(r'^# (.+)', text, re.M)[1]).strip()
+    title = re.sub(r'\s*(?:\{#[^}]+\}|\{%.*?%\})', '', re.search(r'^# (.+)', text, re.M)[1]).strip()
     source = {
         'id': source_id,
         'title': title,
@@ -102,7 +106,12 @@ def download(item):
         'snapshot': 'snapshots/' + source_id + '.md',
         'sha256': hashlib.sha256(raw).hexdigest(),
         'retrieved_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-        'scope': 'reference-only' if source_id == 'gemini-3-migration' else 'general',
+        'scope': (
+            'reference-only'
+            if source_id
+            in ('gemini-3-migration', 'gemini-helium', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen')
+            else 'general'
+        ),
         'sections': sections(text, canonical),
     }
     return source, raw

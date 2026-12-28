@@ -1,9 +1,14 @@
 # Open-weight model prompting library
 
-Verified 2026-11-05. Dated curated set of 15 leading open-weight general/reasoning/coding models, balancing flagship capability, specialization and developer diversity. Not a universal benchmark rank. Ordering is editorial, not numerical performance ranking. Official model repository and weight-file presence are checked. Open-weight is not a claim that training data, code or licenses are fully open source.
+Verified 2026-12-28. Dated curated set of 20 leading open-weight general/reasoning/coding models, balancing flagship capability, specialization and developer diversity. Not a universal benchmark rank. Ordering is editorial, not numerical performance ranking. Official model repository and weight-file presence are checked. Open-weight is not a claim that training data, code or licenses are fully open source.
 
 The authoritative sources are developer-owned Hugging Face repositories pinned to exact commits, plus official publisher documentation archived with retrieval dates and SHA-256 hashes. Files are original model cards, available official chat templates, generation configurations and licenses. Select a model from the main-screen prompting dropdown to compile from its pinned model card. Additional web guides and templates remain inspectable reference material in Library. Existing provider modes are unchanged. Model weights are not downloaded.
 
+- [NemoChonk Nano 95B A7B Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) — Efficient general preview; license: other
+- [NemoChonk Flash 422B A24B Preview](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview) — Large general and reasoning preview; license: other
+- [GLM-5.4](https://huggingface.co/zai-org/GLM-5.4) — Frontier coding and agents; license: other
+- [Qwen4 35B A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) — Compact general reasoning and 1M context; license: apache-2.0
+- [DeepSeek V4.1 Flash 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) — General reasoning, coding and agents; license: mit
 - [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) — Frontier general reasoning; license: other
 - [DeepSeek V4.1 Flash 1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) — General reasoning, coding and agents; license: mit
 - [GLM-5.3](https://huggingface.co/zai-org/GLM-5.3) — Frontier coding and agents; license: other

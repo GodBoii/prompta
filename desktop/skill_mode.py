@@ -1,9 +1,7 @@
-"""Prompt / Skill / Project / Agent switch and the "Works in" picker shown in Skill mode.
+"""Prompt / Skill switch and the "Works in" picker shown in Skill mode.
 
-Skill mode writes a SKILL.md (pipeline/skill.ts), Project mode an agent instruction file
-(pipeline/instructions.ts, picker in instructions_mode.py) and Agent mode a subagent
-(pipeline/agent.ts, picker in agent_mode.py) instead of a prompt; the prompt controls
-(Written for, Runs in, Technique) do not apply to them and are hidden by the window.
+Skill mode writes a SKILL.md (pipeline/skill.ts) instead of a prompt; the prompt controls
+(Written for, Runs in, Technique) do not apply to it and are hidden by the window.
 """
 
 from __future__ import annotations
@@ -18,14 +16,12 @@ from settings_ui import field_label
 
 PROMPT_MODE = "prompt"
 SKILL_MODE = "skill"
-INSTRUCTIONS_MODE = "instructions"
-AGENT_MODE = "agent"
-MODES = (PROMPT_MODE, INSTRUCTIONS_MODE, SKILL_MODE, AGENT_MODE)
+MODES = (PROMPT_MODE, SKILL_MODE)
 
 
 class ModeSwitch(QFrame):
-    """Four tabs in the header: Prompt, Project, Skill and Subagent, drawn as plain words (the
-    chosen one dark, bold and underlined), with no tooltips. `changed(mode)` fires on every switch."""
+    """Two tabs in the header: Prompt and Skill, drawn as plain words (the chosen one dark, bold
+    and underlined), with no tooltips. `changed(mode)` fires on every switch."""
 
     changed = pyqtSignal(str)
 
@@ -41,9 +37,7 @@ class ModeSwitch(QFrame):
         self._by_mode: dict[str, QPushButton] = {}
         segments = [
             (PROMPT_MODE, "Prompt"),
-            (INSTRUCTIONS_MODE, "Project"),
             (SKILL_MODE, "Skill"),
-            (AGENT_MODE, "Subagent"),
         ]
         for index, (mode, label) in enumerate(segments):
             button = UnderlineTab(label)

@@ -12,11 +12,6 @@ GUIDES = {
         "Describe the task in your own words, rough is fine. "
         "You'll get a prompt for this one task: paste it into any chat."
     ),
-    "instructions": (
-        "Describe the project: stack, commands, conventions, what agents get wrong. "
-        "You'll get AGENTS.md: rules your coding agent follows in every session of this project."
-        "\n\nThen click Save into project… and pick the project folder: the file goes where your agent looks for it."
-    ),
     "skill": (
         "Describe a procedure you repeat: what it does, when to use it, its steps and limits. "
         "You'll get SKILL.md: an agent loads it whenever a task matches, in any project."
@@ -26,12 +21,6 @@ GUIDES = {
     "skillCheck": (
         "Paste a SKILL.md here, or drop the skill's folder and say in a line what it is for. "
         "You'll get what breaks the official skill rules, each with a quote from the file and a fix."
-    ),
-    "agent": (
-        "Describe the specialist: its one job, when to call it, what it must not touch. "
-        "You'll get a subagent: your main agent hands it that job and gets the result back."
-        "\n\nThen click Save into project… and pick the project folder: the file goes to the agents folder "
-        "your tool reads, such as .claude/agents/."
     ),
 }
 

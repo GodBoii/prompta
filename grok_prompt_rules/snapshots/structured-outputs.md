@@ -1,6 +1,6 @@
-#### Model Capabilities
+#### Model capabilities
 
-# Structured Outputs
+# Structured outputs
 
 Structured Outputs lets the API return responses in a specific format,
 for example, a JSON object matching a schema you define instead of free-form
@@ -13,7 +13,7 @@ extraction, and report generation.
 
 There are two ways to request structured outputs from the model.
 
-The primary and most flexible method is to use the `response_format` parameter. By setting `response_format.type` to `"json_schema"` and providing your schema under `response_format.json_schema`, you can define exactly what structured output the model should return. The parameter also accepts `"json_object"` for any well-formed JSON when you don't need a specific structure, or `"text"` (the default) for free-form text.
+The primary and most flexible method is the `text.format` parameter of the Responses API. Set it to `{"type": "json_schema", "name": "...", "schema": {...}}` to define exactly what structured output the model should return. It also accepts `{"type": "json_object"}` for any well-formed JSON when you don't need a specific structure, and `{"type": "text"}` (the default) for free-form text.
 
 The second way is through tool calling. When you define tools, SpaceXSI models will always generate tool call arguments that strictly conform to the tool’s input JSON Schema (the `strict` flag is implicitly always `true`).
 
@@ -24,105 +24,78 @@ The second way is through tool calling. When you define tools, SpaceXSI models w
 You can define schemas using libraries like
 [Pydantic](https://pydantic.dev/) or [Zod](https://zod.dev/).
 
-## JSON Schema support
+## JSON schema support
 
 We support a practical subset of JSON Schema. Schemas authored against Draft 2020-12 work best; Draft-07 schemas are also accepted.
 
-### Supported types
+### Keywords
 
-* `string`
-* `number`
-* `integer`
-* `boolean`
-* `null`
-* `enum`
-* `const`
-* `array`
-* `object`
-* `anyOf`
-* `oneOf` (behaves identically to `anyOf`)
-* `allOf` (single subschema only; see [Best-effort keywords](#best-effort-keywords) for multiple)
-* `$ref` / `$defs` (non-circular references only)
+Keywords in the last column are accepted, but the output is not guaranteed to satisfy them.
+
+| | Enforced | Accepted but not enforced |
+|---|---|---|
+| Any value | `type`, `enum`, `const` | |
+| Combining | `anyOf`, `oneOf`, `allOf` | `not`, `if` / `then` / `else` |
+| References | `$ref` / `$defs`, including recursive references | `$ref` to an external URL |
+| Strings | `minLength`, `maxLength`, `pattern`, `format` ([listed values](#string-formats)) | Other `format` values |
+| Numbers | `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` | `multipleOf` |
+| Objects | `properties`, `required`, `additionalProperties`, `patternProperties`, `propertyNames`, `unevaluatedProperties`, `minProperties`, `maxProperties` | `dependentRequired`, `dependentSchemas` |
+| Arrays | `items`, `prefixItems`, `unevaluatedItems`, `minItems`, `maxItems` | `uniqueItems`, `contains`, `minContains`, `maxContains` |
 
 > [!NOTE]
 >
-> `additionalProperties` defaults to `false` and must be set to `true` explicitly.
+> `additionalProperties` defaults to `false` for objects that declare `properties`, and a `prefixItems` tuple takes no extra items unless `items` allows them. For a free-form object, use `{"type": "object"}`.
 
-To make a field nullable, use a type array (`{"type": ["string", "null"]}`) or an `anyOf` variant that includes `null`. Fields not listed in `required` are treated as optional.
+`oneOf` may accept a value that matches more than one of its alternatives.
 
 ### String formats
 
 The `format` keyword is enforced for these values:
 
-`date` · `time` · `date-time` · `email` · `uuid` · `ipv4` · `ipv6` · `uri`
+`date` · `time` · `date-time` · `duration` · `email` · `hostname` · `ipv4` · `ipv6` · `uuid` · `uri` · `uri-reference` · `uri-template` · `json-pointer` · `relative-json-pointer`
 
-Other `format` values are accepted but not enforced (see [Best-effort keywords](#best-effort-keywords)).
-
-### Constraint limits
-
-The following constraints are enforced by the output engine up to
-the thresholds below. Schemas exceeding these limits are still accepted,
-but conformance relies on model behavior.
-
-| Keyword | Guaranteed up to |
-|---|---|
-| `minimum` / `maximum` / `exclusiveMinimum` / `exclusiveMaximum` | No limit |
-| `minLength` / `maxLength` | 2,048 |
-| `minItems` / `maxItems` | 256 |
-| `minProperties` / `maxProperties` | 64 |
-
-### Best-effort keywords
-
-These keywords are accepted but not structurally enforced; the model
-handles them and does so reliably in practice, but outputs are not
-guaranteed to satisfy these constraints. We recommend validating
-if strict conformance is required.
-
-* `not`
-* `if` / `then` / `else`
-* `allOf` with more than one subschema
-* `format` values not listed under [String formats](#string-formats)
-* Constraints exceeding the limits above
+Formats check syntax only: `2024-02-30` passes as a `date`.
 
 ### Rejected schemas
 
 The following will return a `400` error:
 
-* `enum` or `anyOf` with zero variants
-* Properties with a schema of `true` or `false`
-* `maxContains` / `minContains`
-* `items` as an array (use `prefixItems` for tuple validation)
+* `enum`, `anyOf`, `oneOf`, or `allOf` with zero entries
+* Properties with a schema of `false`
+* `items` as an array (use `prefixItems`)
+* A recursive `$ref` through `definitions` in `text.format` (use `$defs`)
+* A `pattern` that is not a valid regular expression, or that uses backreferences, Unicode property escapes, or word boundaries (see [Regex support](#regex-support-pattern))
+* Tool `parameters` whose root is nullable or not an object
 
 ### Regex support (`pattern`)
 
-When using the `pattern` keyword on a string field, we support a practical subset of ECMAScript Regular Expressions (ECMA-262).
+The `pattern` keyword supports a practical subset of ECMAScript Regular Expressions (ECMA-262). Write each pattern to match the entire string, with `^`, `$`, and `.*` for any part you leave open: `^https://.*$`, not `^https://`.
 
 **Supported:**
 
-* Literals and character classes (`[abc]`, `[a-z]`, `[^abc]`)
-* `.` (matches any Unicode codepoint, including newlines)
-* Alternation `|`, grouping `(...)`, and non-capturing groups `(?:...)`
-* Quantifiers `*`, `+`, `?` and repetition ranges `{n}`, `{n,}`, `{n,m}`
+* Literals and character classes (`[abc]`, `[a-z]`, `[^abc]`) and `.`
+* Alternation `|`, grouping `(...)`, non-capturing groups `(?:...)`, and named groups `(?<name>...)`
+* Quantifiers `*`, `+`, `?`, repetition ranges `{n}`, `{n,}`, `{n,m}`, and their lazy forms (`*?`, `+?`, `??`)
+* Anchors `^` and `$`
+* Lookahead `(?=...)` and negative lookahead `(?!...)`
+* Case-insensitive matching with `(?i)` or `(?i:...)`
 * Shorthand classes `\d`, `\w`, `\s` (and their negations `\D`, `\W`, `\S`)
 * Common escapes: `\n`, `\t`, `\r`, `\f`, `\xHH`, `\uHHHH`, `\u{HHHHHH}`
 
-**Not supported:**
+**Rejected with a `400` error:**
 
 * Backreferences (`\1`, `\k<name>`, etc.)
 * Unicode property escapes (`\p{L}`, `\P{Letter}`)
 * Word boundaries (`\b`, `\B`)
-* Lookahead and lookbehind (`(?=...)`, `(?<=...)`, etc.)
-* Inline modifiers (`(?i)`, `(?m)`, etc.)
-* Conditional expressions and other advanced constructs
 
-**Semantic differences from standard JavaScript RegExp:**
+**Accepted, but the whole pattern is not enforced:**
 
-* `.` matches newlines
-* `^` and `$` are *implicit*—the pattern always matches the *entire string* (no need to add them)
-* Capturing groups `(...)` have no semantic effect (they behave like non-capturing groups)
-* The regex is evaluated with Unicode support
+* Lookbehind (`(?<=...)`, `(?<!...)`)
+* Inline modifiers other than `i` (`(?m)`, `(?s)`, etc.)
+* Python-style named groups (`(?P<name>...)`)
+* Some complex patterns, such as `^.+@.{1,30}$`
 
-## Example: Invoice Parsing
+## Example: Invoice parsing
 
 A common use case for Structured Outputs is parsing raw documents. For example, invoices contain structured data like vendor details, amounts, and dates, but extracting this data from raw text can be error-prone. Structured Outputs ensures the extracted data matches a predefined schema.
 
@@ -135,7 +108,7 @@ Let's say you want to extract the following data from an invoice:
 
 We'll use structured outputs to have Grok generate a strongly typed JSON for this.
 
-### Step 1: Defining the Schema
+### Step 1: Defining the schema
 
 You can use [Pydantic](https://pydantic.dev/) or [Zod](https://zod.dev/) to define your schema.
 
@@ -200,9 +173,9 @@ const InvoiceSchema = z.object({
 });
 ```
 
-### Step 2: Prepare The Prompts
+### Step 2: Prepare the prompts
 
-### System Prompt
+### System prompt
 
 The system prompt instructs the model to extract invoice data from text. Since the schema is defined separately, the prompt can focus on the task without explicitly specifying the required fields in the output JSON.
 
@@ -210,7 +183,7 @@ The system prompt instructs the model to extract invoice data from text. Since t
 Given a raw invoice, carefully analyze the text and extract the relevant invoice data into JSON format.
 ```
 
-### Example Invoice Text
+### Example invoice text
 
 ```text
 Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
@@ -222,9 +195,88 @@ Items:
 Total: $80.00 USD
 ```
 
-### Step 3: The Final Code
+### Step 3: The final code
 
 Use the structured outputs feature of the SDK to parse the invoice.
+
+```javascriptXAI
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const invoiceSchema = {
+    type: "object",
+    properties: {
+        vendor_name: { type: "string", description: "Name of the vendor" },
+        vendor_address: {
+            type: "object",
+            description: "Vendor's address",
+            properties: {
+                street: { type: "string", description: "Street address" },
+                city: { type: "string", description: "City" },
+                postal_code: { type: "string", description: "Postal/ZIP code" },
+                country: { type: "string", description: "Country" },
+            },
+            required: ["street", "city", "postal_code", "country"],
+            additionalProperties: false,
+        },
+        invoice_number: { type: "string", description: "Unique invoice identifier" },
+        invoice_date: { type: "string", format: "date", description: "Date the invoice was issued" },
+        line_items: {
+            type: "array",
+            description: "List of purchased items/services",
+            items: {
+                type: "object",
+                properties: {
+                    description: { type: "string", description: "Description of the item or service" },
+                    quantity: { type: "integer", minimum: 1, description: "Number of units" },
+                    unit_price: { type: "number", minimum: 0, description: "Price per unit" },
+                },
+                required: ["description", "quantity", "unit_price"],
+                additionalProperties: false,
+            },
+        },
+        total_amount: { type: "number", minimum: 0, description: "Total amount due" },
+        currency: { type: "string", enum: ["USD", "EUR", "GBP"], description: "Currency of the invoice" },
+    },
+    required: [
+        "vendor_name",
+        "vendor_address",
+        "invoice_number",
+        "invoice_date",
+        "line_items",
+        "total_amount",
+        "currency",
+    ],
+    additionalProperties: false,
+};
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        { role: "system", content: "Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format." },
+        { role: "user", content: `
+Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
+Invoice Number: INV-2025-001
+Date: 2025-02-10
+Items:
+- Widget A, 5 units, $10.00 each
+- Widget B, 2 units, $15.00 each
+Total: $80.00 USD
+` },
+    ],
+    text: {
+        format: {
+            type: "json_schema",
+            name: "invoice",
+            schema: invoiceSchema,
+        },
+    },
+});
+
+const invoice = response.toJson();
+console.log(invoice);
+```
 
 ```javascriptAISDK
 import { xai } from '@ai-sdk/xai';
@@ -259,11 +311,11 @@ const InvoiceSchema = z.object({
 });
 
 const result = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   output: Output.object({ schema: InvoiceSchema }),
   system:
     'Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format.',
-  prompt: \`
+  prompt: `
   Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
   Invoice Number: INV-2025-001
   Date: 2025-02-10
@@ -272,20 +324,21 @@ const result = await generateText({
   - Widget A, 5 units, $10.00 each
   - Widget B, 2 units, $15.00 each
     Total: $80.00 USD
-    \`,
+    `,
 });
 
-console.log(result._output);
+console.log(result.output);
 ```
 
 ```pythonOpenAISDK
-from openai import OpenAI
-
-from pydantic import BaseModel, Field
+import os
 from datetime import date
 from enum import Enum
 
-# Pydantic Schemas
+from openai import OpenAI
+from pydantic import BaseModel, Field
+
+# Pydantic schemas
 
 class Currency(str, Enum):
     USD = "USD"
@@ -313,35 +366,34 @@ class Invoice(BaseModel):
     currency: Currency = Field(description="Currency of the invoice")
 
 client = OpenAI(
-    api_key="<YOUR_XAI_API_KEY_HERE>",
-    base_url="https://api.x.ai/v1",
+    api_key=os.getenv("XAI_API_KEY"),
+    base_url="https://api.grok.com/v1",
 )
 
-completion = client.beta.chat.completions.parse(
+response = client.responses.parse(
     model="grok-4.7",
-    messages=[
-    {"role": "system", "content": "Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format."},
-    {"role": "user", "content": """
-    Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
-    Invoice Number: INV-2025-001
-    Date: 2025-02-10
-    Items:
+    input=[
+        {"role": "system", "content": "Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format."},
+        {"role": "user", "content": """
+Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
+Invoice Number: INV-2025-001
+Date: 2025-02-10
+Items:
+- Widget A, 5 units, $10.00 each
+- Widget B, 2 units, $15.00 each
+Total: $80.00 USD
+"""},
+    ],
+    text_format=Invoice,
+)
 
-    - Widget A, 5 units, $10.00 each
-    - Widget B, 2 units, $15.00 each
-      Total: $80.00 USD
-      """}
-      ],
-      response_format=Invoice,
-  )
-
-invoice = completion.choices[0].message.parsed
+invoice = response.output_parsed
 print(invoice)
 ```
 
 ```javascriptOpenAISDK
 import OpenAI from "openai";
-import { zodResponseFormat } from "openai/helpers/zod";
+import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 
 const CurrencyEnum = z.enum(["USD", "EUR", "GBP"]);
@@ -370,29 +422,28 @@ const InvoiceSchema = z.object({
 });
 
 const client = new OpenAI({
-    apiKey: "<api key>",
-    baseURL: "https://api.x.ai/v1",
+    apiKey: process.env.XAI_API_KEY,
+    baseURL: "https://api.grok.com/v1",
 });
 
-const completion = await client.chat.completions.parse({
+const response = await client.responses.parse({
     model: "grok-4.7",
-    messages: [
-    { role: "system", content: "Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format." },
-    { role: "user", content: \`
-    Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
-    Invoice Number: INV-2025-001
-    Date: 2025-02-10
-    Items:
-
-    - Widget A, 5 units, $10.00 each
-    - Widget B, 2 units, $15.00 each
-      Total: $80.00 USD
-      \` },
+    input: [
+        { role: "system", content: "Given a raw invoice, carefully analyze the text and extract the invoice data into JSON format." },
+        { role: "user", content: `
+Vendor: Acme Corp, 123 Main St, Springfield, IL 62704
+Invoice Number: INV-2025-001
+Date: 2025-02-10
+Items:
+- Widget A, 5 units, $10.00 each
+- Widget B, 2 units, $15.00 each
+Total: $80.00 USD
+` },
     ],
-    response_format: zodResponseFormat(InvoiceSchema, "invoice"),
+    text: { format: zodTextFormat(InvoiceSchema, "invoice") },
 });
 
-const invoice = completion.choices[0].message.parsed;
+const invoice = response.output_parsed;
 console.log(invoice);
 ```
 
@@ -406,7 +457,7 @@ from pydantic import BaseModel, Field
 from xai_sdk import Client
 from xai_sdk.chat import system, user
 
-# Pydantic Schemas
+# Pydantic schemas
 
 class Currency(str, Enum):
     USD = "USD"
@@ -468,7 +519,7 @@ print(invoice.currency)
 print(response.content)
 ```
 
-### Step 4: Type-safe Output
+### Step 4: Type-safe output
 
 When using supported schema features, the output will be type-safe and respect the input schema.
 
@@ -492,11 +543,7 @@ When using supported schema features, the output will be type-safe and respect t
 }
 ```
 
-## Structured Outputs with Tools
-
-> [!NOTE]
->
-> Structured outputs with tools is only available for supported Grok 4 family models.
+## Structured outputs with tools
 
 You can combine structured outputs with tool calling to get type-safe responses from tool-augmented queries. This works with both:
 
@@ -505,7 +552,7 @@ You can combine structured outputs with tool calling to get type-safe responses 
 
 This combination enables workflows where the model can use tools to gather information and return results in a predictable, strongly typed format.
 
-### Example: Agentic Tools with Structured Output
+### Example: Agentic tools with structured output
 
 This example uses web search to find the latest research on a topic and extracts structured data into a schema:
 
@@ -530,6 +577,44 @@ const ProofInfoSchema = z.object({
 });
 ```
 
+```javascript customLanguage="javascriptXAI"
+import { Grok } from "@grok/sdk";
+import { webSearch } from "@grok/sdk/tools";
+
+const client = new Grok();
+
+const proofInfoSchema = {
+    type: "object",
+    properties: {
+        name: { type: "string", description: "Name of the proof or paper" },
+        authors: { type: "string", description: "Authors of the proof" },
+        year: { type: "string", description: "Year published" },
+        summary: { type: "string", description: "Brief summary of the approach" },
+    },
+    required: ["name", "authors", "year", "summary"],
+    additionalProperties: false,
+};
+
+const response = await client.responses.create({
+    model: "grok-4.7",
+    input: "Find the latest machine-checked proof of the four color theorem.",
+    tools: [webSearch()],
+    text: {
+        format: {
+            type: "json_schema",
+            name: "proof_info",
+            schema: proofInfoSchema,
+        },
+    },
+});
+
+const proof = response.toJson();
+console.log(`Name: ${proof.name}`);
+console.log(`Authors: ${proof.authors}`);
+console.log(`Year: ${proof.year}`);
+console.log(`Summary: ${proof.summary}`);
+```
+
 ```python customLanguage="pythonOpenAISDK"
 import os
 from openai import OpenAI
@@ -539,7 +624,7 @@ from pydantic import BaseModel, Field
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 response = client.responses.parse(
@@ -567,7 +652,7 @@ import { z } from "zod";
 
 const client = new OpenAI({
     apiKey: process.env.XAI_API_KEY,
-    baseURL: "https://api.x.ai/v1",
+    baseURL: "https://api.grok.com/v1",
 });
 
 // Convert Zod schema to JSON schema format
@@ -628,7 +713,7 @@ print(f"Year: {proof.year}")
 print(f"Summary: {proof.summary}")
 ```
 
-### Example: Client-side Tools with Structured Output
+### Example: Client-side tools with structured output
 
 This example uses a client-side function tool to compute Collatz sequence steps and returns the result in a structured format:
 
@@ -652,6 +737,86 @@ const CollatzResultSchema = {
 };
 ```
 
+```javascript customLanguage="javascriptXAI"
+import { Grok, isFunctionCall } from "@grok/sdk";
+
+// CollatzResultSchema defined above
+
+function collatzSteps(n) {
+    let steps = 0;
+    while (n !== 1) {
+        n = n % 2 === 0 ? n / 2 : 3 * n + 1;
+        steps++;
+    }
+    return steps;
+}
+
+const client = new Grok();
+
+const tools = [
+    {
+        type: "function",
+        name: "collatz_steps",
+        description: "Compute the number of steps for a number to reach 1 in the Collatz sequence",
+        parameters: {
+            type: "object",
+            properties: {
+                n: { type: "integer", description: "The starting number" },
+            },
+            required: ["n"],
+        },
+    },
+];
+
+const text = {
+    format: {
+        type: "json_schema",
+        name: "collatz_result",
+        schema: CollatzResultSchema,
+    },
+};
+
+const input = [
+    { role: "user", content: "Use the collatz_steps tool to find how many steps it takes for 20250709 to reach 1." },
+];
+
+let response = await client.responses.create({
+    model: "grok-4.7",
+    input,
+    tools,
+    text,
+});
+
+// Handle tool calls until the model returns the structured result
+while (true) {
+    const calls = response.output.filter(isFunctionCall);
+
+    if (calls.length === 0) {
+        break;
+    }
+
+    input.push(
+        ...response.toInput(),
+        ...calls.map((call) => ({
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: String(collatzSteps(JSON.parse(call.arguments).n)),
+        })),
+    );
+
+    response = await client.responses.create({
+        model: "grok-4.7",
+        input,
+        tools,
+        text,
+    });
+}
+
+const result = response.toJson();
+console.log("Starting number:", result.starting_number);
+console.log("Steps to reach 1:", result.steps);
+```
+
 ```python customLanguage="pythonOpenAISDK"
 import os
 import json
@@ -670,61 +835,55 @@ def collatz_steps(n: int) -> int:
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
 )
 
 tools = [
     {
         "type": "function",
-        "function": {
-            "name": "collatz_steps",
-            "description": "Compute the number of steps for a number to reach 1 in the Collatz sequence",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "n": {"type": "integer", "description": "The starting number"},
-                },
-                "required": ["n"],
+        "name": "collatz_steps",
+        "description": "Compute the number of steps for a number to reach 1 in the Collatz sequence",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "n": {"type": "integer", "description": "The starting number"},
             },
+            "required": ["n"],
         },
     }
 ]
 
-messages = [
-    {"role": "user", "content": "Use the collatz_steps tool to find how many steps it takes for 20250709 to reach 1."}
-]
-
-# Handle tool calls until we get a final response
-while True:
-    completion = client.chat.completions.create(
-        model="grok-4.7",
-        messages=messages,
-        tools=tools,
-    )
-    
-    message = completion.choices[0].message
-    
-    if not message.tool_calls:
-        break
-    
-    messages.append(message)
-    for tc in message.tool_calls:
-        args = json.loads(tc.function.arguments)
-        result = collatz_steps(args["n"])
-        messages.append({
-            "role": "tool",
-            "tool_call_id": tc.id,
-            "content": str(result),
-        })
-
-# Final call with structured output
-completion = client.beta.chat.completions.parse(
+response = client.responses.parse(
     model="grok-4.7",
-    messages=messages,
-    response_format=CollatzResult,
+    input=[{"role": "user", "content": "Use the collatz_steps tool to find how many steps it takes for 20250709 to reach 1."}],
+    tools=tools,
+    text_format=CollatzResult,
 )
 
-result = completion.choices[0].message.parsed
+# Handle tool calls until the model returns the structured result
+while True:
+    outputs = []
+    for item in response.output:
+        if item.type == "function_call":
+            args = json.loads(item.arguments)
+            outputs.append({
+                "type": "function_call_output",
+                "call_id": item.call_id,
+                "output": str(collatz_steps(args["n"])),
+            })
+
+    if not outputs:
+        break
+
+    response = client.responses.parse(
+        model="grok-4.7",
+        input=outputs,
+        tools=tools,
+        text_format=CollatzResult,
+        previous_response_id=response.id,
+    )
+
+result = response.output_parsed
 print(f"Starting number: {result.starting_number}")
 print(f"Steps to reach 1: {result.steps}")
 ```
@@ -745,71 +904,64 @@ function collatzSteps(n) {
 
 const client = new OpenAI({
     apiKey: process.env.XAI_API_KEY,
-    baseURL: "https://api.x.ai/v1",
+    baseURL: "https://api.grok.com/v1",
 });
 
 const tools = [
     {
         type: "function",
-        function: {
-            name: "collatz_steps",
-            description: "Compute the number of steps for a number to reach 1 in the Collatz sequence",
-            parameters: {
-                type: "object",
-                properties: {
-                    n: { type: "integer", description: "The starting number" },
-                },
-                required: ["n"],
+        name: "collatz_steps",
+        description: "Compute the number of steps for a number to reach 1 in the Collatz sequence",
+        parameters: {
+            type: "object",
+            properties: {
+                n: { type: "integer", description: "The starting number" },
             },
+            required: ["n"],
         },
     },
 ];
 
-let messages = [
-    { role: "user", content: "Use the collatz_steps tool to find how many steps it takes for 20250709 to reach 1." }
-];
+const format = {
+    type: "json_schema",
+    name: "collatz_result",
+    schema: CollatzResultSchema,
+    strict: true,
+};
 
-// Handle tool calls until we get a final response
+let response = await client.responses.create({
+    model: "grok-4.7",
+    input: [
+        { role: "user", content: "Use the collatz_steps tool to find how many steps it takes for 20250709 to reach 1." },
+    ],
+    tools,
+    text: { format },
+});
+
+// Handle tool calls until the model returns the structured result
 while (true) {
-    const completion = await client.chat.completions.create({
-        model: "grok-4.7",
-        messages,
-        tools,
-    });
+    const outputs = response.output
+        .filter((item) => item.type === "function_call")
+        .map((call) => ({
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: String(collatzSteps(JSON.parse(call.arguments).n)),
+        }));
 
-    const message = completion.choices[0].message;
-
-    if (!message.tool_calls) {
+    if (outputs.length === 0) {
         break;
     }
 
-    messages.push(message);
-    for (const tc of message.tool_calls) {
-        const args = JSON.parse(tc.function.arguments);
-        const result = collatzSteps(args.n);
-        messages.push({
-            role: "tool",
-            tool_call_id: tc.id,
-            content: String(result),
-        });
-    }
+    response = await client.responses.create({
+        model: "grok-4.7",
+        input: outputs,
+        tools,
+        text: { format },
+        previous_response_id: response.id,
+    });
 }
 
-// Final call with structured output
-const completion = await client.chat.completions.create({
-    model: "grok-4.7",
-    messages,
-    response_format: {
-        type: "json_schema",
-        json_schema: {
-            name: "collatz_result",
-            schema: CollatzResultSchema,
-            strict: true,
-        },
-    },
-});
-
-const result = JSON.parse(completion.choices[0].message.content);
+const result = JSON.parse(response.output_text);
 console.log("Starting number:", result.starting_number);
 console.log("Steps to reach 1:", result.steps);
 ```
@@ -863,7 +1015,7 @@ while True:
     for tc in response.tool_calls:
         args = json.loads(tc.function.arguments)
         result = collatz_steps(args["n"])
-        chat.append(tool_result(str(result)))
+        chat.append(tool_result(str(result), tool_call_id=tc.id))
 
 # Parse the final response into structured output
 response, result = chat.parse(CollatzResult)
@@ -876,7 +1028,7 @@ print(f"Steps to reach 1: {result.steps}")
 
 When using the xAI Python SDK, there's an alternative way to retrieve structured outputs. Instead of using the `parse()` method, you can pass your Pydantic model directly to the `response_format` parameter when creating a chat, and then use `sample()` or `stream()` to get the response.
 
-### How It Works
+### How it works
 
 When you pass a Pydantic model to `response_format`, the SDK automatically:
 
@@ -886,14 +1038,14 @@ When you pass a Pydantic model to `response_format`, the SDK automatically:
 
 You then manually parse the JSON string into your Pydantic model instance.
 
-### Key Differences
+### Key differences
 
 | Approach | Method | Returns | Parsing |
 |----------|--------|---------|---------|
 | **Using `parse()`** | `chat.parse(Model)` | Tuple of `(Response, Model)` | Automatic - SDK parses for you |
 | **Using `response_format`** | `chat.sample()` or `chat.stream()` | `Response` with JSON string | Manual - You parse `response.content` |
 
-### When to Use Each Approach
+### When to use each approach
 
 * **Use `parse()`** when you want the simplest, most convenient experience with automatic parsing
 * **Use `response_format` + `sample()` or `stream()`** when you:
@@ -902,7 +1054,7 @@ You then manually parse the JSON string into your Pydantic model instance.
   * Want to use streaming with structured outputs
   * Are integrating with existing code that expects to work with `sample()` or `stream()`
 
-### Example Using `response_format`
+### Example using `response_format`
 
 ```pythonXAI
 import os
@@ -913,7 +1065,7 @@ from pydantic import BaseModel, Field
 from xai_sdk import Client
 from xai_sdk.chat import system, user
 
-# Pydantic Schemas
+# Pydantic schemas
 class Currency(str, Enum):
     USD = "USD"
     EUR = "EUR"
@@ -962,7 +1114,7 @@ Total: $80.00 USD
 """)
 )
 
-# Use sample() instead of parse() - returns Response object
+# Use sample() instead of parse() - returns response object
 response = chat.sample()
 
 # The response.content is a valid JSON string conforming to your schema
@@ -979,7 +1131,7 @@ print(invoice.invoice_number)
 print(invoice.total_amount)
 ```
 
-### Streaming with Structured Outputs
+### Streaming with structured outputs
 
 You can also use `stream()` with `response_format` to get streaming structured output. The chunks will progressively build up the JSON string:
 

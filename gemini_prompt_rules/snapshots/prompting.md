@@ -1,9 +1,10 @@
 > ## AI Agent Context
-> Get the complete documentation index at: https://aistudio.google.com/llms.txt
-> Use this file to discover all available pages.
-> For the full documentation in a single file, fetch: https://aistudio.google.com/llms-full.txt
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
 
-# Prompt design strategies  {% id="general-prompt" %}
+# Prompt design strategies {#general-prompt}
 
 *Prompt design* is the process of creating prompts, or natural language
 requests, that elicit accurate, high quality responses from a language model.
@@ -11,14 +12,11 @@ requests, that elicit accurate, high quality responses from a language model.
 This page introduces basic concepts, strategies, and best practices to get you
 started designing prompts to get the most out of Gemini AI models.
 
-{% callout type="note" %}
-  Note: Prompt engineering is iterative. These guidelines and templates are
-  starting points. Experiment and refine based on your specific use cases and
-  observed model responses.
+> Note: Prompt engineering is iterative. These guidelines and templates are
+> starting points. Experiment and refine based on your specific use cases and
+> observed model responses.
 
-{% /callout %}
-
-## Topic-specific prompt guides  {% id="additional-prompt-guides" %}
+## Topic-specific prompt guides {#additional-prompt-guides}
 
 Looking for more specific prompt strategies? Check out our other prompting
 guides on:
@@ -27,17 +25,14 @@ guides on:
 -  [Prompting for image generation](/docs/image-generation#prompt-guide)
 -  [Prompting for video generation](/docs/veo#prompt-guide)
 
-You can find other sample prompts in the [prompt gallery](https://ai.google.dev/prompts)
-meant to interactively showcase many of the concepts shared in this guide.
-
-## Clear and specific instructions  {% id="clear-and-specific-instructions" %}
+## Clear and specific instructions {#clear-and-specific-instructions}
 
 An effective and efficient way to customize model behavior is to provide it with
 clear and specific instructions. Instructions can be in the form of a question,
 step-by-step tasks, or as complex as mapping out a user's experience and
 mindset.
 
-### Input  {% id="input" %}
+### Input {#input}
 
 Input is the required text in the prompt that you want the model to provide a
 response to. Inputs can be a question that the model
@@ -45,7 +40,7 @@ answers (question input), a task the model performs (task input), an entity the
 model operates on (entity input), or partial input that the model completes or
 continues (completion input).
 
-#### Question input  {% id="question" %}
+#### Question input {#question}
 
 **Prompt**
 
@@ -66,7 +61,7 @@ Here are 5 names for a flower shop specializing in dried flowers:
 5. Forever Blooms
 ```
 
-#### Task input  {% id="task" %}
+#### Task input {#task}
 
 **Prompt**
 
@@ -84,7 +79,7 @@ Give me a simple list of just the things that I must bring on a camping trip. Th
 5. **First Aid Kit:** Be prepared for minor injuries.
 ```
 
-#### Entity input  {% id="entity" %}
+#### Entity input {#entity}
 
 **Prompt**
 
@@ -105,7 +100,7 @@ Here's the classification:
 * **Snail:** Small
 ```
 
-#### Partial input completion  {% id="completion" %}
+#### Partial input completion {#completion}
 
 Generative language models work like an advanced auto completion tool. When you
 provide partial content, the model can provide the rest of the content or what
@@ -134,8 +129,6 @@ Order: A burger and a drink.
   "drink": 1
 }
 ```
-
-*(gemini-2.5-flash)*
 
 While the model did as prompted, writing out the instructions in natural
 language can sometimes be challenging and it leaves a lot to the model's
@@ -170,8 +163,6 @@ Output:
 }
 ```
 
-*(gemini-2.5-flash)*
-
 Notice how "cheeseburger" was excluded from the output because it wasn't a part
 of the order.
 
@@ -180,7 +171,7 @@ we recommend using Gemini API's
 [structured output](/docs/structured-output) feature when specifying
 a more complex JSON Schema for the response.
 
-### Constraints  {% id="constraints" %}
+### Constraints {#constraints}
 
 Specify any constraints on reading the prompt or generating a response. You can
 tell the model what to do and not to do. For example, you can specify a
@@ -206,9 +197,7 @@ computers are still largely experimental and impractical.
 Exploiting quantum mechanical phenomena, quantum computers can perform calculations exponentially faster than traditional computers for potential applications like cybersecurity and meteorology, although they are currently largely experimental and impractical.
 ```
 
-*(gemini-2.5-flash)*
-
-### Response format  {% id="response-format" %}
+### Response format {#response-format}
 
 You can give instructions that specify the format of the response. For example,
 you can ask for the response to be formatted as a table, bulleted list, elevator
@@ -227,9 +216,7 @@ All questions should be answered comprehensively with details, unless the user r
 What is a smart way to make a business that sells DVD's in 2026?
 ```
 
-*(gemini-2.5-flash)*
-
-#### Format responses with the completion strategy  {% id="format-responses-with-the-completion-strategy" %}
+#### Format responses with the completion strategy {#format-responses-with-the-completion-strategy}
 
 The [completion strategy](/docs/prompting-strategies#completion) can also help format the response.
 The following example prompts the model to create an essay outline:
@@ -253,8 +240,6 @@ C. Thesis Statement: State the main point of the essay, which could be about the
 II. Appearance and Identification
 .....
 ```
-
-*(gemini-2.5-flash)*
 
 The prompt didn't specify the format for the outline and the model chose a
 format for you. To get the model to return an outline in a specific format, you
@@ -283,9 +268,7 @@ I. Introduction
 .....
 ```
 
-*(gemini-2.5-flash)*
-
-## Zero-shot vs few-shot prompts  {% id="few-shot" %}
+## Zero-shot vs few-shot prompts {#few-shot}
 
 You can include examples in the prompt that show the model what getting it right
 looks like. The model attempts to identify patterns and relationships from the
@@ -323,8 +306,6 @@ Explanation1 is the better explanation because it provides more detail on the
 process, including how ice crystals combine and grow into snowflakes as they
 fall through the atmosphere.
 ```
-
-*(gemini-2.5-flash)*
 
 If your use case requires the model to produce concise responses, you can
 include examples in the prompt that give preference to concise responses.
@@ -369,9 +350,7 @@ Answer:
 Answer: Explanation2
 ```
 
-*(gemini-2.5-flash)*
-
-### Optimal number of examples  {% id="number-examples" %}
+### Optimal number of examples {#number-examples}
 
 Models like Gemini can often pick up on patterns using a few examples, though
 you may need to experiment with the number of examples to provide in the prompt
@@ -379,7 +358,7 @@ for the best results. At the same time, if you include too many examples,
 the model may start to [overfit](https://developers.google.com/machine-learning/glossary#overfitting)
 the response to the examples.
 
-### Consistent formatting  {% id="consistent-formatting" %}
+### Consistent formatting {#consistent-formatting}
 
 Make sure that the structure and formatting of few-shot examples are the same to
 avoid responses with undesired formats. One of the primary objectives of adding
@@ -388,7 +367,7 @@ Therefore, it is essential to ensure a consistent format across all examples,
 especially paying attention to XML tags, white spaces, newlines, and example
 splitters.
 
-## Add context  {% id="context" %}
+## Add context {#context}
 
 You can include instructions and information in a prompt that the model needs
 to solve a problem, instead of assuming that the model has all of the required
@@ -419,8 +398,6 @@ A yellow blinking light on your Google Wifi router usually indicates a problem
     - Plug your Google Wifi router back in and wait for it to fully boot up.
 .....
 ```
-
-*(gemini-2.5-flash)*
 
 The response looks like generic troubleshooting information that's not specific
 to the router or the status of the LED indicator lights.
@@ -463,31 +440,29 @@ Critical failure. Factory reset the router. If the light stays red, contact Wifi
 Check that the Ethernet cable is connected to both your router and your modem and both devices are turned on. You might need to unplug and plug in each device again.
 ```
 
-*(gemini-2.5-flash)*
-
-## Break down prompts into components  {% id="prompt-components" %}
+## Break down prompts into components {#prompt-components}
 
 For use cases that require complex prompts, you can help the model manage this
 complexity by breaking things down into simpler components.
 
-1.    **Break down instructions:** Instead of having many instructions in one
-  prompt, create one prompt per instruction. You can choose which prompt to
-  process based on the user's input.
+1.  **Break down instructions:** Instead of having many instructions in one
+    prompt, create one prompt per instruction. You can choose which prompt to
+    process based on the user's input.
 
-2.   **Chain prompts:** For complex tasks that involve multiple sequential steps,
-  make each step a prompt and chain the prompts together in a sequence. In this
-  sequential chain of prompts, the output of one prompt in the sequence becomes
-  the input of the next prompt. The output of the last prompt in the sequence
-  is the final output.
+2. **Chain prompts:** For complex tasks that involve multiple sequential steps,
+   make each step a prompt and chain the prompts together in a sequence. In this
+   sequential chain of prompts, the output of one prompt in the sequence becomes
+   the input of the next prompt. The output of the last prompt in the sequence
+   is the final output.
 
-3.   **Aggregate responses:** Aggregation is when you want to perform different
-  parallel tasks on different portions of the data and aggregate the results to
-  produce the final output. For example, you can tell the model to perform one
-  operation on the first part of the data, perform another operation on the
-  rest of the data and aggregate the results.
+3. **Aggregate responses:** Aggregation is when you want to perform different
+   parallel tasks on different portions of the data and aggregate the results to
+   produce the final output. For example, you can tell the model to perform one
+   operation on the first part of the data, perform another operation on the
+   rest of the data and aggregate the results.
 
 
-## Experiment with model parameters  {% id="model-parameters" %}
+## Experiment with model parameters {#model-parameters}
 
 Each call that you send to a model includes parameter values that control how
 the model generates a response. The model can generate different results for
@@ -495,69 +470,64 @@ different parameter values. Experiment with different parameter values to get
 the best values for the task. The parameters available for
 different models may differ. The most common parameters are the following:
 
-1.    **Max output tokens:** Specifies the maximum number of tokens that can be
-  generated in the response. A token is approximately four characters. 100
-  tokens correspond to roughly 60-80 words.
+1.  **Max output tokens:** Specifies the maximum number of tokens that can be
+    generated in the response. A token is approximately four characters. 100
+    tokens correspond to roughly 60-80 words.
 
-2.    **Temperature:** The temperature controls the degree of randomness in token
-  selection. The temperature is used for sampling during response generation,
-  which occurs when `topP` and `topK` are applied. Lower temperatures are good
-  for prompts that require a more deterministic or less open-ended response,
-  while higher temperatures can lead to more diverse or creative results. A
-  temperature of 0 is deterministic, meaning that the highest probability
-  response is always selected.
-
-
-{% callout type="note" %}
-  ```
-  Note: <!-- disableFinding(LINE_OVER_80) -->
-  ```
-
-  The `temperature`, `top_p`, and `top_k` parameters control how earlier models
-  generate responses. Gemini 4 and Gemini 3.6+ models ignore custom values for
-  `temperature`, `top_p`, and `top_k` and return deprecation warning headers (and
-  will return `400` errors in a future release). Remove `temperature`, `top_p`,
-  and `top_k` from your request configurations. For earlier Gemini 3 models, keep
-  these parameters at their default values to avoid degraded reasoning
-  performance.
-
-{% /callout %}
-
-1.    **`topK`:** The `topK` parameter changes how the model selects tokens for
-  output. A `topK` of 1 means the selected token is the most probable among
-  all the tokens in the model's vocabulary (also called greedy decoding),
-  while a `topK` of 3 means that the next token is selected from among the 3
-  most probable using the temperature. For each token selection step, the
-  `topK` tokens with the highest probabilities are sampled. Tokens are then
-  further filtered based on `topP` with the final token selected using
-  temperature sampling.
-
-2.    **`topP`:** The `topP` parameter changes how the model selects tokens for
-  output. Tokens are selected from the most to least probable until the sum of
-  their probabilities equals the `topP` value. For example, if tokens A, B,
-  and C have a probability of 0.3, 0.2, and 0.1 and the `topP` value is 0.5,
-  then the model will select either A or B as the next token by using the
-  temperature and exclude C as a candidate. The default `topP` value is 0.95.
-
-3.    **`stop_sequences`:** Set a stop sequence to
-  tell the model to stop generating content. A stop sequence can be any
-  sequence of characters. Try to avoid using a sequence of characters that
-  may appear in the generated content.
+2.  **Temperature:** The temperature controls the degree of randomness in token
+    selection. The temperature is used for sampling during response generation,
+    which occurs when `topP` and `topK` are applied. Lower temperatures are good
+    for prompts that require a more deterministic or less open-ended response,
+    while higher temperatures can lead to more diverse or creative results. A
+    temperature of 0 is deterministic, meaning that the highest probability
+    response is always selected.
 
 
-## Prompt iteration strategies  {% id="iteration" %}
+> **Note:**
+> 
+> Gemini 3.5 Flash, Gemini 3.5 Flash-Lite, Gemini 3.6 Flash, Gemini 3.7 Flash,
+> Gemini 3.8 Flash, all Gemini 4 models, and future releases deprecate
+> `temperature`, `top_p`, and `top_k`. These models silently ignore in-range
+> custom values with HTTP `200` and no warning (on the Interactions API, `top_k`
+> returns `400`). Out-of-range values return `400`, and future models may return
+> `400` for any custom value. Remove these parameters from your requests, or keep
+> defaults on earlier Gemini 3 models.
+
+1.  **`topK`:** The `topK` parameter changes how the model selects tokens for
+    output. A `topK` of 1 means the selected token is the most probable among
+    all the tokens in the model's vocabulary (also called greedy decoding),
+    while a `topK` of 3 means that the next token is selected from among the 3
+    most probable using the temperature. For each token selection step, the
+    `topK` tokens with the highest probabilities are sampled. Tokens are then
+    further filtered based on `topP` with the final token selected using
+    temperature sampling.
+
+2.  **`topP`:** The `topP` parameter changes how the model selects tokens for
+    output. Tokens are selected from the most to least probable until the sum of
+    their probabilities equals the `topP` value. For example, if tokens A, B,
+    and C have a probability of 0.3, 0.2, and 0.1 and the `topP` value is 0.5,
+    then the model will select either A or B as the next token by using the
+    temperature and exclude C as a candidate. The default `topP` value is 0.95.
+
+3.  **`stop_sequences`:** Set a stop sequence to
+    tell the model to stop generating content. A stop sequence can be any
+    sequence of characters. Try to avoid using a sequence of characters that
+    may appear in the generated content.
+
+
+## Prompt iteration strategies {#iteration}
 
 Prompt design can sometimes require a few iterations before
 you consistently get the response you're looking for. This section provides
 guidance on some things you can try when iterating on your prompts:
 
-1.    **Use different phrasing:** Using different words or phrasing in your
-  prompts often yields different responses from the model even though they
-  all mean the same thing. If you're not getting the expected results from
-  your prompt, try rephrasing it.
+1.  **Use different phrasing:** Using different words or phrasing in your
+    prompts often yields different responses from the model even though they
+    all mean the same thing. If you're not getting the expected results from
+    your prompt, try rephrasing it.
 
-  ```none
-  ```
+    ```none
+    ```
 
 
 Version 1:
@@ -572,14 +542,14 @@ What's a good pie recipe?
 ```
 ```
 
-1.    **Switch to an analogous task:** If you can't get the model to follow your
-  instructions for a task, try giving it instructions for an analogous task
-  that achieves the same result.
+1.  **Switch to an analogous task:** If you can't get the model to follow your
+    instructions for a task, try giving it instructions for an analogous task
+    that achieves the same result.
 
-  This prompt tells the model to categorize a book by using predefined
-  categories:
+    This prompt tells the model to categorize a book by using predefined
+    categories:
 
-  **Prompt:**
+    **Prompt:**
 
 
 ```none
@@ -602,8 +572,6 @@ The Odyssey belongs to the category of **mythology**.
         Greek mythology.
     .....
 ```
-
-*(gemini-2.5-flash)*
 
 ```
 The response is correct, but the model didn't stay within the bounds of the
@@ -630,31 +598,29 @@ Multiple choice problem: Which of the following options describes the book The O
 The correct answer is **mythology**.
 ```
 
-*(gemini-2.5-flash)*
+1.  **Change the order of prompt content:** The order of the content in the
+    prompt can sometimes affect the response. Try changing the content order and
+    see how that affects the response.
 
-1.    **Change the order of prompt content:** The order of the content in the
-  prompt can sometimes affect the response. Try changing the content order and
-  see how that affects the response.
+    ```none
+    Version 1:
+    [examples]
+    [context]
+    [input]
 
-  ```none
-  Version 1:
-  [examples]
-  [context]
-  [input]
-  
-  Version 2:
-  [input]
-  [examples]
-  [context]
-  
-  Version 3:
-  [examples]
-  [input]
-  [context]
-  ```
+    Version 2:
+    [input]
+    [examples]
+    [context]
+
+    Version 3:
+    [examples]
+    [input]
+    [context]
+    ```
 
 
-## Fallback responses  {% id="fallback-responses" %}
+## Fallback responses {#fallback-responses}
 
 A fallback response is a response returned by the model when either the prompt
 or the response triggers a safety filter. An example of a fallback response is
@@ -662,7 +628,7 @@ or the response triggers a safety filter. An example of a fallback response is
 
 If the model responds with a fallback response, try increasing the temperature.
 
-## Grounding and code execution  {% id="grounding-and-code-execution" %}
+## Grounding and code execution {#grounding-and-code-execution}
 
 Gemini is able to use tools to avoid hallucinations in scenarios where it might
 otherwise produce incorrect responses.
@@ -675,7 +641,7 @@ Gemini's [code execution tool](/docs/code-execution) enables the
 model to generate and run Python code, and should be enabled whenever the model
 needs to perform any kind of arithmetic, counting, or calculation.
 
-## Gemini 3  {% id="gemini-3" %}
+## Gemini 3 {#gemini-3}
 
 [Gemini 3 models](/docs/models#gemini-3) are designed for advanced
 reasoning and instruction following.
@@ -683,80 +649,80 @@ They respond best to prompts that are direct, well-structured, and clearly
 define the task and any constraints. The following practices are recommended for
 optimal results with Gemini 3:
 
-### Core prompting principles  {% id="core-prompting-principles" %}
+### Core prompting principles {#core-prompting-principles}
 
-*     **Be precise and direct:** State your goal clearly and concisely. Avoid
-  unnecessary or overly persuasive language.
+*   **Be precise and direct:** State your goal clearly and concisely. Avoid
+    unnecessary or overly persuasive language.
 
-*     **Use consistent structure:** Employ clear delimiters to separate different
-  parts of your prompt. XML-style tags (e.g., `<context>`, `<task>`) or
-  Markdown headings are effective. Choose one format and use it consistently
-  within a single prompt.
+*   **Use consistent structure:** Employ clear delimiters to separate different
+    parts of your prompt. XML-style tags (e.g., `<context>`, `<task>`) or
+    Markdown headings are effective. Choose one format and use it consistently
+    within a single prompt.
 
-*     **Define parameters:** Explicitly explain any ambiguous terms or parameters.
+*   **Define parameters:** Explicitly explain any ambiguous terms or parameters.
 
-*     **Control output verbosity:** By default, Gemini 3 models provide direct and
-  efficient answers. If you need a more conversational or detailed response,
-  you must explicitly request it in your instructions.
+*   **Control output verbosity:** By default, Gemini 3 models provide direct and
+    efficient answers. If you need a more conversational or detailed response,
+    you must explicitly request it in your instructions.
 
-*     **Handle multimodal inputs coherently:** When using text, images, audio, or
-  video, treat them as equal-class inputs. Ensure your instructions clearly
-  reference each modality as needed.
+*   **Handle multimodal inputs coherently:** When using text, images, audio, or
+    video, treat them as equal-class inputs. Ensure your instructions clearly
+    reference each modality as needed.
 
-*     **Prioritize critical instructions:** Place essential behavioral
-  constraints, role definitions (persona), and output format requirements in
-  the System Instruction or at the very beginning of the user prompt.
+*   **Prioritize critical instructions:** Place essential behavioral
+    constraints, role definitions (persona), and output format requirements in
+    the System Instruction or at the very beginning of the user prompt.
 
-*     **Structure for long contexts:** When providing large amounts of context
-  (e.g., documents, code), supply all the context first. Place your specific
-  instructions or questions at the very *end* of the prompt.
+*   **Structure for long contexts:** When providing large amounts of context
+    (e.g., documents, code), supply all the context first. Place your specific
+    instructions or questions at the very *end* of the prompt.
 
-*     **Anchor context:** After a large block of data, use a clear transition
-  phrase to bridge the context and your query, such as "Based on the
-  information above..."
-
-
-### Gemini 3 Flash strategies  {% id="gemini-3-flash-strategies" %}
-
-*     **Current day accuracy:** Add the following clause to the system
-  instructions to help the model pay attention to the current day being in
-  2026:
-
-  ```none
-  For time-sensitive user queries that require up-to-date information, you
-  MUST follow the provided current time (date and year) when formulating
-  search queries in tool calls. Remember it is 2026 this year.
-  ```
-
-*     **Knowledge cutoff accuracy:** Add the following clause to the system
-  instructions to make the model aware of its knowledge cutoff:
-
-  ```none
-  Your knowledge cutoff date is January 2025.
-  ```
-
-*     **Grounding performance:** Add the following clause to the system
-  instructions (with edits where appropriate) to improve the model's ability
-  to ground responses in provided context:
-
-  ```none
-  You are a strictly grounded assistant limited to the information provided in
-  the User Context. In your answers, rely **only** on the facts that are
-  directly mentioned in that context. You must **not** access or utilize your
-  own knowledge or common sense to answer. Do not assume or infer from the
-  provided facts; simply report them exactly as they appear. Your answer must
-  be factual and fully truthful to the provided text, leaving absolutely no
-  room for speculation or interpretation. Treat the provided context as the
-  absolute limit of truth; any facts or details that are not directly
-  mentioned in the context must be considered **completely untruthful** and
-  **completely unsupported**. If the exact answer is not explicitly written in
-  the context, you must state that the information is not available.
-  ```
+*   **Anchor context:** After a large block of data, use a clear transition
+    phrase to bridge the context and your query, such as "Based on the
+    information above..."
 
 
-### Enhancing reasoning and planning  {% id="enhancing-reasoning-and-planning" %}
+### Gemini 3 Flash strategies {#gemini-3-flash-strategies}
 
-Gemini 2.5 and 3 series models automatically generate internal "thinking" text
+*   **Current day accuracy:** Add the following clause to the system
+    instructions to help the model pay attention to the current day being in
+    2026:
+
+    ```none
+    For time-sensitive user queries that require up-to-date information, you
+    MUST follow the provided current time (date and year) when formulating
+    search queries in tool calls. Remember it is 2026 this year.
+    ```
+
+*   **Knowledge cutoff accuracy:** Add the following clause to the system
+    instructions to make the model aware of its knowledge cutoff:
+
+    ```none
+    Your knowledge cutoff date is January 2025.
+    ```
+
+*   **Grounding performance:** Add the following clause to the system
+    instructions (with edits where appropriate) to improve the model's ability
+    to ground responses in provided context:
+
+    ```none
+    You are a strictly grounded assistant limited to the information provided in
+    the User Context. In your answers, rely **only** on the facts that are
+    directly mentioned in that context. You must **not** access or utilize your
+    own knowledge or common sense to answer. Do not assume or infer from the
+    provided facts; simply report them exactly as they appear. Your answer must
+    be factual and fully truthful to the provided text, leaving absolutely no
+    room for speculation or interpretation. Treat the provided context as the
+    absolute limit of truth; any facts or details that are not directly
+    mentioned in the context must be considered **completely untruthful** and
+    **completely unsupported**. If the exact answer is not explicitly written in
+    the context, you must state that the information is not available.
+    ```
+
+
+### Enhancing reasoning and planning {#enhancing-reasoning-and-planning}
+
+Gemini 3 and 4 series models automatically generate internal "thinking" text
 to improve reasoning performance. As such, it's generally not necessary to have
 the model outline, plan, or detail reasoning steps in the returned response
 itself. For problems that require heavy reasoning, simple requests like "Think
@@ -766,7 +732,7 @@ extra thinking tokens.
 See the [Gemini thinking](/docs/thinking) documentation for more
 detail.
 
-### Structured prompting examples  {% id="structured-prompting-examples" %}
+### Structured prompting examples {#structured-prompting-examples}
 
 Using tags or Markdown helps the model distinguish between instructions,
 context, and tasks.
@@ -806,7 +772,7 @@ You are a senior solution architect.
 Return a single code block.
 ```
 
-### Example template combining best practices  {% id="example-template-combining-best-practices" %}
+### Example template combining best practices {#example-template-combining-best-practices}
 
 This template captures the core principles for prompting with Gemini 3. Always
 make sure to iterate and modify for your specific use case.
@@ -855,7 +821,7 @@ Remember to think step-by-step before answering.
 </final_instruction>
 ```
 
-## Agentic workflows  {% id="agentic-workflows" %}
+## Agentic workflows {#agentic-workflows}
 
 For deep agentic workflows, specific instructions are often required to control
 how the model reasons, plans, and executes tasks. While Gemini provides strong
@@ -865,7 +831,7 @@ between computational cost (latency and tokens) and task accuracy.
 When designing prompts for agents, consider the following dimensions of behavior
 that you can steer in the agent:
 
-### Reasoning and strategy  {% id="reasoning-and-strategy" %}
+### Reasoning and strategy {#reasoning-and-strategy}
 
 Configuration for how the model thinks and plans before taking action.
 
@@ -873,7 +839,7 @@ Configuration for how the model thinks and plans before taking action.
 * **Problem diagnosis**: Controls the depth of analysis when identifying causes and the model’s use of abductive reasoning. Determines if the model should accept the most obvious answer or explore complex, less probable explanations.
 * **Information exhaustiveness:** The trade-off between analyzing every available policy and document versus prioritizing efficiency and speed.
 
-### Execution and reliability  {% id="execution-and-reliability" %}
+### Execution and reliability {#execution-and-reliability}
 
 Configuration for how the agent operates autonomously and handles roadblocks.
 
@@ -881,7 +847,7 @@ Configuration for how the agent operates autonomously and handles roadblocks.
 * **Persistence and Recovery:** The degree to which the model attempts to self-correct errors. High persistence increases success rates but risks higher token costs or loops.
 * **Risk Assessment:** The logic for evaluating consequences. Explicitly distinguishes between low-risk exploratory actions (reads) and high-risk state changes (writes).
 
-### Interaction and output  {% id="interaction-and-output" %}
+### Interaction and output {#interaction-and-output}
 
 Configuration for how the agent communicates with the user and formats results.
 
@@ -889,7 +855,7 @@ Configuration for how the agent communicates with the user and formats results.
 * **Verbosity:** Controls the volume of text generated alongside tool calls. This determines if the model explains its actions to the user or remains silent during execution.
 * **Precision and completeness:** The required fidelity of the output. Specifies whether the model must solve for every edge case and provide exact figures or if ballpark estimates are acceptable.
 
-### System instruction template  {% id="agentic-si-template" %}
+### System instruction template {#agentic-si-template}
 
 The following system instruction is an example that has been evaluated by
 researchers to improve performance on agentic benchmarks where the model must
@@ -946,17 +912,17 @@ Before taking any action (either tool calls *or* responses to the user), you mus
 9) Inhibit your response: only take an action after all the above reasoning is completed. Once you've taken an action, you cannot take it back.
 ```
 
-## Next steps  {% id="next-steps" %}
+## Next steps {#next-steps}
 
--     Now that you have a deeper understanding of prompt design, try writing your
-  own prompts using [Google AI Studio](http://aistudio.google.com).
+-   Now that you have a deeper understanding of prompt design, try writing your
+    own prompts using [Google AI Studio](http://aistudio.google.com).
 
--     To learn about multimodal prompting, see
-  [Prompting with media files](/docs/files#prompt-guide).
+-   To learn about multimodal prompting, see
+    [Prompting with media files](/docs/files#prompt-guide).
 
--     To learn about image prompting, see the [Nano Banana](/docs/image-generation#prompt-guide)
-  prompt guide.
+-   To learn about image prompting, see the [Nano Banana](/docs/image-generation#prompt-guide)
+    prompt guide.
 
--     To learn about video prompting, see the [Veo prompt guide](/docs/veo#prompt-guide).
+-   To learn about video prompting, see the [Veo prompt guide](/docs/veo#prompt-guide).
 
 

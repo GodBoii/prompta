@@ -15,17 +15,18 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 HOST = 'docs.x.ai'
+ALLOWED_HOSTS = {'docs.x.ai', 'docs.grok.com'}
 
 
 class OfficialRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urlparse(newurl).scheme != 'https' or urlparse(newurl).hostname != HOST:
+        if urlparse(newurl).scheme != 'https' or urlparse(newurl).hostname not in ALLOWED_HOSTS:
             raise ValueError('Redirect outside the official documentation host')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch(url: str) -> bytes:
-    if urlparse(url).scheme != 'https' or urlparse(url).hostname != HOST:
+    if urlparse(url).scheme != 'https' or urlparse(url).hostname not in ALLOWED_HOSTS:
         raise ValueError('Not an official Grok documentation URL: ' + url)
     request = urllib.request.Request(
         url, headers={'User-Agent': 'Prompta documentation snapshot', 'Accept': 'text/markdown'}

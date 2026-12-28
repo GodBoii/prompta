@@ -49,7 +49,7 @@ const HOSTS: Record<OfficialTarget, readonly string[]> = {
   claude: ['platform.claude.com'],
   chatgpt: ['developers.openai.com', 'platform.openai.com', 'learn.chatgpt.com'],
   gemini: ['ai.google.dev', 'aistudio.google.com', 'docs.cloud.google.com', 'cloud.google.com'],
-  grok: ['docs.x.ai'],
+  grok: ['docs.grok.com', 'docs.x.ai'],
   openModel: ['huggingface.co'],
   hermes: ['hermes-agent.nousresearch.com', 'github.com/NousResearch/hermes-agent'],
 };

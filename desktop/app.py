@@ -43,15 +43,9 @@ from history_view import HistoryView
 from target_selector import TargetSelector
 from technique_panel import TechniquePanel
 from result_column import AssumptionsCard, ResultColumn
-from agent_mode import AgentTargetSelector
 from attachments import Attachments
-from agent_view import AgentView
-from instructions_mode import InstructionTargetSelector
-from instructions_view import InstructionsView
 from skill_mode import (
-    AGENT_MODE,
     CHECK_TASK,
-    INSTRUCTIONS_MODE,
     PROMPT_MODE,
     SKILL_MODE,
     WRITE_TASK,
@@ -318,12 +312,6 @@ class PromptaWindow(QMainWindow):
         # Write or Check changes what the request box asks for and what the button says.
         self.surface_selector.taskChanged.connect(lambda _task: self._apply_mode(self.mode_switch.mode()))
         box.addWidget(self.surface_selector)
-        self.instruction_target = InstructionTargetSelector()  # Project mode only
-        self.instruction_target.hide()
-        box.addWidget(self.instruction_target)
-        self.agent_target = AgentTargetSelector()  # Agent mode only
-        self.agent_target.hide()
-        box.addWidget(self.agent_target)
         # Where the prompt goes and where it runs belong together: right under the target switch.
         # Where it runs decides which tool steps the prompt may rely on.
         runs_in = QVBoxLayout()
@@ -421,28 +409,12 @@ class PromptaWindow(QMainWindow):
         self.skill_view.triggersRequested.connect(self.run_skill_triggers)
         self.skill_view.hide()
         box.addWidget(self.skill_view, 1)
-        self.instructions_view = InstructionsView(request_text)
-        self.instructions_view.textEdited.connect(lambda text: self.history.prompt_edited(0, text))
-        self.instructions_view.hide()
-        box.addWidget(self.instructions_view, 1)
-        self.agent_view = AgentView(request_text)
-        self.agent_view.textEdited.connect(lambda text: self.history.prompt_edited(0, text))
-        self.agent_view.hide()
-        box.addWidget(self.agent_view, 1)
-        file_views = (
-            (SKILL_MODE, self.skill_view),
-            (INSTRUCTIONS_MODE, self.instructions_view),
-            (AGENT_MODE, self.agent_view),
-        )
-        for mode, view in file_views:
-            view.assumptionsCard.connect(lambda card, m=mode: self._on_assumptions_card(card, m))
-            view.briefEdited.connect(lambda: self._sync_build_label())
-            view.rebuildRequested.connect(lambda: self.run_pipeline())
+        self.skill_view.assumptionsCard.connect(lambda card: self._on_assumptions_card(card, SKILL_MODE))
+        self.skill_view.briefEdited.connect(lambda: self._sync_build_label())
+        self.skill_view.rebuildRequested.connect(lambda: self.run_pipeline())
 
         self.result_column.show_placeholder()
         self.skill_view.show_placeholder()
-        self.instructions_view.show_placeholder()
-        self.agent_view.show_placeholder()
         return card
 
     # ── settings ──────────────────────────────────────────────────
@@ -525,8 +497,6 @@ class PromptaWindow(QMainWindow):
         self.history.deselect()
         self.result_column.show_placeholder()
         self.skill_view.show_placeholder()
-        self.instructions_view.show_placeholder()
-        self.agent_view.show_placeholder()
         self.generation_progress.hide()
         self.generation_progress.setValue(0)
         self._set_running(running)
@@ -596,11 +566,10 @@ class PromptaWindow(QMainWindow):
 
     def _mode_view(self):
         """The result area of the current mode."""
-        views = {SKILL_MODE: self.skill_view, INSTRUCTIONS_MODE: self.instructions_view, AGENT_MODE: self.agent_view}
-        return views.get(self.mode_switch.mode(), self.result_column)
+        return self.skill_view if self.mode_switch.mode() == SKILL_MODE else self.result_column
 
     def _apply_mode(self, mode: str) -> None:
-        """File modes (Skill, Project, Agent) swap the prompt controls and result; each keeps its state."""
+        """Skill mode swaps the prompt controls and result; each keeps its state."""
         prompt = mode == PROMPT_MODE
         self._swap_draft(mode)
         for widget in (self.target_selector, self.runs_in_label, self.execution_profile, self.technique_panel):
@@ -610,15 +579,9 @@ class PromptaWindow(QMainWindow):
                 card.setVisible(card_mode == mode)
         self.attachments.set_material(prompt)
         self.surface_selector.setVisible(mode == SKILL_MODE)
-        self.instruction_target.setVisible(mode == INSTRUCTIONS_MODE)
-        self.agent_target.setVisible(mode == AGENT_MODE)
         self.result_column.setVisible(prompt)
         self.skill_view.setVisible(mode == SKILL_MODE)
-        self.instructions_view.setVisible(mode == INSTRUCTIONS_MODE)
-        self.agent_view.setVisible(mode == AGENT_MODE)
-        label = {SKILL_MODE: "Build skill", INSTRUCTIONS_MODE: "Build file", AGENT_MODE: "Build subagent"}.get(
-            mode, "Build prompt"
-        )
+        label = "Build skill" if mode == SKILL_MODE else "Build prompt"
         if self._checking_skill(mode):
             label = "Check skill"
         self.build_label = label + "   ⌘↵"
@@ -649,18 +612,10 @@ class PromptaWindow(QMainWindow):
         return {"files": files} if files else {}
 
     def _run_document(self, thoughts: str, generator: dict, revised: dict | None = None) -> None:
-        """Skill, Project or Agent mode: one bridge request that writes a file instead of a prompt.
+        """Skill mode: one bridge request that writes SKILL.md instead of a prompt.
         `revised` is the edited card: the file is rewritten on it and the request is not asked about again."""
-        request: dict[str, object]
-        if self.mode_switch.mode() == SKILL_MODE:
-            request = {"skill": self.surface_selector.surface()}
-            status = "Writing SKILL.md from the official skill rules"
-        elif self.mode_switch.mode() == AGENT_MODE:
-            request = {"agent": self.agent_target.target()}
-            status = "Writing the subagent from the official rules"
-        else:
-            request = {"instructions": self.instruction_target.target()}
-            status = "Writing project instructions from the official rules"
+        request: dict[str, object] = {"skill": self.surface_selector.surface()}
+        status = "Writing SKILL.md from the official skill rules"
         self._set_running(True)
         self.generation_progress.setValue(0)
         self.generation_progress.show()
@@ -957,22 +912,6 @@ class PromptaWindow(QMainWindow):
             self.status.setText(document_status(str(skill.get("name")), "SKILL.md", skill.get("check")))
             return
 
-        if data.get("instructions"):
-            instructions = data["instructions"]
-            self.instructions_view.render_instructions(instructions, source_thoughts=self._active_thoughts)
-            file_name = instructions.get("fileName") or "AGENTS.md"
-            self._save_result(file_name, "instructions", instructions)
-            self.status.setText(document_status(file_name, file_name, instructions.get("check")))
-            return
-
-        if data.get("agent"):
-            agent = data["agent"]
-            self.agent_view.render_agent(agent, source_thoughts=self._active_thoughts)
-            file_name = agent.get("fileName") or "agent"
-            self._save_result(agent.get("name") or file_name, "agent", agent)
-            self.status.setText(document_status(file_name, file_name, agent.get("check")))
-            return
-
         if data.get("procedure"):
             self.result_column.render_procedure(data["procedure"])
             self._save_result(data["procedure"]["technique"]["name"], "procedure", data["procedure"])
@@ -996,19 +935,12 @@ class PromptaWindow(QMainWindow):
     def _render_history_entry(self, entry: dict) -> None:
         """Show a saved result; raises KeyError, TypeError or ValueError for data it cannot show."""
         kind, payload = entry["kind"], entry["payload"]
-        modes = {"skill": SKILL_MODE, "instructions": INSTRUCTIONS_MODE, "agent": AGENT_MODE}
-        self.mode_switch.set_mode(modes.get(kind, PROMPT_MODE))  # first: the switch swaps the request box's text
+        self.mode_switch.set_mode(SKILL_MODE if kind == "skill" else PROMPT_MODE)  # first: swaps request box text
         self.thoughts.setPlainText(entry["thoughts"])
         if kind == "skill":
             self.surface_selector.set_task(CHECK_TASK if "findings" in payload else WRITE_TASK)
             self.surface_selector.set_surface(payload.get("surface", "portable"))
             self.skill_view.render_skill(payload, source_thoughts=entry["thoughts"])
-        elif kind == "instructions":
-            self.instruction_target.set_target(payload.get("target", "agentsMd"))
-            self.instructions_view.render_instructions(payload, source_thoughts=entry["thoughts"])
-        elif kind == "agent":
-            self.agent_target.set_target(payload.get("target", "claudeCode"))
-            self.agent_view.render_agent(payload, source_thoughts=entry["thoughts"])
         elif kind == "manual":
             self.result_column.render_manual(payload)
         elif kind == "procedure":

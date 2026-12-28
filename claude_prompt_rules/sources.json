@@ -7,7 +7,7 @@
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md",
       "snapshot": "snapshots/overview.md",
       "sha256": "0dcdf2155778c9ace8ab0f2db4a9515c0a0df9b04ee32f82108cd93a6b42e318",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "retrieved_at": "2026-12-28T16:35:00+00:00",
       "sections": [
         {
           "title": "Before prompt engineering",
@@ -38,213 +38,228 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
       "snapshot": "snapshots/best-practices.md",
-      "sha256": "fb1ad4a72da8e53178816660d42e7740bc6c3d351d2523341f4bb672bcbb2996",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "fd3fbd64a7aa86fa805da9d849c1170efcb49f6834ee35364b6ea1bc1f7faad1",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Model-specific guidance",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance",
-          "line": 17
+          "line": 15
         },
         {
           "title": "General principles",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#general-principles",
-          "line": 32
+          "line": 33
         },
         {
           "title": "Be clear and direct",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct",
-          "line": 36
+          "line": 37
         },
         {
           "title": "Add context to improve performance",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance",
-          "line": 61
+          "line": 62
         },
         {
           "title": "Use examples effectively",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
-          "line": 81
+          "line": 82
         },
         {
           "title": "Structure prompts with XML tags",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
-          "line": 95
+          "line": 96
         },
         {
           "title": "Give Claude a role",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role",
-          "line": 104
+          "line": 105
         },
         {
           "title": "Long context prompting",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting",
-          "line": 239
+          "line": 255
         },
         {
           "title": "Model self-knowledge",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-self-knowledge",
-          "line": 303
+          "line": 319
         },
         {
           "title": "Output and formatting",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#output-and-formatting",
-          "line": 318
+          "line": 334
         },
         {
           "title": "Communication style and verbosity",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#communication-style-and-verbosity",
-          "line": 320
+          "line": 336
         },
         {
           "title": "Control the format of responses",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses",
-          "line": 336
+          "line": 356
         },
         {
           "title": "LaTeX output",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#latex-output",
-          "line": 381
+          "line": 401
         },
         {
           "title": "Document creation",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#document-creation",
-          "line": 391
+          "line": 411
         },
         {
           "title": "Migrating away from prefilled responses",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses",
-          "line": 402
+          "line": 422
         },
         {
           "title": "Tool use",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-use",
-          "line": 438
+          "line": 458
         },
         {
           "title": "Tool usage",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-usage",
-          "line": 440
+          "line": 460
         },
         {
           "title": "Optimize parallel tool calling",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling",
-          "line": 490
+          "line": 510
         },
         {
           "title": "Thinking and reasoning",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#thinking-and-reasoning",
-          "line": 520
+          "line": 540
         },
         {
           "title": "Overthinking and excessive thoroughness",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#overthinking-and-excessive-thoroughness",
-          "line": 522
+          "line": 542
         },
         {
           "title": "Leverage thinking and interleaved thinking capabilities",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities",
-          "line": 541
+          "line": 561
+        },
+        {
+          "title": "Guide Claude’s thinking",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#guide-claudes-thinking",
+          "line": 572
+        },
+        {
+          "title": "Prompt for better reasoning",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#prompt-for-better-reasoning",
+          "line": 594
+        },
+        {
+          "title": "Move from extended thinking to adaptive thinking",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#move-from-extended-thinking-to-adaptive-thinking",
+          "line": 607
         },
         {
           "title": "Agentic systems",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#agentic-systems",
-          "line": 791
+          "line": 917
         },
         {
           "title": "Long-horizon reasoning and state tracking",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-horizon-reasoning-and-state-tracking",
-          "line": 793
+          "line": 919
         },
         {
           "title": "Context awareness and multiwindow workflows",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#context-awareness-and-multiwindow-workflows",
-          "line": 797
+          "line": 923
         },
         {
           "title": "Workflows across multiple context windows",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows",
-          "line": 817
+          "line": 945
         },
         {
           "title": "State management best practices",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices",
-          "line": 844
+          "line": 972
         },
         {
           "title": "Balancing autonomy and safety",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety",
-          "line": 876
+          "line": 1004
+        },
+        {
+          "title": "Payments, account numbers, and financial records",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#payments-account-numbers-and-financial-records",
+          "line": 1025
         },
         {
           "title": "Research and information gathering",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering",
-          "line": 897
+          "line": 1043
         },
         {
           "title": "Subagent orchestration",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration",
-          "line": 917
+          "line": 1063
         },
         {
           "title": "Chain complex prompts",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts",
-          "line": 936
+          "line": 1082
         },
         {
           "title": "Reduce file creation in agentic coding",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#reduce-file-creation-in-agentic-coding",
-          "line": 942
+          "line": 1088
         },
         {
           "title": "Overeagerness",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#overeagerness",
-          "line": 953
+          "line": 1099
         },
         {
           "title": "Avoid focusing on passing tests and hardcoding",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#avoid-focusing-on-passing-tests-and-hardcoding",
-          "line": 979
+          "line": 1125
         },
         {
           "title": "Minimizing hallucinations in agentic coding",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#minimizing-hallucinations-in-agentic-coding",
-          "line": 999
+          "line": 1145
         },
         {
           "title": "Capability-specific tips",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#capability-specific-tips",
-          "line": 1013
+          "line": 1159
         },
         {
           "title": "Improved vision capabilities",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#improved-vision-capabilities",
-          "line": 1015
+          "line": 1161
         },
         {
           "title": "Frontend design",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#frontend-design",
-          "line": 1021
+          "line": 1167
         },
         {
           "title": "Medication dosing",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#medication-dosing",
-          "line": 1069
+          "line": 1215
         },
         {
           "title": "Migration considerations",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migration-considerations",
-          "line": 1114
-        },
-        {
-          "title": "Migrating to Claude Sonnet 5.5",
-          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-to-claude-sonnet-55",
-          "line": 1134
+          "line": 1312
         },
         {
           "title": "Next steps",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#next-steps",
-          "line": 1138
+          "line": 1332
         }
       ],
       "scope": "general"
@@ -256,7 +271,7 @@
       "download_url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md",
       "snapshot": "snapshots/hallucinations.md",
       "sha256": "08281e8b3f1445aa7e98a473be7decb39f277072c4b89bc4778ebb106b9a2f26",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Basic hallucination minimization strategies",
@@ -277,38 +292,38 @@
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
       "download_url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md",
       "snapshot": "snapshots/consistency.md",
-      "sha256": "b7dbb60aa4ca4a63e18da36403d6a626de8204d664a63092707ccc6ab23afd3f",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "174a8ea7db9709d4e604be2d50afc9ee452ddd25815c6e1facfbaa6d3265180f",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Specify the output format you want",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#specify-the-output-format-you-want",
-          "line": 17
+          "line": 9
         },
         {
           "title": "Prefill Claude’s response",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#prefill-claudes-response",
-          "line": 58
+          "line": 50
         },
         {
           "title": "Constrain with examples",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples",
-          "line": 163
+          "line": 147
         },
         {
           "title": "Use retrieval for contextual consistency",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#use-retrieval-for-contextual-consistency",
-          "line": 250
+          "line": 234
         },
         {
           "title": "Chain prompts for complex tasks",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#chain-prompts-for-complex-tasks",
-          "line": 317
+          "line": 301
         },
         {
           "title": "Keep Claude in character",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#keep-claude-in-character",
-          "line": 321
+          "line": 305
         }
       ],
       "scope": "general"
@@ -319,8 +334,8 @@
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
       "download_url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks.md",
       "snapshot": "snapshots/injection.md",
-      "sha256": "6cc36ea7cd1429c61fae7b5fc922ef2b0a5da82f1ce631f04b806c7c4c6e596e",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "fc017de9c5f137c1600a10d00d39f90b3ac8470b65c19b8815f75e051d8a0da9",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Jailbreaks and direct prompt injection",
@@ -335,12 +350,12 @@
         {
           "title": "Continuous monitoring",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#continuous-monitoring",
-          "line": 169
+          "line": 161
         },
         {
           "title": "Advanced: Chain safeguards",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#advanced-chain-safeguards",
-          "line": 173
+          "line": 165
         }
       ],
       "scope": "general"
@@ -352,7 +367,7 @@
       "download_url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak.md",
       "snapshot": "snapshots/prompt-leak.md",
       "sha256": "b38c1a5f62540b6190a50f9d7312df04ca788cafdddc8af2fe1a047416de851e",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Before you try to reduce prompt leak",
@@ -373,51 +388,133 @@
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
       "download_url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md",
       "snapshot": "snapshots/evaluations.md",
-      "sha256": "f66a681003fd9df053f0a72f1fd00684d82e55f37509fcbf0f5f5115d746a97f",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "48d0a1690fd99a4388dfbce32de3ee535faaaad2b20c084faa728a1960ae21d9",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Define your success criteria",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
-          "line": 13
+          "line": 25
         },
         {
           "title": "Common success criteria",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#common-success-criteria",
-          "line": 60
+          "line": 72
         },
         {
           "title": "Build evaluations",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations",
-          "line": 111
+          "line": 123
         },
         {
           "title": "Eval design principles",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
-          "line": 113
+          "line": 125
         },
         {
           "title": "Example evals",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#example-evals",
-          "line": 125
+          "line": 137
         },
         {
           "title": "Grade your evaluations",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations",
-          "line": 3224
+          "line": 3644
         },
         {
           "title": "Tips for LLM-based grading",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#tips-for-llm-based-grading",
-          "line": 3237
+          "line": 3657
         },
         {
           "title": "Next steps",
           "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#next-steps",
-          "line": 3710
+          "line": 4196
         }
       ],
       "scope": "general"
+    },
+    {
+      "id": "fable-5-2",
+      "title": "Prompting Claude Fable 5.2",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2",
+      "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md",
+      "snapshot": "snapshots/fable-5-2.md",
+      "sha256": "a97a5b3a806705fac3333113896f7b3dde010559592e3f6f6918984f599c7efa",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
+      "sections": [
+        {
+          "title": "Calibrate effort",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort",
+          "line": 27
+        },
+        {
+          "title": "Finish the whole task",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#finish-the-whole-task",
+          "line": 49
+        },
+        {
+          "title": "Approvals",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#approvals",
+          "line": 72
+        },
+        {
+          "title": "Say who owns the code",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#say-who-owns-the-code",
+          "line": 78
+        },
+        {
+          "title": "Keep users informed during long turns",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#keep-users-informed-during-long-turns",
+          "line": 94
+        },
+        {
+          "title": "Modify your harness",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#modify-your-harness",
+          "line": 102
+        },
+        {
+          "title": "Signal intent",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#signal-intent",
+          "line": 114
+        },
+        {
+          "title": "Update system prompt instructions",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#update-system-prompt-instructions",
+          "line": 126
+        },
+        {
+          "title": "Set expectations for subagents",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#set-expectations-for-subagents",
+          "line": 136
+        },
+        {
+          "title": "Keep caution from piling up",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#keep-caution-from-piling-up",
+          "line": 152
+        },
+        {
+          "title": "Review prompts and harnesses designed for earlier models",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#review-prompts-and-harnesses-designed-for-earlier-models",
+          "line": 165
+        },
+        {
+          "title": "Make reports easy to follow",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#make-reports-easy-to-follow",
+          "line": 177
+        },
+        {
+          "title": "Safeguard refusals",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#safeguard-refusals",
+          "line": 192
+        },
+        {
+          "title": "Where to start",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#where-to-start",
+          "line": 212
+        }
+      ],
+      "scope": "model-specific"
     },
     {
       "id": "fable-5-1",
@@ -425,8 +522,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1.md",
       "snapshot": "snapshots/fable-5-1.md",
-      "sha256": "8f323d95472724ec2eb3032be174471bbda1433452138a47c332522a43feab33",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "ed0bc816c65ebfc63f548c4187b9ea9c7f8d544ae1a405809f4d1832158479cf",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Consider all effort levels",
@@ -446,67 +543,67 @@
         {
           "title": "Keep the conversation history append-only",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#keep-the-conversation-history-append-only",
-          "line": 749
+          "line": 844
         },
         {
           "title": "Writing density",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#writing-density",
-          "line": 757
+          "line": 860
         },
         {
           "title": "Formatting in chat",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat",
-          "line": 771
+          "line": 874
         },
         {
           "title": "Quoting retrieved sources",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#quoting-retrieved-sources",
-          "line": 779
+          "line": 882
         },
         {
           "title": "Finish the whole task",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#finish-the-whole-task",
-          "line": 797
+          "line": 900
         },
         {
           "title": "Tell the model what to preserve in compaction summaries",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#tell-the-model-what-to-preserve-in-compaction-summaries",
-          "line": 826
+          "line": 929
         },
         {
           "title": "Keep changes and tests to what the task asks for",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#keep-changes-and-tests-to-what-the-task-asks-for",
-          "line": 834
+          "line": 937
         },
         {
           "title": "Search triggering at low effort",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#search-triggering-at-low-effort",
-          "line": 842
+          "line": 945
         },
         {
           "title": "Reduce safeguard false positives",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#reduce-safeguard-false-positives",
-          "line": 852
+          "line": 955
         },
         {
           "title": "Prefer targeted edits over whole-file rewrites",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#prefer-targeted-edits-over-whole-file-rewrites",
-          "line": 860
+          "line": 963
         },
         {
           "title": "Leave room for long outputs at xhigh and max effort",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#leave-room-for-long-outputs-at-xhigh-and-max-effort",
-          "line": 868
+          "line": 971
         },
         {
           "title": "Let the lead agent keep working while subagents run",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#let-the-lead-agent-keep-working-while-subagents-run",
-          "line": 881
+          "line": 984
         },
         {
           "title": "Give vision work tools to crop and zoom",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#give-vision-work-tools-to-crop-and-zoom",
-          "line": 891
+          "line": 994
         }
       ],
       "scope": "model-specific"
@@ -517,8 +614,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5.md",
       "snapshot": "snapshots/fable-5.md",
-      "sha256": "d809aae83b41969254007894c700664d8e5ecc107e3377b01d142924616e33c8",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "bf6f1f064f93174a772cb51b2b3a8e5531481b8cb3fb60ed889bb27a4019a9a7",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Capability improvements",
@@ -594,73 +691,175 @@
       "scope": "model-specific"
     },
     {
+      "id": "opus-5-6",
+      "title": "Prompting Claude Opus 5.6",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6",
+      "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6.md",
+      "snapshot": "snapshots/opus-5-6.md",
+      "sha256": "e349f6122f531ecf8caa9e2c028fd4c0cb2c532014037e3fc132ce91697f72b5",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
+      "sections": [
+        {
+          "title": "Where to start",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#where-to-start",
+          "line": 17
+        },
+        {
+          "title": "Calibrate effort",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#calibrate-effort",
+          "line": 41
+        },
+        {
+          "title": "Keep research focused",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#keep-research-focused",
+          "line": 47
+        },
+        {
+          "title": "Ask for progress updates",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#ask-for-progress-updates",
+          "line": 57
+        },
+        {
+          "title": "Reduce unnecessary check-ins",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#reduce-unnecessary-check-ins",
+          "line": 72
+        },
+        {
+          "title": "Speed up slow commands",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#speed-up-slow-commands",
+          "line": 86
+        },
+        {
+          "title": "Use the 1-hour cache for long commands",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#use-the-1-hour-cache-for-long-commands",
+          "line": 96
+        },
+        {
+          "title": "Leave room for compaction summaries",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#leave-room-for-compaction-summaries",
+          "line": 102
+        },
+        {
+          "title": "Ask for full detail in written work",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#ask-for-full-detail-in-written-work",
+          "line": 111
+        },
+        {
+          "title": "Make writing easier to follow",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#make-writing-easier-to-follow",
+          "line": 121
+        },
+        {
+          "title": "Keep replies within a word limit",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#keep-replies-within-a-word-limit",
+          "line": 127
+        },
+        {
+          "title": "Have the model work out calculations",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#have-the-model-work-out-calculations",
+          "line": 137
+        },
+        {
+          "title": "Keep quotes and code blocks under their bullets",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#keep-quotes-and-code-blocks-under-their-bullets",
+          "line": 147
+        },
+        {
+          "title": "Ask for more polished visual work",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#ask-for-more-polished-visual-work",
+          "line": 157
+        },
+        {
+          "title": "Ask for time estimates",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#ask-for-time-estimates",
+          "line": 167
+        },
+        {
+          "title": "Handle safeguard refusals",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#handle-safeguard-refusals",
+          "line": 171
+        },
+        {
+          "title": "Tell the model about a refusal",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#tell-the-model-about-a-refusal",
+          "line": 183
+        },
+        {
+          "title": "More on Claude Opus 5.6",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#more-on-claude-opus-56",
+          "line": 197
+        }
+      ],
+      "scope": "model-specific"
+    },
+    {
       "id": "opus-5-5",
       "title": "Prompting Claude Opus 5.5",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md",
       "snapshot": "snapshots/opus-5-5.md",
-      "sha256": "0203e04ee828c0ad41c99a814aeaf45f2e2e76ffec7a88da7b724a86ba01d9ea",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "2bd50e24b24c17b09398bafdcbc70ab598ebd2141c455bf3a5ae93c004d0773b",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Capabilities relevant to prompting",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#capabilities-relevant-to-prompting",
-          "line": 27
+          "line": 23
         },
         {
           "title": "Calibrate effort",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#calibrate-effort",
-          "line": 36
+          "line": 32
         },
         {
           "title": "Prompts written for thinking disabled",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#prompts-written-for-thinking-disabled",
-          "line": 48
+          "line": 44
         },
         {
           "title": "Unattended agentic runs",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#unattended-agentic-runs",
-          "line": 57
+          "line": 53
         },
         {
           "title": "Safeguard refusals",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#safeguard-refusals",
-          "line": 77
+          "line": 73
         },
         {
           "title": "User-facing progress updates",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates",
-          "line": 87
+          "line": 84
         },
         {
           "title": "Explore context in multiapp workflows",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#explore-context-in-multiapp-workflows",
-          "line": 103
+          "line": 100
         },
         {
           "title": "Time signals for multiagent harnesses",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multiagent-harnesses",
-          "line": 113
+          "line": 110
         },
         {
           "title": "Thinking instructions in chat system prompts",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#thinking-instructions-in-chat-system-prompts",
-          "line": 123
+          "line": 124
         },
         {
           "title": "Mark pasted text in user messages",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#mark-pasted-text-in-user-messages",
-          "line": 135
+          "line": 136
         },
         {
           "title": "Tools for complex visual inputs",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#tools-for-complex-visual-inputs",
-          "line": 155
+          "line": 156
         },
         {
           "title": "Frontend design defaults",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#frontend-design-defaults",
-          "line": 159
+          "line": 160
         }
       ],
       "scope": "model-specific"
@@ -671,8 +870,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5.md",
       "snapshot": "snapshots/opus-5.md",
-      "sha256": "b34cb10619cc7b2ba2b6a195210673055c6fb84e1c5d1141ffd26a863f6514a0",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "f3ddf555839b3947b4466c7ff3dd01f3098b23dabd614801e1c6b9654b2b1f97",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Capability improvements",
@@ -728,63 +927,190 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md",
       "snapshot": "snapshots/opus-4-8.md",
-      "sha256": "e0b9e6d9eb54b13798ed8ca5b37b7b6763655032cbf11a04fa1a399aac6ec9a7",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "1ab85b3e05a7402176d084d7b7aceca5932603b10a085e1450773b5f87d6dc13",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Response length and verbosity",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#response-length-and-verbosity",
-          "line": 15
+          "line": 11
         },
         {
           "title": "Calibrating effort and thinking depth",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#calibrating-effort-and-thinking-depth",
-          "line": 27
+          "line": 23
         },
         {
           "title": "Tool use triggering",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#tool-use-triggering",
-          "line": 59
+          "line": 55
         },
         {
           "title": "User-facing progress updates",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#user-facing-progress-updates",
-          "line": 63
+          "line": 59
         },
         {
           "title": "More literal instruction following",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#more-literal-instruction-following",
-          "line": 67
+          "line": 63
         },
         {
           "title": "Tone and writing style",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#tone-and-writing-style",
-          "line": 71
+          "line": 67
         },
         {
           "title": "Controlling subagent spawning",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#controlling-subagent-spawning",
-          "line": 81
+          "line": 77
         },
         {
           "title": "Design and frontend defaults",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#design-and-frontend-defaults",
-          "line": 91
+          "line": 87
         },
         {
           "title": "Interactive coding products",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#interactive-coding-products",
-          "line": 136
+          "line": 132
         },
         {
           "title": "Code review harnesses",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#code-review-harnesses",
-          "line": 142
+          "line": 138
         },
         {
           "title": "Computer use",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#computer-use",
-          "line": 158
+          "line": 154
+        }
+      ],
+      "scope": "model-specific"
+    },
+    {
+      "id": "sonnet-5-6",
+      "title": "Prompting Claude Sonnet 5.6",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6",
+      "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6.md",
+      "snapshot": "snapshots/sonnet-5-6.md",
+      "sha256": "1ad53669fa8a66748dc6d2ef135be4ede5a2853777112c42ab92cfd379c3985d",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
+      "sections": [
+        {
+          "title": "Where to start",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#where-to-start",
+          "line": 19
+        },
+        {
+          "title": "Calibrate effort",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#calibrate-effort",
+          "line": 42
+        },
+        {
+          "title": "Migrate from thinking off",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#migrate-from-thinking-off",
+          "line": 52
+        },
+        {
+          "title": "Reduce thinking",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#reduce-thinking",
+          "line": 56
+        },
+        {
+          "title": "Speed up memory recall",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#speed-up-memory-recall",
+          "line": 66
+        },
+        {
+          "title": "Show text before tool calls",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#show-text-before-tool-calls",
+          "line": 82
+        },
+        {
+          "title": "Limit questions and unrequested changes",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#limit-questions-and-unrequested-changes",
+          "line": 94
+        },
+        {
+          "title": "Limit long web research",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#limit-long-web-research",
+          "line": 112
+        },
+        {
+          "title": "Reduce pauses in computer use",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#reduce-pauses-in-computer-use",
+          "line": 126
+        },
+        {
+          "title": "Speed up webpage edits",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#speed-up-webpage-edits",
+          "line": 141
+        },
+        {
+          "title": "Ask for progress updates",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#ask-for-progress-updates",
+          "line": 153
+        },
+        {
+          "title": "Ask for complete final reports",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#ask-for-complete-final-reports",
+          "line": 167
+        },
+        {
+          "title": "Save progress to memory",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#save-progress-to-memory",
+          "line": 177
+        },
+        {
+          "title": "Use compaction on long tasks",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#use-compaction-on-long-tasks",
+          "line": 187
+        },
+        {
+          "title": "Keep file paths in summaries",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#keep-file-paths-in-summaries",
+          "line": 193
+        },
+        {
+          "title": "Keep early details in summaries",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#keep-early-details-in-summaries",
+          "line": 203
+        },
+        {
+          "title": "Hide summaries from end users",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#hide-summaries-from-end-users",
+          "line": 216
+        },
+        {
+          "title": "Reduce calls to removed tools",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#reduce-calls-to-removed-tools",
+          "line": 220
+        },
+        {
+          "title": "Reinforce system prompt rules",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#reinforce-system-prompt-rules",
+          "line": 230
+        },
+        {
+          "title": "Restore missing citations",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#restore-missing-citations",
+          "line": 242
+        },
+        {
+          "title": "Review formatting instructions",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#review-formatting-instructions",
+          "line": 252
+        },
+        {
+          "title": "Handle safeguard refusals",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#handle-safeguard-refusals",
+          "line": 256
+        },
+        {
+          "title": "More on Claude Sonnet 5.6",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#more-on-claude-sonnet-56",
+          "line": 266
         }
       ],
       "scope": "model-specific"
@@ -795,63 +1121,83 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md",
       "snapshot": "snapshots/sonnet-5-5.md",
-      "sha256": "0826ae2afb34141ee8abda47c9044ec7ecd5f5c6511c1d2516066b20eb6b8d18",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "b639c2aa671dd47e9ed95f1d71c6efc4c50aeb3e4e2a9707fdff1bb990fd2929",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Calibrate effort",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#calibrate-effort",
-          "line": 27
+          "line": 23
         },
         {
           "title": "Steer initiative and scope",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#steer-initiative-and-scope",
-          "line": 41
+          "line": 37
         },
         {
           "title": "Running without up-front thinking",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking",
-          "line": 71
+          "line": 67
         },
         {
           "title": "Reasoning tasks with JSON output",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#reasoning-tasks-with-json-output",
-          "line": 80
+          "line": 76
         },
         {
           "title": "User-facing progress updates",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#user-facing-progress-updates",
+          "line": 101
+        },
+        {
+          "title": "Show the model’s notes",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#show-the-models-notes",
           "line": 105
+        },
+        {
+          "title": "Send exact text through a tool",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#send-exact-text-through-a-tool",
+          "line": 112
+        },
+        {
+          "title": "Ask for updates at set points",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#ask-for-updates-at-set-points",
+          "line": 116
+        },
+        {
+          "title": "Remind the model during long silences",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#remind-the-model-during-long-silences",
+          "line": 120
         },
         {
           "title": "Tool use in chat and knowledge work",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#tool-use-in-chat-and-knowledge-work",
-          "line": 121
+          "line": 133
         },
         {
           "title": "Mid-turn user messages",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#mid-turn-user-messages",
-          "line": 133
+          "line": 145
         },
         {
           "title": "Verification on coding tasks",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#verification-on-coding-tasks",
-          "line": 144
+          "line": 156
         },
         {
           "title": "Tolerant tool-call handling",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#tolerant-tool-call-handling",
-          "line": 154
+          "line": 166
         },
         {
           "title": "Tools for complex visual inputs",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#tools-for-complex-visual-inputs",
-          "line": 161
+          "line": 173
         },
         {
           "title": "Safeguard refusals",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#safeguard-refusals",
-          "line": 165
+          "line": 177
         }
       ],
       "scope": "model-specific"
@@ -863,7 +1209,7 @@
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5.md",
       "snapshot": "snapshots/sonnet-5.md",
       "sha256": "a4ea39b6f0a7fc3b23a8883434d2a55f7f6bafeeddb0f669566ebc0fe289e644",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Response length and verbosity",
@@ -924,8 +1270,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5",
       "download_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5.md",
       "snapshot": "snapshots/haiku-5-5.md",
-      "sha256": "69d8bf18169f27ac8f14fb7f805495a03e4cd7800de5dcfc527982a9fde9a1bf",
-      "retrieved_at": "2026-11-05T01:13:40+00:00",
+      "sha256": "e2289d1d7fd6e21259148c1173f1e8468d5cd1b174b4bc147ad3f1c2a4492f50",
+      "retrieved_at": "2026-12-28T16:35:01+00:00",
       "sections": [
         {
           "title": "Use effort to control thinking",
@@ -935,42 +1281,42 @@
         {
           "title": "Accurate search results",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#accurate-search-results",
-          "line": 43
+          "line": 44
         },
         {
           "title": "Use adaptive thinking with JSON output and your own tools",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-adaptive-thinking-with-json-output-and-your-own-tools",
-          "line": 65
+          "line": 66
         },
         {
           "title": "Prevent early stopping in long agent prompts",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#prevent-early-stopping-in-long-agent-prompts",
-          "line": 81
+          "line": 82
         },
         {
           "title": "Tell coding agents to verify their changes",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#tell-coding-agents-to-verify-their-changes",
-          "line": 92
+          "line": 93
         },
         {
           "title": "Mid-turn user messages",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#mid-turn-user-messages",
-          "line": 102
+          "line": 103
         },
         {
           "title": "Keep chatbots to their system prompt",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#keep-chatbots-to-their-system-prompt",
-          "line": 110
+          "line": 111
         },
         {
           "title": "Keep reasoning out of user-facing text",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#keep-reasoning-out-of-user-facing-text",
-          "line": 122
+          "line": 123
         },
         {
           "title": "Safeguard refusals",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals",
-          "line": 126
+          "line": 127
         }
       ],
       "scope": "model-specific"

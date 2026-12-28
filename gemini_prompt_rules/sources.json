@@ -7,169 +7,169 @@
       "requested_url": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
       "download_url": "https://aistudio.google.com/docs/prompting-strategies",
       "snapshot": "snapshots/prompting.md",
-      "sha256": "ec17a18cbed700f9f6eadf66f22dcb5976fd022f89f361527e134407a2df497a",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "e9f541345568791a1caf2989b953befa8b140081e14e714e90e7542ad7455f82",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
       "scope": "general",
       "sections": [
         {
           "title": "Prompt design strategies",
           "url": "https://aistudio.google.com/docs/prompting-strategies#general-prompt",
-          "line": 6
+          "line": 7
         },
         {
           "title": "Topic-specific prompt guides",
           "url": "https://aistudio.google.com/docs/prompting-strategies#additional-prompt-guides",
-          "line": 21
+          "line": 19
         },
         {
           "title": "Clear and specific instructions",
           "url": "https://aistudio.google.com/docs/prompting-strategies#clear-and-specific-instructions",
-          "line": 33
+          "line": 28
         },
         {
           "title": "Input",
           "url": "https://aistudio.google.com/docs/prompting-strategies#input",
-          "line": 40
+          "line": 35
         },
         {
           "title": "Question input",
           "url": "https://aistudio.google.com/docs/prompting-strategies#question",
-          "line": 48
+          "line": 43
         },
         {
           "title": "Task input",
           "url": "https://aistudio.google.com/docs/prompting-strategies#task",
-          "line": 69
+          "line": 64
         },
         {
           "title": "Entity input",
           "url": "https://aistudio.google.com/docs/prompting-strategies#entity",
-          "line": 87
+          "line": 82
         },
         {
           "title": "Partial input completion",
           "url": "https://aistudio.google.com/docs/prompting-strategies#completion",
-          "line": 108
+          "line": 103
         },
         {
           "title": "Constraints",
           "url": "https://aistudio.google.com/docs/prompting-strategies#constraints",
-          "line": 183
+          "line": 174
         },
         {
           "title": "Response format",
           "url": "https://aistudio.google.com/docs/prompting-strategies#response-format",
-          "line": 211
+          "line": 200
         },
         {
           "title": "Format responses with the completion strategy",
           "url": "https://aistudio.google.com/docs/prompting-strategies#format-responses-with-the-completion-strategy",
-          "line": 232
+          "line": 219
         },
         {
           "title": "Zero-shot vs few-shot prompts",
           "url": "https://aistudio.google.com/docs/prompting-strategies#few-shot",
-          "line": 288
+          "line": 271
         },
         {
           "title": "Optimal number of examples",
           "url": "https://aistudio.google.com/docs/prompting-strategies#number-examples",
-          "line": 374
+          "line": 353
         },
         {
           "title": "Consistent formatting",
           "url": "https://aistudio.google.com/docs/prompting-strategies#consistent-formatting",
-          "line": 382
+          "line": 361
         },
         {
           "title": "Add context",
           "url": "https://aistudio.google.com/docs/prompting-strategies#context",
-          "line": 391
+          "line": 370
         },
         {
           "title": "Break down prompts into components",
           "url": "https://aistudio.google.com/docs/prompting-strategies#prompt-components",
-          "line": 468
+          "line": 443
         },
         {
           "title": "Experiment with model parameters",
           "url": "https://aistudio.google.com/docs/prompting-strategies#model-parameters",
-          "line": 490
+          "line": 465
         },
         {
           "title": "Prompt iteration strategies",
           "url": "https://aistudio.google.com/docs/prompting-strategies#iteration",
-          "line": 548
+          "line": 518
         },
         {
           "title": "Fallback responses",
           "url": "https://aistudio.google.com/docs/prompting-strategies#fallback-responses",
-          "line": 657
+          "line": 623
         },
         {
           "title": "Grounding and code execution",
           "url": "https://aistudio.google.com/docs/prompting-strategies#grounding-and-code-execution",
-          "line": 665
+          "line": 631
         },
         {
           "title": "Gemini 3",
           "url": "https://aistudio.google.com/docs/prompting-strategies#gemini-3",
-          "line": 678
+          "line": 644
         },
         {
           "title": "Core prompting principles",
           "url": "https://aistudio.google.com/docs/prompting-strategies#core-prompting-principles",
-          "line": 686
+          "line": 652
         },
         {
           "title": "Gemini 3 Flash strategies",
           "url": "https://aistudio.google.com/docs/prompting-strategies#gemini-3-flash-strategies",
-          "line": 719
+          "line": 685
         },
         {
           "title": "Enhancing reasoning and planning",
           "url": "https://aistudio.google.com/docs/prompting-strategies#enhancing-reasoning-and-planning",
-          "line": 757
+          "line": 723
         },
         {
           "title": "Structured prompting examples",
           "url": "https://aistudio.google.com/docs/prompting-strategies#structured-prompting-examples",
-          "line": 769
+          "line": 735
         },
         {
           "title": "Example template combining best practices",
           "url": "https://aistudio.google.com/docs/prompting-strategies#example-template-combining-best-practices",
-          "line": 809
+          "line": 775
         },
         {
           "title": "Agentic workflows",
           "url": "https://aistudio.google.com/docs/prompting-strategies#agentic-workflows",
-          "line": 858
+          "line": 824
         },
         {
           "title": "Reasoning and strategy",
           "url": "https://aistudio.google.com/docs/prompting-strategies#reasoning-and-strategy",
-          "line": 868
+          "line": 834
         },
         {
           "title": "Execution and reliability",
           "url": "https://aistudio.google.com/docs/prompting-strategies#execution-and-reliability",
-          "line": 876
+          "line": 842
         },
         {
           "title": "Interaction and output",
           "url": "https://aistudio.google.com/docs/prompting-strategies#interaction-and-output",
-          "line": 884
+          "line": 850
         },
         {
           "title": "System instruction template",
           "url": "https://aistudio.google.com/docs/prompting-strategies#agentic-si-template",
-          "line": 892
+          "line": 858
         },
         {
           "title": "Next steps",
           "url": "https://aistudio.google.com/docs/prompting-strategies#next-steps",
-          "line": 949
+          "line": 915
         }
       ]
     },
@@ -180,69 +180,74 @@
       "requested_url": "https://aistudio.google.com/docs/thinking",
       "download_url": "https://aistudio.google.com/docs/thinking.md",
       "snapshot": "snapshots/thinking.md",
-      "sha256": "2c75bade5391920a5356d7e6d0d618b7ba5518139f26b5a3344756bd3cc34a87",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "87ef0341b014dd7ab808cee3cad89daf6c34850ad08c8ff79e23b8ec132df745",
+      "retrieved_at": "2026-12-28T16:36:30+00:00",
       "scope": "general",
       "sections": [
         {
           "title": "Gemini thinking",
           "url": "https://aistudio.google.com/docs/thinking#gemini-thinking",
-          "line": 6
+          "line": 7
         },
         {
           "title": "Interactions with thinking",
           "url": "https://aistudio.google.com/docs/thinking#interactions-with-thinking",
-          "line": 40
+          "line": 93
         },
         {
           "title": "Thought summaries",
           "url": "https://aistudio.google.com/docs/thinking#summaries",
-          "line": 157
+          "line": 220
         },
         {
           "title": "Streaming with thinking",
           "url": "https://aistudio.google.com/docs/thinking#streaming-with-thinking",
-          "line": 355
+          "line": 467
         },
         {
           "title": "Controlling thinking",
           "url": "https://aistudio.google.com/docs/thinking#thinking-levels",
-          "line": 636
+          "line": 811
+        },
+        {
+          "title": "Understanding thinking levels",
+          "url": "https://aistudio.google.com/docs/thinking#understanding-thinking-levels",
+          "line": 836
         },
         {
           "title": "Token limits and `max_output_tokens`",
           "url": "https://aistudio.google.com/docs/thinking#token-limits",
-          "line": 802
+          "line": 1068
         },
         {
           "title": "Thought signatures",
           "url": "https://aistudio.google.com/docs/thinking#signatures",
-          "line": 825
+          "line": 1099
         },
         {
           "title": "Stateful mode (Recommended)",
           "url": "https://aistudio.google.com/docs/thinking#stateful-mode-recommended",
-          "line": 834
+          "line": 1108
         },
         {
           "title": "Stateless mode",
           "url": "https://aistudio.google.com/docs/thinking#stateless-mode",
-          "line": 842
+          "line": 1116
         },
         {
           "title": "Pricing",
           "url": "https://aistudio.google.com/docs/thinking#pricing",
-          "line": 858
+          "line": 1129
         },
         {
           "title": "Best practices",
           "url": "https://aistudio.google.com/docs/thinking#best-practices",
-          "line": 985
+          "line": 1255
         },
         {
           "title": "What's next",
           "url": "https://aistudio.google.com/docs/thinking#whats-next",
-          "line": 995
+          "line": 1265
         }
       ]
     },
@@ -253,74 +258,79 @@
       "requested_url": "https://aistudio.google.com/docs/structured-output",
       "download_url": "https://aistudio.google.com/docs/structured-output.md",
       "snapshot": "snapshots/structured-outputs.md",
-      "sha256": "dd3e233667ff2485809fa7ba2b2eca7251dfe5490c71f22e10eab260a3fb1e09",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "eec91f06fa6de01bb006d81b2e32f946efa8d1e2b224f846013800e657febeb2",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
       "scope": "general",
       "sections": [
         {
           "title": "Structured outputs",
           "url": "https://aistudio.google.com/docs/structured-output#structured-outputs",
-          "line": 6
+          "line": 7
         },
         {
           "title": "Structured output examples",
           "url": "https://aistudio.google.com/docs/structured-output#structured-output-examples",
-          "line": 23
+          "line": 31
         },
         {
           "title": "Recipe Extractor",
           "url": "https://aistudio.google.com/docs/structured-output#recipe",
-          "line": 25
+          "line": 33
         },
         {
           "title": "Content Moderation",
           "url": "https://aistudio.google.com/docs/structured-output#feedback",
-          "line": 422
+          "line": 505
         },
         {
           "title": "Recursive Structures",
           "url": "https://aistudio.google.com/docs/structured-output#recursive",
-          "line": 775
+          "line": 932
         },
         {
           "title": "Streaming results",
           "url": "https://aistudio.google.com/docs/structured-output#streaming",
-          "line": 1065
+          "line": 1259
         },
         {
           "title": "Structured outputs with tools",
           "url": "https://aistudio.google.com/docs/structured-output#tools",
-          "line": 1290
+          "line": 1527
         },
         {
           "title": "JSON schema support",
           "url": "https://aistudio.google.com/docs/structured-output#json-schema-support",
-          "line": 1542
+          "line": 1824
         },
         {
           "title": "Type-specific properties",
           "url": "https://aistudio.google.com/docs/structured-output#type-specific-properties",
-          "line": 1567
+          "line": 1849
+        },
+        {
+          "title": "Combining schemas",
+          "url": "https://aistudio.google.com/docs/structured-output#combining-schemas",
+          "line": 1889
         },
         {
           "title": "Structured outputs versus function calling",
           "url": "https://aistudio.google.com/docs/structured-output#vs-function-calling",
-          "line": 1607
+          "line": 1907
         },
         {
           "title": "Best practices",
           "url": "https://aistudio.google.com/docs/structured-output#best-practices",
-          "line": 1614
+          "line": 1914
         },
         {
           "title": "Limitations",
           "url": "https://aistudio.google.com/docs/structured-output#limitations",
-          "line": 1624
+          "line": 1924
         },
         {
           "title": "Simplifying complex schemas",
           "url": "https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas",
-          "line": 1638
+          "line": 1943
         }
       ]
     },
@@ -331,29 +341,29 @@
       "requested_url": "https://aistudio.google.com/docs/safety-guidance",
       "download_url": "https://aistudio.google.com/docs/safety-guidance.md",
       "snapshot": "snapshots/safety.md",
-      "sha256": "b955a83cdcdfc78b18a65587ccaddf060a7d84f1a919c84ad2e34c7ac2ad8ad7",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "e05ee1681c4b593c54db64371c0bcf25aea5c57d37f41a5a8ee93c4db8d60fe6",
+      "retrieved_at": "2026-12-28T16:36:30+00:00",
       "scope": "general",
       "sections": [
         {
           "title": "Safety and factuality guidance",
           "url": "https://aistudio.google.com/docs/safety-guidance#safety-and-factuality-guidance",
-          "line": 6
+          "line": 7
         },
         {
           "title": "Understand the safety risks of your application",
           "url": "https://aistudio.google.com/docs/safety-guidance#understand-the-safety-risks-of-your-application",
-          "line": 54
+          "line": 55
         },
         {
           "title": "Advanced tips",
           "url": "https://aistudio.google.com/docs/safety-guidance#advanced-tips",
-          "line": 80
+          "line": 81
         },
         {
           "title": "Consider adjustments to mitigate safety and factuality risks",
           "url": "https://aistudio.google.com/docs/safety-guidance#consider-adjustments-to-mitigate-safety-and-factuality-risks",
-          "line": 98
+          "line": 99
         },
         {
           "title": "Perform safety testing appropriate to your use case",
@@ -363,17 +373,17 @@
         {
           "title": "Monitor for problems",
           "url": "https://aistudio.google.com/docs/safety-guidance#monitor-for-problems",
-          "line": 277
+          "line": 274
         },
         {
           "title": "Advanced tips",
           "url": "https://aistudio.google.com/docs/safety-guidance#advanced-tips",
-          "line": 286
+          "line": 283
         },
         {
           "title": "Next steps",
           "url": "https://aistudio.google.com/docs/safety-guidance#next-steps",
-          "line": 296
+          "line": 293
         }
       ]
     },
@@ -384,94 +394,94 @@
       "requested_url": "https://aistudio.google.com/docs/files",
       "download_url": "https://aistudio.google.com/docs/files.md",
       "snapshot": "snapshots/files.md",
-      "sha256": "6f0eb29fa616df91f498d3c2ebd40e2b8d16096ee94c4bebb4e1ba5c99c8f4f4",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "13bd02af39fcad786c5d42b1e25882111f00d51b3f73ea2b0a530ceebd465db6",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
       "scope": "general",
       "sections": [
         {
           "title": "Files API",
           "url": "https://aistudio.google.com/docs/files#files-api",
-          "line": 6
+          "line": 7
         },
         {
           "title": "Upload a file",
           "url": "https://aistudio.google.com/docs/files#upload-audio",
-          "line": 17
+          "line": 18
         },
         {
           "title": "Get metadata for a file",
           "url": "https://aistudio.google.com/docs/files#get-metadata",
-          "line": 232
+          "line": 267
         },
         {
           "title": "List uploaded files",
           "url": "https://aistudio.google.com/docs/files#list-uploaded",
-          "line": 350
+          "line": 402
         },
         {
           "title": "Delete uploaded files",
           "url": "https://aistudio.google.com/docs/files#delete-uploaded",
-          "line": 446
+          "line": 510
         },
         {
           "title": "Usage information",
           "url": "https://aistudio.google.com/docs/files#usage-info",
-          "line": 548
+          "line": 627
         },
         {
           "title": "File prompting strategies",
           "url": "https://aistudio.google.com/docs/files#prompt-guide",
-          "line": 559
+          "line": 638
         },
         {
           "title": "Be specific in your instructions",
           "url": "https://aistudio.google.com/docs/files#specific-instructions",
-          "line": 625
+          "line": 728
         },
         {
           "title": "Add a few examples",
           "url": "https://aistudio.google.com/docs/files#add-a-few-examples",
-          "line": 670
+          "line": 815
         },
         {
           "title": "Break it down step-by-step",
           "url": "https://aistudio.google.com/docs/files#break-it-down-step-by-step",
-          "line": 714
+          "line": 915
         },
         {
           "title": "Specify the output format",
           "url": "https://aistudio.google.com/docs/files#specify-the-output-format",
-          "line": 817
+          "line": 1123
         },
         {
           "title": "Put your image first for single-image prompts",
           "url": "https://aistudio.google.com/docs/files#single-image-prompts",
-          "line": 876
+          "line": 1222
         },
         {
           "title": "Troubleshooting your multimodal prompt",
           "url": "https://aistudio.google.com/docs/files#troubleshooting",
-          "line": 883
+          "line": 1229
         },
         {
           "title": "If the model is not drawing information from the relevant part of the image",
           "url": "https://aistudio.google.com/docs/files#if-the-model-is-not-drawing-information-from-the-relevant-part-of-the-image",
-          "line": 888
+          "line": 1234
         },
         {
           "title": "If the model output is too generic and not tailored enough to the image input",
           "url": "https://aistudio.google.com/docs/files#if-the-model-output-is-too-generic-and-not-tailored-enough-to-the-image-input",
-          "line": 921
+          "line": 1309
         },
         {
           "title": "Troubleshooting which part of the prompt failed",
           "url": "https://aistudio.google.com/docs/files#troubleshooting-which-part-of-the-prompt-failed",
-          "line": 1024
+          "line": 1558
         },
         {
           "title": "What's next",
           "url": "https://aistudio.google.com/docs/files#whats-next",
-          "line": 1063
+          "line": 1639
         }
       ]
     },
@@ -482,94 +492,446 @@
       "requested_url": "https://ai.google.dev/gemini-api/docs/gemini-3",
       "download_url": "https://aistudio.google.com/docs/whats-new-gemini-3.6",
       "snapshot": "snapshots/gemini-3-migration.md",
-      "sha256": "007349faa6cce2bebf5477df4caa6d8392e6ee31edea09c67cdf7e6fa7f18841",
-      "retrieved_at": "2026-11-05T01:43:50+00:00",
+      "sha256": "89489a7f21f19375e366c51392c5b5f0b422f1b441bf30db9e8924231bef8daf",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
       "scope": "reference-only",
       "sections": [
         {
           "title": "What's new in Gemini 3.6 Flash and 3.5 Flash-Lite",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#whats-new-in-gemini-36-flash-and-35-flash-lite",
-          "line": 6
+          "line": 7
         },
         {
           "title": "New models",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#new-models",
-          "line": 63
+          "line": 54
         },
         {
           "title": "Quickstart",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#quickstart",
-          "line": 79
+          "line": 70
         },
         {
           "title": "What's new in Gemini 3.6 Flash",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#whats-new-gemini-3-6-flash",
-          "line": 131
+          "line": 116
         },
         {
           "title": "What's new in Gemini 3.5 Flash-Lite",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#whats-new-gemini-3-5-flash-lite",
-          "line": 143
+          "line": 128
         },
         {
           "title": "Choosing the right Flash or Flash-Lite model",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#choosing-the-right-flash-model",
-          "line": 153
+          "line": 138
         },
         {
           "title": "Antigravity agent support",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#updated-antigravity-agent",
-          "line": 164
+          "line": 149
         },
         {
           "title": "API changes and parameter updates",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#api-changes-and-parameter-updates",
-          "line": 170
+          "line": 155
         },
         {
           "title": "1. Sampling parameter deprecation (temperature, top_p, top_k)",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#sampling-parameter-deprecation",
-          "line": 179
+          "line": 164
         },
         {
           "title": "2. Prefilled model turn validation",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#prefilled-model-turn-validation",
-          "line": 195
+          "line": 180
         },
         {
           "title": "⚠️ Avoid",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#prefill-avoid",
-          "line": 199
+          "line": 184
         },
         {
           "title": "✅ Recommended Migration (Interactions API)",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#prefill-recommended-migration",
-          "line": 214
+          "line": 199
         },
         {
           "title": "Migration checklist",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#migration-checklist",
-          "line": 227
+          "line": 212
         },
         {
           "title": "Migrate to gemini-3.6-flash",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-6-flash",
-          "line": 269
+          "line": 248
         },
         {
           "title": "Migrate to gemini-3.5-flash-lite",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite",
-          "line": 281
+          "line": 261
+        },
+        {
+          "title": "Pricing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#pricing",
+          "line": 272
+        },
+        {
+          "title": "Gemini 3.6 Flash",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#pricing-gemini-3.6-flash",
+          "line": 274
+        },
+        {
+          "title": "Gemini 3.5 Flash-Lite",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#pricing-gemini-3.5-flash-lite",
+          "line": 822
         },
         {
           "title": "Other models",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#other-models",
-          "line": 291
+          "line": 1376
         },
         {
           "title": "What's next",
           "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6#whats-next",
-          "line": 297
+          "line": 1386
+        }
+      ]
+    },
+    {
+      "id": "gemini-helium",
+      "title": "What's new in Gemini Helium",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-helium",
+      "requested_url": "https://aistudio.google.com/docs/whats-new-gemini-helium",
+      "download_url": "https://aistudio.google.com/docs/whats-new-gemini-helium.md",
+      "snapshot": "snapshots/gemini-helium.md",
+      "sha256": "e1faca9f0062dc85cab33708becea79ed41bd88926f2ce9bea5ea62aa55d0119",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
+      "scope": "reference-only",
+      "sections": [
+        {
+          "title": "What's new in Gemini Helium",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#whats-new-in-gemini-helium",
+          "line": 7
+        },
+        {
+          "title": "New model",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#new-model",
+          "line": 29
+        },
+        {
+          "title": "Quickstart",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#quickstart",
+          "line": 37
+        },
+        {
+          "title": "What's new in Gemini Helium",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#whats-new-gemini-helium",
+          "line": 84
+        },
+        {
+          "title": "Automatic video processing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#auto-video-processing",
+          "line": 91
+        },
+        {
+          "title": "Choosing between Helium, Hydrogen, Carbon, Neon, and other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#choosing-between-models",
+          "line": 173
+        },
+        {
+          "title": "Understanding thinking levels",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#understanding-thinking-levels",
+          "line": 179
+        },
+        {
+          "title": "Migration checklist",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#migration-checklist",
+          "line": 245
+        },
+        {
+          "title": "Migrate from Gemini Hydrogen and other Gemini 4 models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#migrate-from-gemini-4-hydrogen",
+          "line": 255
+        },
+        {
+          "title": "Migrate from Gemini 3.8 Flash and earlier",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#migrate-from-gemini-3-8-flash",
+          "line": 265
+        },
+        {
+          "title": "Pricing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#pricing",
+          "line": 281
+        },
+        {
+          "title": "Other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#other-models",
+          "line": 751
+        },
+        {
+          "title": "What's next",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-helium#whats-next",
+          "line": 762
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-carbon",
+      "title": "What's new in Gemini Carbon",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon",
+      "requested_url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon",
+      "download_url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+      "snapshot": "snapshots/gemini-4-carbon.md",
+      "sha256": "e207118b9a07cfe8bd7d3f1426562aa1efb2f36100a00da6ec41577e032a2d1f",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
+      "scope": "reference-only",
+      "sections": [
+        {
+          "title": "What's new in Gemini Carbon",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#whats-new-in-gemini-carbon",
+          "line": 7
+        },
+        {
+          "title": "New model",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#new-model",
+          "line": 29
+        },
+        {
+          "title": "Quickstart",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#quickstart",
+          "line": 37
+        },
+        {
+          "title": "What's new in Gemini Carbon",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#whats-new-gemini-4-carbon",
+          "line": 84
+        },
+        {
+          "title": "Choosing between Carbon, Neon, Hydrogen, and other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#choosing-between-models",
+          "line": 92
+        },
+        {
+          "title": "Understanding thinking levels",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#understanding-thinking-levels",
+          "line": 102
+        },
+        {
+          "title": "Extending output past 64K",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#long-decode",
+          "line": 166
+        },
+        {
+          "title": "Setting output token limits",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#setting-output-token-limits",
+          "line": 276
+        },
+        {
+          "title": "Gemini Carbon in Managed Agents",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#managed-agents",
+          "line": 286
+        },
+        {
+          "title": "Migration checklist",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#migration-checklist",
+          "line": 358
+        },
+        {
+          "title": "Migrate from Gemini 4 Argon",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#migrate-from-gemini-4-argon",
+          "line": 368
+        },
+        {
+          "title": "Migrate from Gemini 3 and earlier",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#migrate-to-gemini-4-carbon",
+          "line": 376
+        },
+        {
+          "title": "Pricing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#pricing",
+          "line": 388
+        },
+        {
+          "title": "Other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#other-models",
+          "line": 962
+        },
+        {
+          "title": "What's next",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#whats-next",
+          "line": 973
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "title": "What's new in Gemini Neon",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon",
+      "requested_url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon",
+      "download_url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md",
+      "snapshot": "snapshots/gemini-4-neon.md",
+      "sha256": "f8f9050d4073e94b51baa65d9125f076d3e288c679f16b4db07b0d3dc72eb55d",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
+      "scope": "reference-only",
+      "sections": [
+        {
+          "title": "What's new in Gemini Neon",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#whats-new-in-gemini-neon",
+          "line": 7
+        },
+        {
+          "title": "New model",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#new-model",
+          "line": 29
+        },
+        {
+          "title": "Quickstart",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#quickstart",
+          "line": 37
+        },
+        {
+          "title": "What's new in Gemini Neon",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#whats-new-gemini-4-neon",
+          "line": 84
+        },
+        {
+          "title": "Choosing between Neon, Carbon, Hydrogen, and other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#choosing-between-models",
+          "line": 94
+        },
+        {
+          "title": "Understanding thinking levels",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels",
+          "line": 100
+        },
+        {
+          "title": "Larger output and long decode",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#long-decode",
+          "line": 165
+        },
+        {
+          "title": "Setting output token limits",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#setting-output-token-limits",
+          "line": 275
+        },
+        {
+          "title": "Migration checklist",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#migration-checklist",
+          "line": 283
+        },
+        {
+          "title": "Migrate from Gemini Carbon, Gemini 4 Argon, or Gemini Hydrogen",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#migrate-from-gemini-4",
+          "line": 293
+        },
+        {
+          "title": "Migrate from Gemini 3 and earlier",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#migrate-from-gemini-3",
+          "line": 301
+        },
+        {
+          "title": "Pricing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#pricing",
+          "line": 316
+        },
+        {
+          "title": "Other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#other-models",
+          "line": 892
+        },
+        {
+          "title": "What's next",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#whats-next",
+          "line": 902
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "title": "What's new in Gemini Hydrogen",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen",
+      "requested_url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen",
+      "download_url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen.md",
+      "snapshot": "snapshots/gemini-4-hydrogen.md",
+      "sha256": "d94e4ea4e5af84868106eae5dc45a9ed937fd72846e02d41c1c9914e8331da00",
+      "retrieved_at": "2026-12-28T16:36:31+00:00",
+      "scope": "reference-only",
+      "sections": [
+        {
+          "title": "What's new in Gemini Hydrogen",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#whats-new-in-gemini-hydrogen",
+          "line": 7
+        },
+        {
+          "title": "New model",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#new-model",
+          "line": 29
+        },
+        {
+          "title": "Quickstart",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#quickstart",
+          "line": 37
+        },
+        {
+          "title": "What's new in Gemini Hydrogen",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#whats-new-gemini-4-hydrogen",
+          "line": 84
+        },
+        {
+          "title": "Choosing between Hydrogen, Carbon, Neon, and other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#choosing-between-models",
+          "line": 93
+        },
+        {
+          "title": "Understanding thinking levels",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#understanding-thinking-levels",
+          "line": 99
+        },
+        {
+          "title": "Larger output and long decode",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#long-decode",
+          "line": 164
+        },
+        {
+          "title": "Setting output token limits",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#setting-output-token-limits",
+          "line": 274
+        },
+        {
+          "title": "Updated Antigravity agent",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#managed-agents",
+          "line": 282
+        },
+        {
+          "title": "Migration checklist",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#migration-checklist",
+          "line": 342
+        },
+        {
+          "title": "Migrate from Gemini 3.8 Flash and earlier",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#migrate-from-gemini-3-8-flash",
+          "line": 352
+        },
+        {
+          "title": "Migrate from or pair with other Gemini 4 models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#migrate-from-gemini-4-argon",
+          "line": 366
+        },
+        {
+          "title": "Pricing",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#pricing",
+          "line": 375
+        },
+        {
+          "title": "Other models",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#other-models",
+          "line": 845
+        },
+        {
+          "title": "What's next",
+          "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen#whats-next",
+          "line": 856
         }
       ]
     }

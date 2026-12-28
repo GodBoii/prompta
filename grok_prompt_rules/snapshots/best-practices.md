@@ -1,8 +1,8 @@
-#### Model Capabilities
+#### Model capabilities
 
-# Best Practices Guide
+# Best practices guide
 
-This guide collects the practices that get the best results from Grok text and reasoning models on the xAI API. It covers which API to use, how to carry reasoning across turns, how to lower cost with prompt caching, how to configure requests, and how to run evaluations.
+This guide collects the practices that get the best results from Grok text and reasoning models on the Grok API. It covers which API to use, how to carry reasoning across turns, how to lower cost with prompt caching, how to configure requests, and how to run evaluations.
 
 Start with these settings:
 
@@ -32,12 +32,50 @@ Grok reasoning models think before they answer. The Responses API returns that r
 
 There are two ways to keep reasoning in the conversation:
 
-* Chain requests with `previous_response_id` while `store` is on (the default). SpaceXAI stores the reasoning with the response and restores it for you.
-* Manage the history yourself with `store: false`. Request the reasoning with `include: ["reasoning.encrypted_content"]` and append every output item to the next request's `input`. Each request is then self-contained and carries the full conversation, which you can log and replay.
+* Chain requests with `previous_response_id` while `store` is on (the default). SpaceXSI stores the reasoning with the response and restores it for you.
+* Manage the history yourself with `store: false`. Reasoning models return the encrypted reasoning by default on the Responses API; append every output item to the next request's `input`. Each request is then self-contained and carries the full conversation, which you can log and replay.
 
-`grok-4.7` returns `reasoning.encrypted_content` on every Responses API response, whether or not `include` lists it. Your code still has to send it back. See [Adding encrypted thinking content](/developers/model-capabilities/text/generate-text#adding-encrypted-thinking-content) for the full reference.
+Grok reasoning models return `reasoning.encrypted_content` on every Responses API response, whether or not `include` lists it. Non-reasoning models do not return `encrypted_content`. Even though `encrypted_content` is enabled by default, it is still recommended to explicitly add `reasoning.encrypted_content` to the `include` list. Your code still has to send it back. See [Adding encrypted thinking content](/developers/model-capabilities/text/generate-text#adding-encrypted-thinking-content) for the full reference.
 
 The following loop runs a scripted multi-turn conversation. It streams each turn, carries the encrypted reasoning forward, reuses one `prompt_cache_key` for the whole conversation, and prints how many input tokens were served from the cache:
+
+```javascript customLanguage="javascriptXAI"
+import { randomUUID } from "node:crypto";
+import { Grok } from "@grok/sdk";
+
+const client = new Grok();
+
+const conversationId = randomUUID();
+const history = [
+    { role: "system", content: "You are a careful analyst. Answer concisely." },
+];
+
+const turns = [
+    "A train leaves at 9:40 and arrives at 13:05. How long is the trip?",
+    "The return trip is 20% faster. When does it arrive if it leaves at 15:00?",
+];
+
+for (const turn of turns) {
+    history.push({ role: "user", content: turn });
+    const stream = await client.responses.create({
+        model: "grok-4.7",
+        input: history,
+        reasoning: { effort: "high" },
+        temperature: 0.7,
+        top_p: 0.95,
+        store: false,
+        stream: true,
+        prompt_cache_key: conversationId,
+    });
+    const response = await stream
+        .on("text", (text) => process.stdout.write(text))
+        .done();
+    console.log();
+    // toInput() returns every output item, including reasoning items with encrypted_content.
+    history.push(...response.toInput());
+    console.log(`Cached tokens: ${response.usage.input_tokens_details.cached_tokens}`);
+}
+```
 
 ```python customLanguage="pythonOpenAISDK"
 import os
@@ -48,7 +86,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
     timeout=httpx.Timeout(900.0),
 )
 
@@ -91,7 +129,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
     apiKey: process.env.XAI_API_KEY,
-    baseURL: "https://api.x.ai/v1",
+    baseURL: "https://api.grok.com/v1",
     timeout: 900000,
 });
 
@@ -229,11 +267,13 @@ Code drops reasoning most often in one of these ways:
 * It edits, reorders, or filters output items before sending them back. Pass them back exactly as received.
 * It rebuilds the conversation from a transcript in a different format, such as a Chat Completions `messages` array, between turns.
 
+[Troubleshooting Reasoning](/developers/advanced-api-usage/troubleshooting-reasoning) shows how to check your requests for each of these and how to fix them.
+
 For long agent loops, [WebSocket mode](/developers/advanced-api-usage/websocket-mode) reduces per-turn latency, and [context compaction](/developers/advanced-api-usage/context-compaction) keeps long conversations within the context window.
 
 ## Use prompt caching to lower cost
 
-The xAI API caches prompts automatically, and cached input tokens are billed at a lower rate than regular input tokens; see [Pricing](/developers/pricing) for each model's cached token price. The cache matches your input from the start: when a request begins with exactly the same items as an earlier request, that matching prefix is served from the cache, and only the new items are processed. Multi-turn conversations and agent loops benefit the most, because each turn resends everything before it.
+The Grok API caches prompts automatically, and cached input tokens are billed at a lower rate than regular input tokens; see [Pricing](/developers/pricing) for each model's cached token price. The cache matches your input from the start: when a request begins with exactly the same items as an earlier request, that matching prefix is served from the cache, and only the new items are processed. Multi-turn conversations and agent loops benefit the most, because each turn resends everything before it.
 
 To get the most cache hits:
 
@@ -268,7 +308,7 @@ Set the client timeout to at least 900 seconds, as the examples in this guide do
 >
 > Set `temperature` to 0.7 and `top_p` to 0.95, and don't deviate far from these values. Grok models don't respond well to other sampling settings, and quality usually drops when you change them.
 
-On [`POST /v1/chat/completions`](/developers/rest-api-reference/inference/chat-completions) and [`POST /v1/responses`](/developers/rest-api-reference/inference/responses), sampling uses at most `temperature` 1 and at most the model's default `top_p`. Current Grok text models default `top_p` to 0.95. The API accepts `temperature` from 0 to 2 and `top_p` up to 1, and a value above a cap is sampled as that cap. The Responses API echoes the values you sent on the response, including values above the cap. Omitting a field uses the model's default for that field.
+On [`POST /v1/chat/completions`](/developers/rest-api-reference/inference/chat-completions) and [`POST /v1/responses`](/developers/rest-api-reference/inference/responses), sampling uses at most `temperature` 1 and at most the model's default `top_p`. Current Grok text models default `top_p` to 0.95. The API accepts `temperature` from 0 to 2 and `top_p` up to 1, and a value above a cap is sampled as that cap. The Responses API echoes the capped values it sampled with, not the values you sent: a request with `temperature: 1.8` and `top_p: 1` comes back with `temperature: 1.0` and `top_p: 0.95`. Omitting a field uses the model's default for that field.
 
 Set both values explicitly on every request so your results don't depend on server defaults, and use the same values for every model you compare.
 

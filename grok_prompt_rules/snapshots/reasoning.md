@@ -1,57 +1,84 @@
-#### Model Capabilities
+#### Model capabilities
 
 # Reasoning
 
-## Key Features
+## Key features
 
 * **Think Before Responding**: Reasoning models think through problems step-by-step before delivering an answer.
 * **Math & Quantitative Strength**: Excels at numerical challenges, logic puzzles, and complex analytical tasks.
-* **Reasoning Trace**: Usage metrics expose `reasoning_tokens`. Some models can also return encrypted reasoning via `include: ["reasoning.encrypted_content"]` (see below).
+* **Reasoning Trace**: Usage metrics expose `reasoning_tokens`. Reasoning models return encrypted reasoning on the Responses API by default, and you can also request it with `include: ["reasoning.encrypted_content"]` (see below).
 
-### Encrypted Reasoning Content
+### Encrypted reasoning content
 
-The reasoning content is encrypted by us and can be returned if you pass `include: ["reasoning.encrypted_content"]` to the Responses API. You can send the encrypted content back to provide more context to a previous conversation. See [Adding encrypted thinking content](/developers/model-capabilities/text/generate-text#adding-encrypted-thinking-content) for more details on how to use the content.
+The reasoning content is encrypted by us and is returned on the Responses API by default for reasoning models. Non-reasoning models do not return `encrypted_content`. You can send the encrypted content back to provide more context to a previous conversation. See [Adding encrypted thinking content](/developers/model-capabilities/text/generate-text#adding-encrypted-thinking-content) for more details on how to use the content, and [Troubleshooting Reasoning](/developers/advanced-api-usage/troubleshooting-reasoning) to check that your multi-turn and tool-calling requests carry it.
 
 > [!NOTE]
-> Always returned for grok-4.7
+> Always returned
 >
-> On the Responses API, `grok-4.7` returns `reasoning.encrypted_content` on every response, whether or not `include` lists it, together with the encrypted outputs of any server-side tools. Reasoning items in the output carry an `encrypted_content` field; pass them back unchanged in the next request's `input` so the model keeps its reasoning across turns even when you manage conversation history yourself. Unlike an explicit `include`, this default does not stop SpaceXSI from storing the thinking trace server-side for rehydration, so clients that ignore the field keep working as before; whether the response itself is stored for `previous_response_id` is governed by `store`, not by this setting. Chat Completions is unaffected; it has no field for the ciphertext.
+> On the Responses API, Grok reasoning models return `reasoning.encrypted_content` on every response, whether or not `include` lists it, together with the encrypted outputs of any server-side tools. Non-reasoning models do not return `encrypted_content`. Even though `encrypted_content` is enabled by default, it is still recommended to explicitly add `reasoning.encrypted_content` to the `include` list. Reasoning items in the output carry an `encrypted_content` field; pass them back unchanged in the next request's `input` so the model keeps its reasoning across turns even when you manage conversation history yourself. Unlike an explicit `include`, this default does not stop SpaceXSI from storing the thinking trace server-side for rehydration, so clients that ignore the field keep working as before; whether the response itself is stored for `previous_response_id` is governed by `store`, not by this setting. Chat Completions is unaffected; it doesn't have this field in the model response.
 
 > [!TIP]
 >
 > When using the Vercel AI SDK, encrypted reasoning content is automatically included under the hood as long as `store: false` is not specified. No additional configuration is needed.
 
+### When encrypted reasoning is dropped
+
+Encrypted reasoning is scoped to the team that created it. If a request sends back `encrypted_content` from another team, the API may ignore that reasoning. The request still returns `200`, with no response field listing what was ignored, and the model continues without it. Altered or truncated ciphertext still fails with `400` (`Could not decrypt the provided encrypted_content`).
+
+Keep each conversation on one team's API keys. See [Troubleshooting Reasoning](/developers/advanced-api-usage/troubleshooting-reasoning#replaying-reasoning-across-teams).
+
 ## The `reasoning_effort` parameter
 
-`grok-4.7`, `grok-4.6`, and `grok-4.5` support the `reasoning_effort` parameter, which controls how much effort the model spends thinking before responding.
+`grok-4.7`, `grok-4.6`, `grok-4.5`, and `grok-4.3` support the `reasoning_effort` parameter, which controls how much effort the model spends thinking before responding.
 
-If not specified, `reasoning_effort` defaults to `"high"`. Reasoning cannot be disabled.
+If not specified, `reasoning_effort` uses the model's default: `"high"` on `grok-4.7`, `grok-4.6`, and `grok-4.5`, and `"low"` on `grok-4.3`. Only `grok-4.3` accepts `"none"`, which turns reasoning off. On the other models reasoning cannot be disabled, and a request with `"none"` returns a `400` error.
 
-`presencePenalty`, `frequencyPenalty`, and `stop` cannot be used with reasoning models. Requests that include them return an error.
+`presence_penalty` and `frequency_penalty` are not supported by current Grok models, and `stop` is not supported by reasoning models. On the Chat Completions API, a request that sets one of them returns a `400` error. The Responses API accepts all three but ignores them.
 
 ### Effort levels
 
 | Setting | Description | Best For |
 |---|---|---|
+| `"none"` | No reasoning. Available only on `grok-4.3` | Simple prompts where latency and cost matter most. |
 | `"low"` | Uses some reasoning tokens, but still fast | Latency-sensitive agentic use and simple tool calling. |
 | `"medium"` | More thinking for less-latency sensitive applications | Complex data analysis and long-context reasoning. |
-| `"high"` (default) | Uses more reasoning tokens for deeper thinking | Very challenging problems, complex math, multi-step logic, competition-level tasks |
+| `"high"` | Uses more reasoning tokens for deeper thinking. Available on `grok-4.5` and later and on `grok-4.20-multi-agent` | Very challenging problems, complex math, multi-step logic, competition-level tasks |
 | `"xhigh"` | Maximum reasoning depth, with correspondingly higher latency | The hardest problems, where answer quality matters more than response time |
 
 > [!TIP]
 >
-> `"xhigh"` is available on `grok-4.6` and later. On models that do not support it, such as `grok-4.5`, requests with `"xhigh"` are treated as `"high"`.
+> `"xhigh"` is available on `grok-4.6` and later. On `grok-4.5`, requests with `"xhigh"` are treated as `"high"`.
 
 ### Setting reasoning effort
 
 The following example sets `reasoning_effort` to `"high"` for a challenging math proof. You can substitute `"low"`, `"medium"`, or (on supported models) `"xhigh"` as needed.
+
+```typescript customLanguage="javascriptXAI" highlightedLines="7"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const response = await client.responses.create({
+  model: 'grok-4.7',
+  reasoning: { effort: 'high' },
+  input: [
+    { role: 'system', content: 'You are a highly intelligent AI assistant.' },
+    {
+      role: 'user',
+      content: 'Find all prime numbers p such that p^2 + 2 is also prime. Prove your answer.',
+    },
+  ],
+});
+
+console.log('Final Response:', response.toText());
+```
 
 ```typescript customLanguage="javascriptAISDK" highlightedLines="9"
 import { xai } from '@ai-sdk/xai';
 import { generateText } from 'ai';
 
 const result = await generateText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: 'You are a highly intelligent AI assistant.',
   prompt: 'Find all prime numbers p such that p^2 + 2 is also prime. Prove your answer.',
   providerOptions: {
@@ -68,7 +95,7 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
     api_key=os.getenv("XAI_API_KEY"),
     timeout=httpx.Timeout(3600.0),
 )
@@ -90,7 +117,7 @@ print(text)
 ```
 
 ```bash customLanguage="bash" highlightedLines="7"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -145,18 +172,42 @@ For `grok-4.20-multi-agent`, the `reasoning.effort` parameter controls **how man
 | `grok-4.7` | `reasoning.effort`: `"low"` / `"medium"` / `"high"` (default) / `"xhigh"` | Controls reasoning depth (cannot be disabled) |
 | `grok-4.6` | `reasoning.effort`: `"low"` / `"medium"` / `"high"` (default) / `"xhigh"` | Controls reasoning depth (cannot be disabled) |
 | `grok-4.5` | `reasoning.effort`: `"low"` / `"medium"` / `"high"` (default) | Controls reasoning depth (cannot be disabled) |
+| `grok-4.3` | `reasoning.effort`: `"none"` / `"low"` (default) / `"medium"` | Controls reasoning depth; `"none"` turns reasoning off |
 | `grok-4.20-multi-agent` | `reasoning.effort`: `"low"` / `"medium"` / `"high"` / `"xhigh"` | Controls agent count (4 or 16) |
 
-## Summarized Reasoning Content
+## Summarized reasoning content
 
 For `grok-4.7`, we expose summarizations of the model's internal reasoning. Here's an example of how to stream the reasoning summary deltas alongside the final response:
+
+```typescript customLanguage="javascriptXAI"
+import { Grok } from '@grok/sdk';
+
+const client = new Grok();
+
+const stream = await client.responses.create({
+  model: 'grok-4.7',
+  input: [
+    { role: 'system', content: 'You are a highly intelligent AI assistant.' },
+    {
+      role: 'user',
+      content:
+        'A projectile is launched at 30 m/s at 37° above horizontal from a 45 m cliff. Find its speed on impact. (g=10 m/s²)',
+    },
+  ],
+  stream: true,
+});
+
+console.log('\n\n--------- Reasoning ---------');
+
+await stream.on('reasoning', (text) => process.stdout.write(text)).done();
+```
 
 ```typescript customLanguage="javascriptAISDK"
 import { xai } from '@ai-sdk/xai';
 import { streamText } from 'ai';
 
 const result = streamText({
-  model: xai.responses('grok-4.7'),
+  model: xai('grok-4.7'),
   system: 'You are a highly intelligent AI assistant.',
   prompt: 'A projectile is launched at 30 m/s at 37° above horizontal from a 45 m cliff. Find its speed on impact. (g=10 m/s²)'
 });
@@ -176,7 +227,7 @@ import httpx
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.x.ai/v1",
+    base_url="https://api.grok.com/v1",
     api_key=os.getenv("XAI_API_KEY"),
     timeout=httpx.Timeout(3600.0),
 )
@@ -197,7 +248,7 @@ for event in stream:
 ```
 
 ```bash customLanguage="bash"
-curl https://api.x.ai/v1/responses \
+curl https://api.grok.com/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $XAI_API_KEY" \
   -m 3600 \
@@ -244,7 +295,7 @@ for response, chunk in chat.stream():
         print(chunk.reasoning_content, end="", flush=True)
 ```
 
-### Sample Output
+### Sample output
 
 ```output
 --------- Reasoning ---------

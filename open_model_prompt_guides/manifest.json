@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-11-05",
+  "verified_at": "2026-12-28",
   "selection_policy": "Dated curated set of 15 leading open-weight general/reasoning/coding models, balancing flagship capability, specialization and developer diversity. Not a universal benchmark rank. Ordering is editorial, not numerical performance ranking. Official model repository and weight-file presence are checked. Open-weight is not a claim that training data, code or licenses are fully open source.",
   "selection_discovery": [
     "https://artificialwatch.com/open-weights",
@@ -7,12 +7,182 @@
   ],
   "models": [
     {
+      "id": "nemochonk-nano-95b",
+      "name": "NemoChonk Nano 95B A7B Preview",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "001e8a39c5a0559a4da5683056bcc5547f0a2a18",
+      "retrieved_at": "2026-12-28T16:41:06.483817+00:00",
+      "role": "Efficient general preview",
+      "license": "other",
+      "gated": false,
+      "weight_files_present": true,
+      "guidance_kind": "Prompt-related model-card sections",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
+      "files": [
+        {
+          "title": "README.md",
+          "snapshot": "nemochonk-nano-95b/README.md",
+          "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/001e8a39c5a0559a4da5683056bcc5547f0a2a18/README.md",
+          "download_url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/resolve/001e8a39c5a0559a4da5683056bcc5547f0a2a18/README.md",
+          "sha256": "be54cc52f7d865b7ce6fe4f7aad3e2062e53c7f828327836404587cef1bed436",
+          "bytes": 15310
+        }
+      ],
+      "failures": [],
+      "generation_integration": "Main-screen dropdown: pinned README model-card recommendations only. Other archived documents remain reference material; generator model is unchanged."
+    },
+    {
+      "id": "nemochonk-flash-422b",
+      "name": "NemoChonk Flash 422B A24B Preview",
+      "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "revision": "5941d164b2d55751022d52304750b9878eafac29",
+      "retrieved_at": "2026-12-28T16:41:05.914149+00:00",
+      "role": "Large general and reasoning preview",
+      "license": "other",
+      "gated": false,
+      "weight_files_present": true,
+      "guidance_kind": "Prompt-related model-card sections",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
+      "files": [
+        {
+          "title": "README.md",
+          "snapshot": "nemochonk-flash-422b/README.md",
+          "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/5941d164b2d55751022d52304750b9878eafac29/README.md",
+          "download_url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/resolve/5941d164b2d55751022d52304750b9878eafac29/README.md",
+          "sha256": "04377b75aa3724b3ba83a16d51cf731c521ab82e86e7a84c9e10e48e0b2e3cee",
+          "bytes": 14471
+        }
+      ],
+      "failures": [],
+      "generation_integration": "Main-screen dropdown: pinned README model-card recommendations only. Other archived documents remain reference material; generator model is unchanged."
+    },
+    {
+      "id": "glm-5-4",
+      "name": "GLM-5.4",
+      "repo": "zai-org/GLM-5.4",
+      "url": "https://huggingface.co/zai-org/GLM-5.4",
+      "revision": "e123c583d8cea643b7fec941d9b4b925a4ca4c2b",
+      "retrieved_at": "2026-12-28T16:41:05.347931+00:00",
+      "role": "Frontier coding and agents",
+      "license": "other",
+      "gated": false,
+      "weight_files_present": true,
+      "guidance_kind": "Prompt-related model-card sections",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
+      "files": [
+        {
+          "title": "README.md",
+          "snapshot": "glm-5-4/README.md",
+          "url": "https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/README.md",
+          "download_url": "https://huggingface.co/zai-org/GLM-5.4/resolve/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/README.md",
+          "sha256": "9e1834d1203a2ccc2a19932bb89132d61256e4ab0130838bf6c2c09c6aaa4078",
+          "bytes": 5187
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "glm-5-4/generation_config.json",
+          "url": "https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/generation_config.json",
+          "download_url": "https://huggingface.co/zai-org/GLM-5.4/resolve/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/generation_config.json",
+          "sha256": "468d718c21110cdf463d33ce655ac276774d7ad53b81bd15e73605f6917c0378",
+          "bytes": 194
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "glm-5-4/LICENSE",
+          "url": "https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/LICENSE",
+          "download_url": "https://huggingface.co/zai-org/GLM-5.4/resolve/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/LICENSE",
+          "sha256": "12802fe4b47b1bf247a923efa228ae1ccff067430685800e29c5690aa0eb8c04",
+          "bytes": 4261
+        }
+      ],
+      "failures": [],
+      "generation_integration": "Main-screen dropdown: pinned README model-card recommendations only. Other archived documents remain reference material; generator model is unchanged."
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "retrieved_at": "2026-12-28T16:41:04.642939+00:00",
+      "role": "Compact general reasoning and 1M context",
+      "license": "apache-2.0",
+      "gated": false,
+      "weight_files_present": true,
+      "guidance_kind": "Prompt-related model-card sections",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
+      "files": [
+        {
+          "title": "README.md",
+          "snapshot": "qwen4-35b-a3b/README.md",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md",
+          "download_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md",
+          "sha256": "eed00fb5a379276532f6441312e56ef0d80d1c51d429e72a1438cec40048db42",
+          "bytes": 16181
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "qwen4-35b-a3b/generation_config.json",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/generation_config.json",
+          "download_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/generation_config.json",
+          "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+          "bytes": 201
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "qwen4-35b-a3b/LICENSE",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE",
+          "download_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE",
+          "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+          "bytes": 11544
+        }
+      ],
+      "failures": [],
+      "generation_integration": "Main-screen dropdown: pinned README model-card recommendations only. Other archived documents remain reference material; generator model is unchanged."
+    },
+    {
+      "id": "deepseek-v4-1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+      "retrieved_at": "2026-12-28T16:41:04.005094+00:00",
+      "role": "General reasoning, coding and agents",
+      "license": "mit",
+      "gated": false,
+      "weight_files_present": true,
+      "guidance_kind": "Prompt-related model-card sections",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
+      "files": [
+        {
+          "title": "README.md",
+          "snapshot": "deepseek-v4-1-flash-1214/README.md",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/README.md",
+          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/README.md",
+          "sha256": "7bbd2351cfab0b658fa449b00d7a8c6b776484cf4dcd7cafc08924a972945263",
+          "bytes": 5784
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "deepseek-v4-1-flash-1214/LICENSE",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE",
+          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE",
+          "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+          "bytes": 1084
+        }
+      ],
+      "failures": [],
+      "generation_integration": "Main-screen dropdown: pinned README model-card recommendations only. Other archived documents remain reference material; generator model is unchanged."
+    },
+    {
       "id": "kimi-k3-1-pro",
       "name": "Kimi K3.1 Pro",
       "repo": "moonshotai/Kimi-K3.1-Pro",
       "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
-      "revision": "d9e99b0792a5e93b78ea9bea62a68167e36ddd9e",
-      "retrieved_at": "2026-11-05T22:21:54.712787+00:00",
+      "revision": "c51ef0766d2cef8b78c972f97710245f9866c939",
+      "retrieved_at": "2026-12-28T16:40:59.660243+00:00",
       "role": "Frontier general reasoning",
       "license": "other",
       "gated": false,
@@ -23,24 +193,24 @@
         {
           "title": "README.md",
           "snapshot": "kimi-k3-1-pro/README.md",
-          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/README.md",
-          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/README.md",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/README.md",
+          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/c51ef0766d2cef8b78c972f97710245f9866c939/README.md",
           "sha256": "5daa13793292c65cf198b2f4997c69a21378a1688c40c8b3dbdf48a27dd15085",
           "bytes": 47653
         },
         {
           "title": "generation_config.json",
           "snapshot": "kimi-k3-1-pro/generation_config.json",
-          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/generation_config.json",
-          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/generation_config.json",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/generation_config.json",
+          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/c51ef0766d2cef8b78c972f97710245f9866c939/generation_config.json",
           "sha256": "c6648c25e9705af7fba8847e243840d21b5cc63ddeb6297f750a7ddbb6a02836",
           "bytes": 53
         },
         {
           "title": "LICENSE",
           "snapshot": "kimi-k3-1-pro/LICENSE",
-          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/LICENSE",
-          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/d9e99b0792a5e93b78ea9bea62a68167e36ddd9e/LICENSE",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/LICENSE",
+          "download_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/resolve/c51ef0766d2cef8b78c972f97710245f9866c939/LICENSE",
           "sha256": "da05c356f773d22a0e1c6de390f280304d7cee6eb56fa161aa789d30dedba63b",
           "bytes": 3077
         }
@@ -53,8 +223,8 @@
       "name": "DeepSeek V4.1 Flash 1017",
       "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "revision": "1bae0e1088993b9b82de08f59de5be5a34e42170",
-      "retrieved_at": "2026-11-05T22:21:54.515296+00:00",
+      "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+      "retrieved_at": "2026-12-28T16:41:00.346437+00:00",
       "role": "General reasoning, coding and agents",
       "license": "mit",
       "gated": false,
@@ -65,16 +235,16 @@
         {
           "title": "README.md",
           "snapshot": "deepseek-v4-1-flash/README.md",
-          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/1bae0e1088993b9b82de08f59de5be5a34e42170/README.md",
-          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/resolve/1bae0e1088993b9b82de08f59de5be5a34e42170/README.md",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/08c8657f02291e11b6f6b63e0e16014f8e748518/README.md",
+          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/resolve/08c8657f02291e11b6f6b63e0e16014f8e748518/README.md",
           "sha256": "b72b796e4f4c739eca5d0ad360a7679b39118ca7eb64891f7151a527b292c42a",
           "bytes": 5231
         },
         {
           "title": "LICENSE",
           "snapshot": "deepseek-v4-1-flash/LICENSE",
-          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/1bae0e1088993b9b82de08f59de5be5a34e42170/LICENSE",
-          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/resolve/1bae0e1088993b9b82de08f59de5be5a34e42170/LICENSE",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/08c8657f02291e11b6f6b63e0e16014f8e748518/LICENSE",
+          "download_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/resolve/08c8657f02291e11b6f6b63e0e16014f8e748518/LICENSE",
           "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
           "bytes": 1084
         }
@@ -137,8 +307,8 @@
       "name": "Qwen3.8 2.4T A95B",
       "repo": "Qwen/Qwen3.8-2.4T-A95B",
       "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
-      "revision": "207bd685a7e3696cfaff12ded7c6a7ea0f88c996",
-      "retrieved_at": "2026-11-05T22:21:54.711814+00:00",
+      "revision": "4f885e51d6bbfee5866446d56d3f96f336c39723",
+      "retrieved_at": "2026-12-28T16:41:01.232985+00:00",
       "role": "Large general reasoning model",
       "license": "other",
       "gated": false,
@@ -149,10 +319,26 @@
         {
           "title": "README.md",
           "snapshot": "qwen3-8-max/README.md",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/README.md",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/README.md",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/README.md",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/4f885e51d6bbfee5866446d56d3f96f336c39723/README.md",
           "sha256": "7690c680c2d6eb284179ef5dd4db63260d248531cae9087b09b2c2200230f331",
           "bytes": 35755
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "qwen3-8-max/generation_config.json",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/generation_config.json",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/4f885e51d6bbfee5866446d56d3f96f336c39723/generation_config.json",
+          "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+          "bytes": 202
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "qwen3-8-max/LICENSE",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/LICENSE",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/4f885e51d6bbfee5866446d56d3f96f336c39723/LICENSE",
+          "sha256": "a136bc4137ef3d7a7a54963164a47270f73e497917728ea0f4407a0115db1290",
+          "bytes": 3390
         },
         {
           "title": "chat_template.jinja",
@@ -161,22 +347,6 @@
           "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/chat_template.jinja",
           "sha256": "40ce34a5bcbc0231462740761215bc31a83882a8b3a4b6aa1c6e869b95945e4e",
           "bytes": 7495
-        },
-        {
-          "title": "generation_config.json",
-          "snapshot": "qwen3-8-max/generation_config.json",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/generation_config.json",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/generation_config.json",
-          "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
-          "bytes": 202
-        },
-        {
-          "title": "LICENSE",
-          "snapshot": "qwen3-8-max/LICENSE",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/LICENSE",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/resolve/207bd685a7e3696cfaff12ded7c6a7ea0f88c996/LICENSE",
-          "sha256": "a136bc4137ef3d7a7a54963164a47270f73e497917728ea0f4407a0115db1290",
-          "bytes": 3390
         }
       ],
       "failures": [],
@@ -237,22 +407,38 @@
       "name": "Mistral Large 4",
       "repo": "mistralai/Mistral-Large-4-1T-A52B",
       "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
-      "revision": "af26e7869af601441d5cdf75a1272469ddc3d059",
-      "retrieved_at": "2026-11-05T22:21:55.540830+00:00",
+      "revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
+      "retrieved_at": "2026-12-28T16:41:02.019177+00:00",
       "role": "Large general model",
       "license": "other",
       "gated": false,
       "weight_files_present": true,
       "guidance_kind": "Prompt-related model-card sections",
-      "dedicated_prompting_manual": "Family-wide guidance; model-specific parameters remain in the pinned model card.",
+      "dedicated_prompting_manual": "not established; model card and official template provided",
       "files": [
         {
           "title": "README.md",
           "snapshot": "mistral-large-4/README.md",
-          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/af26e7869af601441d5cdf75a1272469ddc3d059/README.md",
-          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/af26e7869af601441d5cdf75a1272469ddc3d059/README.md",
+          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/6c0166e17ab8a3d504ff1553804abec9fb0993dc/README.md",
+          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/6c0166e17ab8a3d504ff1553804abec9fb0993dc/README.md",
           "sha256": "498bf4121e75f5582ee276f8ad6c6d96eea78885c878819dd1551c2dd84dc92c",
           "bytes": 19174
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "mistral-large-4/generation_config.json",
+          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/6c0166e17ab8a3d504ff1553804abec9fb0993dc/generation_config.json",
+          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/6c0166e17ab8a3d504ff1553804abec9fb0993dc/generation_config.json",
+          "sha256": "a148d24a7d4a88a3f85a000c9c805e4903598b07144e61aef9bb1ab1bc27c85c",
+          "bytes": 193
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "mistral-large-4/LICENSE",
+          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/6c0166e17ab8a3d504ff1553804abec9fb0993dc/LICENSE",
+          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/6c0166e17ab8a3d504ff1553804abec9fb0993dc/LICENSE",
+          "sha256": "d242ebedb53ffd7e26c220e3305665ca47e4e5267fa62ff4cdeb3953b8353c78",
+          "bytes": 2632
         },
         {
           "title": "chat_template.jinja",
@@ -261,22 +447,6 @@
           "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/af26e7869af601441d5cdf75a1272469ddc3d059/chat_template.jinja",
           "sha256": "d98cb33c51a88da63c7929592fb6348b1f4c2efb1b936c18ab93bb4520e1c8fc",
           "bytes": 14264
-        },
-        {
-          "title": "generation_config.json",
-          "snapshot": "mistral-large-4/generation_config.json",
-          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/af26e7869af601441d5cdf75a1272469ddc3d059/generation_config.json",
-          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/af26e7869af601441d5cdf75a1272469ddc3d059/generation_config.json",
-          "sha256": "a148d24a7d4a88a3f85a000c9c805e4903598b07144e61aef9bb1ab1bc27c85c",
-          "bytes": 193
-        },
-        {
-          "title": "LICENSE",
-          "snapshot": "mistral-large-4/LICENSE",
-          "url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/af26e7869af601441d5cdf75a1272469ddc3d059/LICENSE",
-          "download_url": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/af26e7869af601441d5cdf75a1272469ddc3d059/LICENSE",
-          "sha256": "d242ebedb53ffd7e26c220e3305665ca47e4e5267fa62ff4cdeb3953b8353c78",
-          "bytes": 2632
         },
         {
           "title": "Mistral prompting guide · original HTML",
@@ -475,8 +645,8 @@
       "name": "MiMo V2.6 Pro MOPD",
       "repo": "XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
       "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
-      "revision": "da71ee15e76a8849bd1a9610195c452007a79678",
-      "retrieved_at": "2026-11-05T22:21:55.739002+00:00",
+      "revision": "e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a",
+      "retrieved_at": "2026-12-28T16:41:02.692080+00:00",
       "role": "Large general and agentic model",
       "license": "mit",
       "gated": false,
@@ -487,10 +657,18 @@
         {
           "title": "README.md",
           "snapshot": "mimo-v2-6-pro/README.md",
-          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/blob/da71ee15e76a8849bd1a9610195c452007a79678/README.md",
-          "download_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/resolve/da71ee15e76a8849bd1a9610195c452007a79678/README.md",
-          "sha256": "a9bddb669274da67c62495ebbb47a0e251ccc4665f65a01bcf2fddc2cff7589a",
-          "bytes": 11168
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/blob/e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a/README.md",
+          "download_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/resolve/e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a/README.md",
+          "sha256": "ccc0b1b8b1750f87675663955867cb407f2ee53e2936f18ce64f6c0b02b69652",
+          "bytes": 11280
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "mimo-v2-6-pro/generation_config.json",
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/blob/e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a/generation_config.json",
+          "download_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/resolve/e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a/generation_config.json",
+          "sha256": "eecf00d9701921271c904a916c425ba6db61bcd190902e200d0a322bfd5572dd",
+          "bytes": 195
         },
         {
           "title": "chat_template.jinja",
@@ -499,14 +677,6 @@
           "download_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/resolve/da71ee15e76a8849bd1a9610195c452007a79678/chat_template.jinja",
           "sha256": "11ea52e156de38a458e6b7720ad45915d65b97d4ec979a09f55e3c9bd1b4d059",
           "bytes": 3867
-        },
-        {
-          "title": "generation_config.json",
-          "snapshot": "mimo-v2-6-pro/generation_config.json",
-          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/blob/da71ee15e76a8849bd1a9610195c452007a79678/generation_config.json",
-          "download_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/resolve/da71ee15e76a8849bd1a9610195c452007a79678/generation_config.json",
-          "sha256": "eecf00d9701921271c904a916c425ba6db61bcd190902e200d0a322bfd5572dd",
-          "bytes": 195
         }
       ],
       "failures": [],
@@ -719,8 +889,8 @@
       "name": "Qwen3.8 Flash Next",
       "repo": "Qwen/Qwen3.8-Flash-Next",
       "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
-      "revision": "7ecef55a2e549814c62143fcf8b5be457695e3b9",
-      "retrieved_at": "2026-11-05T22:21:56.833208+00:00",
+      "revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
+      "retrieved_at": "2026-12-28T16:41:03.366715+00:00",
       "role": "Efficient general and agentic model",
       "license": "other",
       "gated": false,
@@ -731,10 +901,26 @@
         {
           "title": "README.md",
           "snapshot": "qwen3-8-flash-next/README.md",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/7ecef55a2e549814c62143fcf8b5be457695e3b9/README.md",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/7ecef55a2e549814c62143fcf8b5be457695e3b9/README.md",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/README.md",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/README.md",
           "sha256": "5c151489c5de6ba51318e5e03d9ffb80622f118b37e7af550a6c174c5a9fe104",
           "bytes": 65087
+        },
+        {
+          "title": "generation_config.json",
+          "snapshot": "qwen3-8-flash-next/generation_config.json",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/generation_config.json",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/generation_config.json",
+          "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+          "bytes": 202
+        },
+        {
+          "title": "LICENSE",
+          "snapshot": "qwen3-8-flash-next/LICENSE",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/LICENSE",
+          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/LICENSE",
+          "sha256": "a0dc422560841fd68e06d974907f8b4c709bca44a67daad2b528437bdf676c08",
+          "bytes": 3235
         },
         {
           "title": "chat_template.jinja",
@@ -743,22 +929,6 @@
           "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/7ecef55a2e549814c62143fcf8b5be457695e3b9/chat_template.jinja",
           "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
           "bytes": 8952
-        },
-        {
-          "title": "generation_config.json",
-          "snapshot": "qwen3-8-flash-next/generation_config.json",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/7ecef55a2e549814c62143fcf8b5be457695e3b9/generation_config.json",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/7ecef55a2e549814c62143fcf8b5be457695e3b9/generation_config.json",
-          "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
-          "bytes": 202
-        },
-        {
-          "title": "LICENSE",
-          "snapshot": "qwen3-8-flash-next/LICENSE",
-          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/7ecef55a2e549814c62143fcf8b5be457695e3b9/LICENSE",
-          "download_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/7ecef55a2e549814c62143fcf8b5be457695e3b9/LICENSE",
-          "sha256": "a0dc422560841fd68e06d974907f8b4c709bca44a67daad2b528437bdf676c08",
-          "bytes": 3235
         }
       ],
       "failures": [],
