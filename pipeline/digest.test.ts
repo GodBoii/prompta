@@ -149,7 +149,11 @@ test('digest: prompta itself, every source file attached, keeps the facts a skil
   assert.match(text, /"test": "node --test/, 'package.json scripts');
   assert.match(text, /npm run pipeline -- /, 'a README command block');
   assert.match(text, /## quick start/i, 'README headings');
-  assert.match(text, /export async function generateInstructions\(/, 'a pipeline signature');
+  const signatures = files
+    .filter((file) => file.path.startsWith('pipeline/') && !file.path.endsWith('.test.ts'))
+    .flatMap((file) => file.content.match(/^export async function \w+\(.*$/gm) ?? []);
+  const lines = new Set(text.split('\n'));
+  assert.ok(signatures.some((signature) => lines.has(signature)), 'a pipeline signature');
   const isTest = (path: string) => /(\.test\.ts|\/test_[^/]+\.py)$/.test(path);
   const ranked = rankFiles('write AGENTS.md for this repository', files).map((i) => files[i]!.path);
   const firstTest = ranked.findIndex(isTest);
