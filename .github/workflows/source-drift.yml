@@ -3,7 +3,7 @@ name: source-drift
 # Once a week, downloads the official guides again (with the same refresh_sources.py) and compares the snapshots
 # with the saved ones. If a source changed, the run fails: rules built on the old text
 # must be rechecked and updated by hand. The run itself commits nothing.
-# Grok is checked by a separate read-only script (grok_prompt_rules/check_sources.py): its snapshots were downloaded by hand.
+# Grok is checked by a separate read-only script (knowledge/providers/grok/check_sources.py): its snapshots were downloaded by hand.
 
 on:
   schedule:
@@ -27,14 +27,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Download the guides again
-        run: python3 ${{ matrix.provider }}_prompt_rules/refresh_sources.py
+        run: python3 knowledge/providers/${{ matrix.provider }}/refresh_sources.py
       - name: Compare snapshots
         run: |
-          if git diff --quiet -- '${{ matrix.provider }}_prompt_rules/snapshots'; then
+          if git diff --quiet -- 'knowledge/providers/${{ matrix.provider }}/snapshots'; then
             echo "${{ matrix.provider }} sources have not changed."
           else
-            git diff --stat -- '${{ matrix.provider }}_prompt_rules/snapshots'
-            git diff -- '${{ matrix.provider }}_prompt_rules/snapshots' > drift-${{ matrix.provider }}.diff
+            git diff --stat -- 'knowledge/providers/${{ matrix.provider }}/snapshots'
+            git diff -- 'knowledge/providers/${{ matrix.provider }}/snapshots' > drift-${{ matrix.provider }}.diff
             echo "::error::The official ${{ matrix.provider }} guides changed: recheck rules.json and update the snapshots with refresh_sources.py"
             exit 1
           fi
@@ -54,4 +54,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check Grok snapshots against docs.x.ai
-        run: python3 grok_prompt_rules/check_sources.py
+        run: python3 knowledge/providers/grok/check_sources.py

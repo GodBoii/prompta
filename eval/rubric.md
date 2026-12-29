@@ -63,4 +63,4 @@ The judge must explain each score in one sentence; a score without an explanatio
 
 - Whether the technique choice was right: that is a separate metric (`expectedHit` in the report), and it cannot
   be asked of the same judge that scores the prompt — that would be self-confirmation.
-- How well a model performs with the finished prompt: that needs a run on real data (`eval/execute.ts`).
+- How well a model performs with the finished prompt: that needs a run on real data (`eval/benchmarks/execute.ts`).

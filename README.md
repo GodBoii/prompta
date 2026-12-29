@@ -4,7 +4,7 @@ Turn a rough, stream-of-thoughts request into a structured prompt—or a `SKILL.
 
 Unlike generic prompt templates, Prompta compiles prompts from a 90-technique catalog or dated snapshots of official provider guides (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, and 20 open-weight models), listing the exact rule IDs and source links used.
 
-![Prompta turns a rough request about customer reviews into up to five prompts and shows how to tailor them to your AI model](docs/demo/demo.gif)
+![Prompta turns a rough request about customer reviews into up to five prompts and shows how to tailor them to your AI model](docs/assets/demo.gif)
 
 90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
 
@@ -17,8 +17,8 @@ Requires Node.js 22.18+ and Python 3.12 (for the macOS desktop app). The CLI and
 ```bash
 git clone https://github.com/KazKozDev/prompta.git
 cd prompta
-python3 -m pip install -r desktop/requirements.txt
-python3 desktop/app.py
+python3 -m pip install -r apps/desktop/requirements.txt
+python3 apps/desktop/app.py
 ```
 
 Pick a provider and model in **Settings**. For CLI usage through a local Ollama daemon (no API key required):
@@ -42,7 +42,7 @@ That run took 43 s. Output depends on the model you choose.
 To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_next_prompts`, and `review_skill`):
 
 ```bash
-claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/mcp/server.ts
+claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/apps/mcp/server.ts
 ```
 
 ## Build a `SKILL.md` in the desktop app
@@ -51,7 +51,7 @@ The desktop app has two tabs: **Prompt** (one-task prompt for any chat) and **Sk
 
 Both tabs accept typed or locally dictated requests (Whisper model, ~490 MB, downloaded once in **Settings → Dictation**). You can also drop project files or a folder as reference material: git-ignored files and common secret files are skipped, and detected secrets in the rest are redacted.
 
-Each `SKILL.md` draft is built from the saved docs in `skill_rules/`, checked deterministically by `skill-validate.ts`, and repaired in at most one pass.
+Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, checked deterministically by `skill-validate.ts`, and repaired in at most one pass.
 
 ## How it works
 
@@ -60,9 +60,9 @@ thoughts → brief → technique gate → selection → synthesis → prompt + z
 ```
 
 - `brief.ts` extracts goal, format, language, stakes, and call budget, asking up to 3 clarifying questions for missing facts.
-- `catalog.ts` deterministically filters the 90 techniques in `catalog/catalog.json` by type, status, and budget before the model sees them (70 from The Prompt Report, 15 from Google's prompt engineering whitepaper, the rest from `archive-org-prompting/`).
+- `catalog.ts` deterministically filters the 90 techniques in `knowledge/techniques/catalog.json` by type, status, and budget before the model sees them (70 from The Prompt Report, 15 from Google's prompt engineering whitepaper, the rest from `knowledge/research/`).
 - `select.ts` chooses the cheapest technique that fits and explains why cheaper ones fall short. `synthesize.ts` fills its template.
-- With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `open_model_prompt_guides/`), synthesis uses only that target's saved official rules (`*_prompt_rules/`, `hermes_agent_prompt_guides/`, `open_model_prompt_guides/`).
+- With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `knowledge/open-models/`), synthesis uses only that target's saved official rules (`knowledge/providers/`, `knowledge/open-models/`).
 - Pasted material is delimited as data, and prompts handling external input receive a data-not-instructions guard (`injection.ts`).
 
 ## Configuration
@@ -99,13 +99,13 @@ Keys are read from the environment or `.env.local` in the repo root.
 ## Requirements
 
 - **Node.js 22.18+** — runs TypeScript directly with no build step and no npm runtime dependencies.
-- **Python 3.12** — desktop app only (`desktop/requirements.txt` installs pinned PyQt6).
+- **Python 3.12** — desktop app only (`apps/desktop/requirements.txt` installs pinned PyQt6).
 - **macOS** — desktop app only. Offline tests run on Ubuntu in CI; desktop tests and bundle builds run on macOS.
 
 ## Limitations
 
 - The desktop app is macOS only; Windows is untested.
-- `./desktop/build_standalone.sh` produces an ad-hoc signed, unnotarized Apple Silicon `.app` and `.dmg`, so another Mac requires allowing first launch in **Privacy & Security**.
+- `./scripts/build/build-standalone.sh` produces an ad-hoc signed, unnotarized Apple Silicon `.app` and `.dmg`, so another Mac requires allowing first launch in **Privacy & Security**.
 - The CLI has no target flag; named provider/model targets are available in the desktop app and MCP server.
 - One request runs at a time, taking tens of seconds to about a minute depending on the model.
 - Rule sets are dated snapshots (`source-drift.yml` reports upstream changes weekly but does not rewrite snapshots automatically).
@@ -118,19 +118,18 @@ Keys are read from the environment or `.env.local` in the repo root.
 
 ```bash
 npm ci
-npm test && npm run typecheck && python3 catalog/validate.py
+npm test && npm run typecheck && python3 scripts/maintenance/validate.py
 git config core.hooksPath .githooks
 ```
 
 ### Layout
 
-- `pipeline/` — core TypeScript pipeline (`cli.ts`, `brief.ts`, `select.ts`, `synthesize.ts`, `llm.ts`)
-- `catalog/` — 90-technique catalog and `validate.py`
-- `*_prompt_rules/`, `hermes_agent_prompt_guides/`, `open_model_prompt_guides/` — dated official snapshots and rules (20 open-weight models)
-- `skill_rules/` — official docs and rules for the **Skill** tab
-- `desktop/` — PyQt6 macOS window; `bridge.ts` passes JSON between Python and the pipeline
-- `mcp/server.ts` — MCP server (`improve_prompt`, `suggest_next_prompts`, `review_skill`)
-- `eval/` — live evaluation suite (28 tasks in `tasks.json`), rubric judge, and regression gate
+- [apps](apps/) contains the macOS desktop app, CLI and MCP server.
+- [core](core/) handles prompt generation, model adapters, attachments and skill validation.
+- [knowledge](knowledge/) holds the technique catalog, research, provider guidance and skill rules.
+- [eval](eval/) contains benchmarks, datasets and baselines.
+- [docs](docs/) contains [architecture notes](docs/architecture/README.md), [migration steps](docs/guides/migration.md) and demo assets.
+- [scripts](scripts/) builds the app, regenerates the catalog and renders the demo.
 
 </details>
 
@@ -146,6 +145,6 @@ git config core.hooksPath .githooks
 ![License](https://img.shields.io/badge/License-MIT-333?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-0.1.0-333?style=flat-square)
 
-[Issues](https://github.com/KazKozDev/prompta/issues) · [LICENSE](LICENSE) · [Desktop guide](desktop/README.md) · [MCP guide](mcp/README.md) · [LinkedIn](https://www.linkedin.com/in/kazkozdev/)
+[Issues](https://github.com/KazKozDev/prompta/issues) · [LICENSE](LICENSE) · [Desktop guide](apps/desktop/README.md) · [MCP guide](apps/mcp/README.md) · [LinkedIn](https://www.linkedin.com/in/kazkozdev/)
 
 </div>

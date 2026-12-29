@@ -1,6 +1,6 @@
 name: release
 
-# A version tag publishes a release: push `v0.2.0` after bumping APP_VERSION (desktop/app.py) and package.json
+# A version tag publishes a release: push `v0.2.0` after bumping APP_VERSION (apps/desktop/app.py) and package.json
 # to 0.2.0. The run checks the tag against both, runs the tests, builds the standalone dmg and attaches it to a
 # GitHub release with generated notes. Ordinary pushes still build the dmg in ci.yml, as a run artifact only.
 
@@ -23,10 +23,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Python dependencies
-        run: python3 -m pip install --quiet -r desktop/requirements-dev.txt -r desktop/requirements-voice.txt
+        run: python3 -m pip install --quiet -r apps/desktop/requirements-dev.txt -r apps/desktop/requirements-voice.txt
       - name: Tag matches the version
         run: |
-          APP="$(python3 -c 'import sys; sys.path.insert(0, "desktop"); from test_version import app_version; print(app_version())')"
+          APP="$(python3 -c 'import sys; sys.path.insert(0, "apps/desktop/tests"); from test_version import app_version; print(app_version())')"
           PKG="$(node -p 'require("./package.json").version')"
           TAG="${GITHUB_REF_NAME#v}"
           echo "tag $TAG · app $APP · package.json $PKG"
@@ -40,10 +40,10 @@ jobs:
           npm test
           ruff check .
           ruff format --check .
-          (cd desktop && python3 -m mypy)
-          cd desktop && python3 -m pytest -q
+          (cd apps/desktop && python3 -m mypy)
+          cd apps/desktop && python3 -m pytest -q
       - name: Standalone .app
-        run: ./desktop/build_standalone.sh
+        run: ./scripts/build/build-standalone.sh
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

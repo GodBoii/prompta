@@ -5,7 +5,7 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 
-# The build venv has the pinned ruff and mypy (desktop/requirements-dev.txt); otherwise whatever is on PATH.
+# The build venv has the pinned ruff and mypy (apps/desktop/requirements-dev.txt); otherwise whatever is on PATH.
 PY=python3
 [ -x .venv-build/bin/python3 ] && PY="$PWD/.venv-build/bin/python3"
 RUFF="$PY -m ruff"
@@ -13,5 +13,5 @@ $PY -m ruff --version >/dev/null 2>&1 || RUFF=ruff
 
 $RUFF check . || { echo "pre-commit: ruff check failed" >&2; exit 1; }
 $RUFF format --check . || { echo "pre-commit: run \`ruff format .\`" >&2; exit 1; }
-(cd desktop && $PY -m mypy) || { echo "pre-commit: mypy failed" >&2; exit 1; }
+(cd apps/desktop && $PY -m mypy) || { echo "pre-commit: mypy failed" >&2; exit 1; }
 npx --no-install tsc --noEmit || { echo "pre-commit: tsc failed" >&2; exit 1; }

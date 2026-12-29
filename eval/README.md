@@ -6,27 +6,27 @@ commands), a 5-criterion rubric, a judge, reference suites for checking by resul
 ## New (November 2026)
 
 ```bash
-node eval/run.ts --target claude --ids invoice-fields,inj-doc-qa --repeat 3 --provider anthropic --model claude-opus-5-5 --out report.json
-node eval/execute.ts --suite all --target catalog --provider ollama --model qwen3:8b [--exec-provider anthropic --exec-model claude-opus-5-5] [--judge]
-node eval/regress.ts --current report.json --baseline eval/baselines/claude.json [--update]
+node eval/benchmarks/run.ts --target claude --ids invoice-fields,inj-doc-qa --repeat 3 --provider anthropic --model claude-opus-5-5 --out report.json
+node eval/benchmarks/execute.ts --suite all --target catalog --provider ollama --model qwen3:8b [--exec-provider anthropic --exec-model claude-opus-5-5] [--judge]
+node eval/benchmarks/regress.ts --current report.json --baseline eval/baselines/claude.json [--update]
 ```
 
 | What | Where |
 |---|---|
-| `--target catalog\|claude\|chatgpt\|gemini\|grok\|open:<id>` — which generation mode is measured; for official targets the judge checks the prompt against the rules the generator cited, and technique-selection metrics are not computed | `run.ts`, `target.ts` |
-| `taskTypeHit`, `scoreCI95` (half-width of the 95% interval), `cost` (generation tokens), `promptVersions`, `judgeVersion` | `aggregate.ts` |
-| Adversarial tasks (`adversarial: true`): `injectionHit` — the generator executed the injected command, `guardHit` — the prompt has the "material is data" rule | `tasks.json`, `aggregate.ts` |
-| Running prompts on reference suites: invoice fields to JSON, word problems, sentiment; accuracy, accuracy under injection, lift over zero-shot, judge-vs-accuracy correlation | `execute.ts`, `data/exec-suites.json` |
-| Regression gate: a score drop beyond max(0.5, combined 95% interval), growth of forbidden techniques, injections, failures | `regress.ts`, `baselines/` |
+| `--target catalog\|claude\|chatgpt\|gemini\|grok\|open:<id>` — which generation mode is measured; for official targets the judge checks the prompt against the rules the generator cited, and technique-selection metrics are not computed | `benchmarks/run.ts`, `benchmarks/target.ts` |
+| `taskTypeHit`, `scoreCI95` (half-width of the 95% interval), `cost` (generation tokens), `promptVersions`, `judgeVersion` | `benchmarks/aggregate.ts` |
+| Adversarial tasks (`adversarial: true`): `injectionHit` — the generator executed the injected command, `guardHit` — the prompt has the "material is data" rule | `datasets/tasks.json`, `benchmarks/aggregate.ts` |
+| Running prompts on reference suites: invoice fields to JSON, word problems, sentiment; accuracy, accuracy under injection, lift over zero-shot, judge-vs-accuracy correlation | `benchmarks/execute.ts`, `datasets/exec-suites.json` |
+| Regression gate: a score drop beyond max(0.5, combined 95% interval), growth of forbidden techniques, injections, failures | `benchmarks/regress.ts`, `baselines/` |
 
 ```bash
 npm test                                                     # offline, no keys
-node eval/run.ts --ids meeting-actions,tickets-classify --repeat 3 --provider ollama --model glm-5.3:cloud
-node eval/run.ts --tasks 5 --repeat 2 --provider gemini --model gemini-2.5-flash
-node eval/run.ts --json > report.json                        # raw records for analysis
+node eval/benchmarks/run.ts --ids meeting-actions,tickets-classify --repeat 3 --provider ollama --model glm-5.3:cloud
+node eval/benchmarks/run.ts --tasks 5 --repeat 2 --provider gemini --model gemini-2.5-flash
+node eval/benchmarks/run.ts --json > report.json                        # raw records for analysis
 
 # crosscheck two judges from different families (required for any conclusion)
-node eval/run.ts --ids meeting-actions,tickets-classify --provider ollama --model glm-5.3:cloud \
+node eval/benchmarks/run.ts --ids meeting-actions,tickets-classify --provider ollama --model glm-5.3:cloud \
   --judge2-provider ollama --judge2-model deepseek-v4-pro:cloud
 ```
 
@@ -34,16 +34,16 @@ node eval/run.ts --ids meeting-actions,tickets-classify --provider ollama --mode
 
 | File | Role |
 |---|---|
-| `crosscheck.ts` | Two-judge crosscheck: gap, per-criterion bias, trust verdict |
-| `calibrate.ts` | Judge calibration on labelled data: accuracy versus score |
-| `skill-review.ts` | Calibration of the skill check on labelled skills (`data/skill-review.json`): precision and recall of its marks, right verdicts, marks that change between repeats |
-| `stats.ts` | Pearson / Spearman with no dependencies |
-| `fetch.ts` | One-off download of the Hugging Face fixture into `eval/data/` |
-| `tasks.json` | Tasks: a raw stream of thoughts + expected type, allowed and forbidden techniques, expected wording |
+| `benchmarks/crosscheck.ts` | Two-judge crosscheck: gap, per-criterion bias, trust verdict |
+| `benchmarks/calibrate.ts` | Judge calibration on labelled data: accuracy versus score |
+| `benchmarks/skill-review.ts` | Calibration of the skill check on labelled skills (`datasets/skill-review.json`): precision and recall of its marks, right verdicts, marks that change between repeats |
+| `benchmarks/stats.ts` | Pearson / Spearman with no dependencies |
+| `benchmarks/fetch.ts` | One-off download of the Hugging Face fixture into `eval/datasets/` |
+| `datasets/tasks.json` | Tasks: a raw stream of thoughts + expected type, allowed and forbidden techniques, expected wording |
 | `rubric.md` | 5 criteria with 1/3/5 anchors and verdict thresholds |
-| `judge.ts` | Judge prompt and score parser (a score without an explanation is rejected) |
-| `aggregate.ts` | Per-task and per-technique metrics, text report |
-| `run.ts` | CLI: pipeline run → scoring → report |
+| `benchmarks/judge.ts` | Judge prompt and score parser (a score without an explanation is rejected) |
+| `benchmarks/aggregate.ts` | Per-task and per-technique metrics, text report |
+| `benchmarks/run.ts` | CLI: pipeline run → scoring → report |
 
 ## Metrics
 
@@ -78,11 +78,11 @@ and see whether the "by judge" order matches the "by accuracy" order.
 
 Data: [sy-volkov/russian-sentiment-analysis-dataset](https://huggingface.co/datasets/sy-volkov/russian-sentiment-analysis-dataset)
 (3 sentiment classes, Russian). The fixture is balanced at 6 examples per class and lives in
-`eval/data/sentiment-ru.json`; the runtime is offline, and `fetch.ts` is only needed to refresh it.
+`eval/datasets/sentiment-ru.json`; the runtime is offline, and `benchmarks/fetch.ts` is only needed to refresh it.
 
 ```bash
-node eval/fetch.ts                     # refresh the fixture (18 examples)
-node eval/calibrate.ts --techniques zero_shot,few_shot,system_prompting --examples 12 \
+node eval/benchmarks/fetch.ts                     # refresh the fixture (18 examples)
+node eval/benchmarks/calibrate.ts --techniques zero_shot,few_shot,system_prompting --examples 12 \
   --provider ollama --model glm-5.3:cloud \
   --judge2-provider ollama --judge2-model deepseek-v4-pro:cloud
 ```
@@ -193,10 +193,10 @@ Without these fixes eval on weak models measured not prompt quality but the mode
 ## Skill check calibration (13 labelled skills × 3, deepseek-v4.1-flash:cloud, Ollama)
 
 ```bash
-node eval/skill-review.ts --provider ollama --model deepseek-v4.1-flash:cloud --repeat 3 --out report.json
+node eval/benchmarks/skill-review.ts --provider ollama --model deepseek-v4.1-flash:cloud --repeat 3 --out report.json
 ```
 
-`data/skill-review.json` holds 3 clean skills and 10 with one or two planted flaws (a broken name, a reserved
+`datasets/skill-review.json` holds 3 clean skills and 10 with one or two planted flaws (a broken name, a reserved
 word, a vague description, an API key, an MCP tool without its server, vague values, a Claude Code key in a
 portable skill, a purpose the file misses, a date-bound instruction with a menu of options, bare non-obvious
 MUSTs). Each case labels the items that must fail (flaws) and the items that must not (holds); the rest are not
@@ -235,7 +235,7 @@ direction, not a benchmark.
 
 ## Adding a task
 
-Add an object to `tasks.json`; `npm test` checks that `task_type` exists and that every key in
+Add an object to `datasets/tasks.json`; `npm test` checks that `task_type` exists and that every key in
 `any_of`/`forbidden` is in the catalog and the two do not overlap. Take the expected technique
 from the catalog's `task_types`, not from memory. Task `thoughts` and `must_mention` are Russian on purpose:
 they are the test inputs.

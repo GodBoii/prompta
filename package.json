@@ -8,14 +8,14 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test \"pipeline/**/*.test.ts\" \"mcp/**/*.test.ts\" \"eval/**/*.test.ts\" \"desktop/**/*.test.ts\"",
-    "pipeline": "node pipeline/cli.ts",
-    "eval": "node eval/run.ts",
+    "test": "node --test \"core/**/*.test.ts\" \"apps/mcp/**/*.test.ts\" \"eval/**/*.test.ts\" \"apps/desktop/**/*.test.ts\"",
+    "pipeline": "node apps/cli/cli.ts",
+    "eval": "node eval/benchmarks/run.ts",
     "typecheck": "tsc --noEmit",
-    "audit": "node eval/audit.ts",
-    "mcp": "node mcp/server.ts",
-    "eval:exec": "node eval/execute.ts",
-    "eval:regress": "node eval/regress.ts"
+    "audit": "node eval/benchmarks/audit.ts",
+    "mcp": "node apps/mcp/server.ts",
+    "eval:exec": "node eval/benchmarks/execute.ts",
+    "eval:regress": "node eval/benchmarks/regress.ts"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

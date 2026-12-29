@@ -3,7 +3,7 @@
 target-version = "py312"
 line-length = 120
 # Third-party snapshots kept byte-for-byte as downloaded.
-extend-exclude = ["skill_rules/snapshots"]
+extend-exclude = ["knowledge/skills/snapshots"]
 
 [format]
 quote-style = "preserve"  # the code mixes quotes; reformatting them all would bury real changes
@@ -14,8 +14,8 @@ extend-select = ["E501"]  # line length, checked at line-length above
 ignore = ["E741", "E731"]
 
 [lint.per-file-ignores]
-# Tests put desktop/ on sys.path before importing; library.py imports its Qt half late.
-"desktop/test_*.py" = ["E402"]
-"desktop/library.py" = ["E402"]
+# Tests put apps/desktop/ on sys.path before importing; library.py imports its Qt half late.
+"apps/desktop/tests/test_*.py" = ["E402"]
+"apps/desktop/ui/views/library.py" = ["E402"]
 # Technique templates are prompt text: kept whole so the generated catalog stays byte-for-byte the same.
-"catalog/build_catalog.py" = ["E501"]
+"scripts/maintenance/build_catalog.py" = ["E501"]

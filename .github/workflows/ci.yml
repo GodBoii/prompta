@@ -28,7 +28,7 @@ jobs:
           ruff check .
           ruff format --check .
       - name: Catalog
-        run: python3 catalog/validate.py
+        run: python3 scripts/maintenance/validate.py
 
   app-bundle:
     runs-on: macos-latest
@@ -41,26 +41,26 @@ jobs:
         with:
           python-version: '3.12'
       - name: Python dependencies
-        run: python3 -m pip install --quiet -r desktop/requirements-dev.txt -r desktop/requirements-voice.txt
+        run: python3 -m pip install --quiet -r apps/desktop/requirements-dev.txt -r apps/desktop/requirements-voice.txt
       - name: Types
-        run: cd desktop && python3 -m mypy
+        run: cd apps/desktop && python3 -m mypy
       - name: Desktop tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          cd desktop && python3 -m pytest -q
+          cd apps/desktop && python3 -m pytest -q
       - name: Screens
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python3 desktop/screenshots.py screens
+        run: python3 apps/desktop/screenshots.py screens
       - uses: actions/upload-artifact@v7
         with:
           name: screens
           path: screens/*.png
       - name: Build .app
-        run: ./desktop/build_app.sh
+        run: ./scripts/build/build-app.sh
       - name: Standalone .app
-        run: ./desktop/build_standalone.sh
+        run: ./scripts/build/build-standalone.sh
       - uses: actions/upload-artifact@v7
         with:
           name: Prompta-dmg

@@ -9,18 +9,28 @@ __pycache__/
 .venv-build/
 .whisper-models/
 .pytest_cache/
+.mypy_cache/
+
+# Screenshots rendered by apps/desktop/screenshots.py
+screens/
 
 # Local tool config, not part of Prompta
 .serena/
 
-# Source PDFs: local only, originals are linked from archive-org-prompting/README.md
-archive-org-prompting/pdf/
+# Source PDFs: local only, originals are linked from knowledge/research/README.md
+knowledge/research/pdf/
 
 # Personal model providers and their keys (desktop app), never committed
-desktop/providers.local.json
+apps/desktop/providers.local.json
 
-# The demo video: docs/demo/record.py builds it; the README plays the copy uploaded to GitHub
-docs/demo/demo.mp4
+# Only the GIF is published in the README.
+docs/assets/demo.mp4
+scripts/local/
 
 # Packs the app with personal settings and API keys for another Mac: local only
-desktop/make_transfer.sh
+apps/desktop/make_transfer.sh
+
+# An older checkout may still have private files here.
+/desktop/providers.local.json
+/desktop/make_transfer.sh
+/archive-org-prompting/pdf/
