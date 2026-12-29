@@ -4,7 +4,7 @@ Turn a rough, stream-of-thoughts request into a structured prompt—or a `SKILL.
 
 Unlike generic prompt templates, Prompta compiles prompts from a 90-technique catalog or dated snapshots of official provider guides (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, and 20 open-weight models), listing the exact rule IDs and source links used.
 
-![Prompta desktop app turning a changelog request into release-notes prompts with two tabs, Prompt and Skill](docs/demo/demo.gif)
+![Prompta turns a rough request about customer reviews into up to five prompts and shows how to tailor them to your AI model](docs/demo/demo.gif)
 
 90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
 
