@@ -7,6 +7,7 @@ __pycache__/
 
 .venv-whisper/
 .venv-build/
+.build-tools/
 .whisper-models/
 .pytest_cache/
 .mypy_cache/

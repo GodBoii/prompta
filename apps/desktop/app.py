@@ -373,7 +373,7 @@ class PromptaWindow(QMainWindow):
 
         return card
 
-    APP_VERSION = "0.1.0"
+    APP_VERSION = "0.1.1"
     AUTHOR = "KazKozDev"
     AUTHOR_URL = "https://github.com/KazKozDev"
 

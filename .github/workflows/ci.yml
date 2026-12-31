@@ -63,7 +63,7 @@ jobs:
       - name: Build .app
         run: ./scripts/build/build-app.sh
       - name: Standalone .app
-        run: ./scripts/build/build-standalone.sh
+        run: ./scripts/build/make-app.sh  # the command from the README, with its own Python and Node
       - uses: actions/upload-artifact@v7
         with:
           name: Prompta-dmg
