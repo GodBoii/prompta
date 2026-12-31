@@ -40,26 +40,31 @@ cd prompta
 ### Desktop app
 
 ```bash
-python3 -m pip install -r apps/desktop/requirements.txt
-python3 apps/desktop/app.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r apps/desktop/requirements.txt
+python apps/desktop/app.py
 ```
+
+Then pick a provider and model in **Settings**.
 
 ### CLI
 
-This example uses a local Ollama daemon and needs no API key. The `:cloud` model needs `ollama signin`; any local chat model works too.
+This example uses a local Ollama daemon and needs no API key. Its `:cloud` model needs a one-time sign-in; skip that line if you use a local chat model.
 
 ```bash
+ollama signin
 npm run pipeline -- "sort support emails into billing/shipping/returns, strict JSON" --provider ollama --model deepseek-v4.1-flash:cloud
 ```
 
-It prints the generated prompt, the reason for the chosen technique and the zero-shot baseline. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
+It prints the generated prompt, the reason for the chosen technique and the zero-shot baseline. Other providers need an API key in an environment variable or in `.env.local`: see the [CLI guide](docs/guides/cli.md).
 
 ### MCP server
 
-To connect it to Claude Code:
+To connect it to Claude Code, run this from the `prompta` folder:
 
 ```bash
-claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/apps/mcp/server.ts
+claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node "$PWD/apps/mcp/server.ts"
 ```
 
 It adds three tools: `improve_prompt`, `suggest_next_prompts` and `review_skill`. Other clients and settings are in the [MCP guide](apps/mcp/README.md).
@@ -75,7 +80,7 @@ The desktop app's **Skill** tab turns the same kind of rough request, plus any p
 3. The model picks the cheapest technique that still fits, says why cheaper ones fall short, and writes the prompt.
 4. You also get a zero-shot prompt, written without any technique, to compare with.
 
-If you chose a target model, its official guide replaces steps 2 and 3. Details are in the [architecture notes](docs/architecture/README.md).
+If you chose a target model, Prompta does not pick a technique. Instead of steps 2 and 3, the model writes the prompt by following the target's official guide. Details are in the [architecture notes](docs/architecture/README.md).
 
 ## Limitations
 

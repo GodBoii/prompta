@@ -5,6 +5,7 @@ release/
 .env.local
 __pycache__/
 
+.venv/
 .venv-whisper/
 .venv-build/
 .build-tools/
