@@ -37,7 +37,7 @@ Warnings: Prompt-injection guard added: input material is treated as data
 Filtered out before selection: 80 techniques
 ```
 
-That run took 43 s. Output depends on the model you choose.
+That run took 43 s. Output depends on the model you choose. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
 
 To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_next_prompts`, and `review_skill`):
 
@@ -45,13 +45,9 @@ To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_nex
 claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/apps/mcp/server.ts
 ```
 
-## Build a `SKILL.md` in the desktop app
+## Build a `SKILL.md`
 
-The desktop app has two tabs: **Prompt** (one-task prompt for any chat) and **Skill** (a reusable `SKILL.md` procedure in either portable format for Claude apps/API/Claude Code, or Claude Code only).
-
-Both tabs accept typed or locally dictated requests (Whisper model, ~490 MB, downloaded once in **Settings → Dictation**). You can also drop project files or a folder as reference material: git-ignored files and common secret files are skipped, and detected secrets in the rest are redacted.
-
-Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, checked deterministically by `skill-validate.ts`, and repaired in at most one pass.
+The desktop app's **Skill** tab turns the same kind of rough request, plus any project files you drop in, into a reusable `SKILL.md`. Each draft is checked by code against rules from the saved docs. See the [desktop guide](apps/desktop/README.md).
 
 ## How it works
 
@@ -59,79 +55,21 @@ Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, check
 thoughts → brief → technique gate → selection → synthesis → prompt + zero-shot baseline
 ```
 
-- `brief.ts` extracts goal, format, language, stakes, and call budget, asking up to 3 clarifying questions for missing facts.
-- `catalog.ts` deterministically filters the 90 techniques in `knowledge/techniques/catalog.json` by type, status, and budget before the model sees them (70 from The Prompt Report, 15 from Google's prompt engineering whitepaper, the rest from `knowledge/research/`).
-- `select.ts` chooses the cheapest technique that fits and explains why cheaper ones fall short. `synthesize.ts` fills its template.
-- With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `knowledge/open-models/`), synthesis uses only that target's saved official rules (`knowledge/providers/`, `knowledge/open-models/`).
-- Pasted material is delimited as data, and prompts handling external input receive a data-not-instructions guard (`injection.ts`).
-
-## Configuration
-
-### CLI flags
-
-| Flag | Default | What it does |
-|---|---|---|
-| `--provider` | `gemini` | Model provider: `gemini`, `openai`, `ollama`, `anthropic`, `xai` |
-| `--model` | `gemini-2.5-flash` | Generator model name |
-| `--budget N` | from brief | Max model calls a technique may use |
-| `--deterministic` | off | Fill the template without a synthesis call |
-| `--execution-profile` | `universal` | Target environment: `universal`, `web`, `local`, `agent` |
-| `--agent-capabilities` | none | Comma list with `agent`: `web,files,code,integrations` |
-| `--json` | off | Print the full result object as JSON |
-
-### Environment variables
-
-Keys are read from the environment or `.env.local` in the repo root.
-
-| Variable | Required | Default | What it does |
-|---|---|---|---|
-| `GEMINI_API_KEY` | When `--provider gemini` | — | Google Gemini API key |
-| `OPENAI_API_KEY` | When `--provider openai` | — | OpenAI API key |
-| `ANTHROPIC_API_KEY` | When `--provider anthropic` | — | Anthropic API key |
-| `XAI_API_KEY` | When `--provider xai` | — | xAI API key |
-| `OLLAMA_HOST` | No | local daemon | Custom Ollama server URL |
-| `OLLAMA_API_KEY` | For direct ollama.com API | — | Ollama cloud API key |
-| `PROMPTA_PROVIDER` | No | `ollama` | MCP server provider |
-| `PROMPTA_MODEL` | No | — | MCP server generator model |
-| `PROMPTA_API_KEY` | No | — | MCP server API key |
-| `PROMPTA_BASE_URL` | No | — | MCP server custom base URL |
-
-## Requirements
-
-- **Node.js 22.18+** — runs TypeScript directly with no build step and no npm runtime dependencies.
-- **Python 3.12** — desktop app only (`apps/desktop/requirements.txt` installs pinned PyQt6).
-- **macOS** — desktop app only. Offline tests run on Ubuntu in CI; desktop tests and bundle builds run on macOS.
+Code filters the catalog by task type, status and call budget, then the model picks the cheapest technique that fits and says why cheaper ones fall short. With a named target, synthesis uses only that target's saved official rules. Details are in the [architecture notes](docs/architecture/README.md).
 
 ## Limitations
 
-- The desktop app is macOS only; Windows is untested.
-- `./scripts/build/build-standalone.sh` produces an ad-hoc signed, unnotarized Apple Silicon `.app` and `.dmg`, so another Mac requires allowing first launch in **Privacy & Security**.
-- The CLI has no target flag; named provider/model targets are available in the desktop app and MCP server.
+- The desktop app is macOS only. The standalone build is for Apple Silicon and is not notarized.
+- The CLI has no target flag; named targets are available in the desktop app and MCP server.
 - One request runs at a time, taking tens of seconds to about a minute depending on the model.
-- Rule sets are dated snapshots (`source-drift.yml` reports upstream changes weekly but does not rewrite snapshots automatically).
-- History is stored locally in `~/Library/Application Support/Prompta/history.sqlite3` without API keys. API keys are saved to the macOS Keychain only if **Remember in Keychain** is enabled.
+- Provider rules are dated snapshots. A weekly job reports upstream changes but does not update them.
 
-<details>
-<summary>From source, tests, layout</summary>
-
-### Tests and checks
+## Development
 
 ```bash
 npm ci
 npm test && npm run typecheck && python3 scripts/maintenance/validate.py
-git config core.hooksPath .githooks
 ```
-
-### Layout
-
-- [apps](apps/) contains the macOS desktop app, CLI and MCP server.
-- [core](core/) handles prompt generation, model adapters, attachments and skill validation.
-- [knowledge](knowledge/) holds the technique catalog, research, provider guidance and skill rules.
-- [eval](eval/) contains benchmarks, datasets and baselines.
-- [docs](docs/) contains [architecture notes](docs/architecture/README.md), [migration steps](docs/guides/migration.md) and demo assets.
-- [scripts](scripts/) builds the app, regenerates the catalog and renders the demo.
-
-</details>
 
 ---
 
@@ -145,6 +83,6 @@ git config core.hooksPath .githooks
 ![License](https://img.shields.io/badge/License-MIT-333?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-0.1.0-333?style=flat-square)
 
-[Issues](https://github.com/KazKozDev/prompta/issues) · [LICENSE](LICENSE) · [Desktop guide](apps/desktop/README.md) · [MCP guide](apps/mcp/README.md) · [LinkedIn](https://www.linkedin.com/in/kazkozdev/)
+[Issues](https://github.com/KazKozDev/prompta/issues) · [LICENSE](LICENSE) · [Desktop guide](apps/desktop/README.md) · [CLI guide](docs/guides/cli.md) · [MCP guide](apps/mcp/README.md) · [LinkedIn](https://www.linkedin.com/in/kazkozdev/)
 
 </div>

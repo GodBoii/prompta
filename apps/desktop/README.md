@@ -15,6 +15,14 @@ Or straight from the terminal:
 python3 apps/desktop/app.py
 ```
 
+## Prompt and Skill tabs
+
+The desktop app has two tabs: **Prompt** (one-task prompt for any chat) and **Skill** (a reusable `SKILL.md` procedure in either portable format for Claude apps/API/Claude Code, or Claude Code only).
+
+Both tabs accept typed or locally dictated requests (Whisper model, ~490 MB, downloaded once in **Settings → Dictation**). You can also drop project files or a folder as reference material: git-ignored files and common secret files are skipped, and detected secrets in the rest are redacted.
+
+Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, checked deterministically by `skill-validate.ts`, and repaired in at most one pass.
+
 ## Standalone app (to give to others)
 
 ```bash

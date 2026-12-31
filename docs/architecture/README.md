@@ -10,6 +10,18 @@ The [CLI](../../apps/cli/cli.ts), [MCP server](../../apps/mcp/server.ts) and [de
 
 The desktop app keeps Qt components, views and settings in [ui](../../apps/desktop/ui/). [Services](../../apps/desktop/services/) handle local state, workers and system integration. Tests live beside the TypeScript modules and in [desktop/tests](../../apps/desktop/tests/).
 
+## Prompt pipeline
+
+```text
+thoughts → brief → technique gate → selection → synthesis → prompt + zero-shot baseline
+```
+
+- `brief.ts` extracts goal, format, language, stakes, and call budget, asking up to 3 clarifying questions for missing facts.
+- `catalog.ts` deterministically filters the 90 techniques in `knowledge/techniques/catalog.json` by type, status, and budget before the model sees them (70 from The Prompt Report, 15 from Google's prompt engineering whitepaper, the rest from `knowledge/research/`).
+- `select.ts` chooses the cheapest technique that fits and explains why cheaper ones fall short. `synthesize.ts` fills its template.
+- With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `knowledge/open-models/`), synthesis uses only that target's saved official rules (`knowledge/providers/`, `knowledge/open-models/`).
+- Pasted material is delimited as data, and prompts handling external input receive a data-not-instructions guard (`injection.ts`).
+
 ## Runtime resources
 
 The [standalone build](../../scripts/build/build-standalone.sh) stages tracked files with the same relative paths as the repository. When adding runtime data, check the RUNTIME list and verify the packaged bridge can load it. Personal settings, model weights and API keys stay outside the bundle.
