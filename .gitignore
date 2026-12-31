@@ -23,8 +23,9 @@ knowledge/research/pdf/
 # Personal model providers and their keys (desktop app), never committed
 apps/desktop/providers.local.json
 
-# Only the GIF is published in the README.
+# Only the GIFs are published in the README.
 docs/assets/demo.mp4
+docs/assets/icon-animation.mp4
 scripts/local/
 
 # Packs the app with personal settings and API keys for another Mac: local only
