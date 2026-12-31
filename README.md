@@ -77,7 +77,7 @@ The desktop app's **Skill** tab turns the same kind of rough request, plus any p
 
 ## How it works
 
-1. Prompta turns your rough request into a short brief: the goal, output format, language and how much a mistake would cost.
+1. Prompta turns your rough request into a short brief: the goal and output format.
 2. What happens next depends on whether you choose the model the prompt is for.
    - **No model chosen:** code removes the techniques that do not suit the task or would need too many model calls. Prompta then picks from the rest, the cheapest fit first, and explains why. In the desktop app you can ask for 1 to 5 variants, each built with a different technique, and compare them. You can also choose a technique yourself.
    - **Model chosen:** the prompt is written following that model's official guide, and Prompta lists the rules it used, with links.
