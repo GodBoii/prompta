@@ -1,9 +1,11 @@
 """The Whisper worker's protocol and helpers, without a microphone, numpy or a model."""
 
+import importlib.util
 import io
 import json
 import sys
 import tempfile
+import threading
 import types
 import unittest
 from contextlib import redirect_stdout
@@ -63,6 +65,56 @@ class VoiceInputTest(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, "Whisper model is missing"):
                 voice_input.main()
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy comes with the dictation runtime")
+    def test_recording_stops_by_itself_at_the_limit(self):
+        # Arrange: a microphone that delivers 10 s of sound against a 2 s limit, and a user who never clicks stop.
+        import numpy as np
+
+        class Microphone:
+            def __init__(self, callback, **_):
+                self.callback = callback
+
+            def __enter__(self):
+                for _ in range(20):
+                    self.callback(np.full((voice_input.RATE // 2, 1), 0.5, dtype="float32"), 0, None, None)
+
+            def __exit__(self, *_):
+                return False
+
+        sounddevice = types.ModuleType("sounddevice")
+        sounddevice.InputStream = Microphone
+        sounddevice.query_devices = lambda **_: {"name": "fake"}
+        never_stopped = types.SimpleNamespace(readline=lambda: threading.Event().wait())
+        heard = []
+
+        def transcribe(_model, audio, beam_size=5):
+            heard.append(len(audio))
+            return [(1.0, "hello")]
+
+        # Act
+        out = io.StringIO()
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.dict(sys.modules, {"sounddevice": sounddevice}),
+            patch.object(voice_input, "MODEL", Path(folder)),
+            patch.object(voice_input, "MAX_SECONDS", 2),
+            patch.object(voice_input, "load_model", return_value=object()),
+            patch.object(voice_input, "transcribe", transcribe),
+            patch.object(sys, "stdin", never_stopped),
+            redirect_stdout(out),
+        ):
+            (Path(folder) / "model.bin").touch()
+            worker = threading.Thread(target=voice_input.main, daemon=True)
+            worker.start()
+            worker.join(timeout=5)
+
+        # Assert
+        self.assertFalse(worker.is_alive(), "the recording must end without a click")
+        states = [json.loads(line)["state"] for line in out.getvalue().splitlines()]
+        self.assertEqual(states[0], "recording")
+        self.assertEqual(states[-2:], ["transcribing", "done"], "what was said is kept")
+        self.assertEqual(heard[-1], 2 * voice_input.RATE, "nothing past the limit is stored")
 
 
 if __name__ == "__main__":

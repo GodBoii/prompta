@@ -16,6 +16,7 @@ MODEL = Path(
     os.environ.get('PROMPTA_WHISPER_MODEL') or Path(__file__).resolve().parents[2] / '.whisper-models' / 'small'
 )
 RATE = 16000
+MAX_SECONDS = 5 * 60  # a forgotten microphone must not fill the memory
 PARTIAL_EVERY = 1.2  # seconds between live passes
 COMMIT_AFTER = 20.0  # older speech is settled, so live passes stay short on long dictation
 
@@ -50,6 +51,7 @@ def main():
     stopped = Event()
     Thread(target=lambda: (sys.stdin.readline(), stopped.set()), daemon=True).start()
     chunks = []
+    room = RATE * MAX_SECONDS  # samples left before the limit
     lock = Lock()
     overflow = Event()
     model_box = {}
@@ -57,10 +59,15 @@ def main():
     loader.start()  # load while the user starts speaking, not after they stop
 
     def capture(data, frames, time, status):
+        nonlocal room
         if status:
             overflow.set()
         with lock:
-            chunks.append(data[:, 0].copy())
+            if room > 0:
+                chunks.append(data[:room, 0].copy())
+                room -= len(chunks[-1])
+        if room == 0:
+            stopped.set()  # the limit: the same as a click on stop, so what was said is still transcribed
 
     def recorded():
         with lock:

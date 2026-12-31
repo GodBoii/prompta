@@ -118,8 +118,8 @@ for the UI (offscreen Qt), `npm test` for the bridge.
 
 ## Local Whisper dictation
 
-Click the microphone in Thoughts to record, click again to stop and transcribe. Recording is limited to
-five minutes. Whisper detects the language and appends text to the thoughts. Audio stays in memory and
+Click the microphone in Thoughts to record, click again to stop and transcribe. After five
+minutes recording stops by itself and is transcribed. Whisper detects the language and appends text to the thoughts. Audio stays in memory and
 nothing is uploaded by the dictation worker.
 
 The model is downloaded on demand: the first click on the microphone opens **Settings → Dictation**, which
