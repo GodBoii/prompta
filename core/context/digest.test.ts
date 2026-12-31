@@ -148,7 +148,7 @@ test('digest: prompta itself, every source file attached, keeps the facts a skil
   assert.ok(text.length <= BUDGET);
   assert.match(text, /"test": "node --test/, 'package.json scripts');
   assert.match(text, /npm run pipeline -- /, 'a README command block');
-  assert.match(text, /## quick start/i, 'README headings');
+  assert.match(text, /## run from source/i, 'README headings');
   const signatures = files
     .filter((file) => file.path.startsWith('core/') && !file.path.endsWith('.test.ts'))
     .flatMap((file) => file.content.match(/^export async function \w+\(.*$/gm) ?? []);

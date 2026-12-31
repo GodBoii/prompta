@@ -1,13 +1,12 @@
-# Prompta — Prompt generator for Claude, GPT & MCP
+# Prompta — Prompt generator for Claude, GPT & open-weight models
 
 Turn a rough, stream-of-thoughts request into a structured prompt—or a `SKILL.md`—and compare it against a zero-shot baseline.
 
-Unlike generic prompt templates, Prompta compiles prompts from a 90-technique catalog or dated snapshots of official provider guides (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, and 20 open-weight models), listing the exact rule IDs and source links used.
+By default, Prompta picks a technique from a catalog of 90 and explains the choice. If you choose the model the prompt is for, it follows that model's official guide instead and lists the rules it used, with links. It has saved guides for Claude, ChatGPT, Gemini, Grok, Hermes and 20 open-weight models.
 
 ![Prompta turns a rough request about customer reviews into up to five prompts and shows how to tailor them to your AI model](docs/assets/demo.gif)
 
-90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
-
+macOS app · CLI · MCP server · MIT
 
 ## Download for Mac
 
@@ -15,7 +14,11 @@ Unlike generic prompt templates, Prompta compiles prompts from a 90-technique ca
 
 Open it and drag Prompta into Applications. The app is not notarized by Apple, so macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
 
-Or build the same app yourself with one command. It downloads its own Python and Node into the project folder and installs nothing else on your Mac:
+Then pick a provider and model in **Settings**: use an API key or a local Ollama daemon.
+
+### Build it yourself
+
+You need Apple's command line tools (`xcode-select --install`) and about 2 GB of free space. The script downloads everything else, including its own Python and Node, into the project folder.
 
 ```bash
 git clone https://github.com/KazKozDev/prompta.git
@@ -23,51 +26,63 @@ cd prompta
 ./scripts/build/make-app.sh
 ```
 
-The result is `release/standalone/Prompta.app`. You need Apple's command line tools (`xcode-select --install`) and about 2 GB of free space.
+The result is `release/standalone/Prompta.app`.
 
-## Quick start
+## Run from source
 
-To run from source, you need Node.js 22.18+ and, for the macOS desktop app, Python 3.12. The CLI and MCP server need only Node.js and a model provider (either an API key or a local Ollama daemon).
+You need Node.js 22.18+ and a model provider: an API key or a local Ollama daemon. The desktop app also needs Python 3.12.
 
 ```bash
 git clone https://github.com/KazKozDev/prompta.git
 cd prompta
+```
+
+### Desktop app
+
+```bash
 python3 -m pip install -r apps/desktop/requirements.txt
 python3 apps/desktop/app.py
 ```
 
-Pick a provider and model in **Settings**. For CLI usage through a local Ollama daemon (no API key; the `:cloud` model below needs `ollama signin`, or use any local chat model):
+### CLI
+
+This example uses a local Ollama daemon and needs no API key. The `:cloud` model needs `ollama signin`; any local chat model works too.
 
 ```bash
 npm run pipeline -- "sort support emails into billing/shipping/returns, strict JSON" --provider ollama --model deepseek-v4.1-flash:cloud
 ```
 
-This is an excerpt: the full output also has the generated prompt and the zero-shot baseline. That run took 43 s. Output depends on the model you choose. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
+It prints the generated prompt, the reason for the chosen technique and the zero-shot baseline. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
 
-To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_next_prompts`, and `review_skill`):
+### MCP server
+
+To connect it to Claude Code:
 
 ```bash
 claude mcp add prompta -e PROMPTA_MODEL=deepseek-v4.1-flash:cloud -- node /absolute/path/to/prompta/apps/mcp/server.ts
 ```
 
+It adds three tools: `improve_prompt`, `suggest_next_prompts` and `review_skill`. Other clients and settings are in the [MCP guide](apps/mcp/README.md).
+
 ## Build a `SKILL.md`
 
-The desktop app's **Skill** tab turns the same kind of rough request, plus any project files you drop in, into a reusable `SKILL.md`. Each draft is checked by code against rules from the saved docs. See the [desktop guide](apps/desktop/README.md).
+The desktop app's **Skill** tab turns the same kind of rough request, plus any project files you drop in, into a reusable `SKILL.md`. Prompta writes the draft from Anthropic's official skill guides, then checks it with code. See the [desktop guide](apps/desktop/README.md).
 
 ## How it works
 
-```text
-thoughts → brief → technique gate → selection → synthesis → prompt + zero-shot baseline
-```
+1. Prompta turns your rough request into a short brief: the goal, output format, language and how much a mistake would cost.
+2. Code removes the techniques that do not suit the task or would need too many model calls.
+3. The model picks the cheapest technique that still fits, says why cheaper ones fall short, and writes the prompt.
+4. You also get a zero-shot prompt, written without any technique, to compare with.
 
-Code filters the catalog by task type, status and call budget, then the model picks the cheapest technique that fits and says why cheaper ones fall short. With a named target, synthesis uses only that target's saved official rules. Details are in the [architecture notes](docs/architecture/README.md).
+If you chose a target model, its official guide replaces steps 2 and 3. Details are in the [architecture notes](docs/architecture/README.md).
 
 ## Limitations
 
 - The desktop app is macOS only. The standalone build is for Apple Silicon and is not notarized.
-- The CLI has no target flag; named targets are available in the desktop app and MCP server.
+- The CLI cannot write a prompt for a specific target model yet. The desktop app and MCP server can.
 - One request runs at a time, taking tens of seconds to about a minute depending on the model.
-- Provider rules are dated snapshots. A weekly job reports upstream changes for Claude, ChatGPT, Gemini and Grok but does not update the rules. Hermes and open-weight guides are not covered.
+- The official guides are saved copies and can fall behind. A weekly job reports changes in the Claude, ChatGPT, Gemini and Grok guides but does not update them. The job does not check Hermes or open-weight guides.
 
 ## Development
 
