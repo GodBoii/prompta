@@ -17,7 +17,7 @@ thoughts → brief → technique gate → selection → synthesis → prompt + z
 ```
 
 - `brief.ts` extracts goal, format, language, stakes, and call budget, asking up to 3 clarifying questions for missing facts.
-- `catalog.ts` deterministically filters the 90 techniques in `knowledge/techniques/catalog.json` by type, status, and budget before the model sees them (70 from The Prompt Report, 15 from Google's prompt engineering whitepaper, the rest from `knowledge/research/`).
+- `catalog.ts` deterministically filters the 90 techniques in `knowledge/techniques/catalog.json` by type, status, task fit and budget before the model sees them (most come from The Prompt Report, the rest from Google's prompt engineering whitepaper and other papers in `knowledge/research/`).
 - `select.ts` chooses the cheapest technique that fits and explains why cheaper ones fall short. `synthesize.ts` fills its template.
 - With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `knowledge/open-models/`), synthesis uses only that target's saved official rules (`knowledge/providers/`, `knowledge/open-models/`).
 - Pasted material is delimited as data, and prompts handling external input receive a data-not-instructions guard (`injection.ts`).

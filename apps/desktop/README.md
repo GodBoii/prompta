@@ -5,14 +5,20 @@ and draws the result; `bridge/bridge.ts` passes JSON to the pipeline and back, s
 
 ## Run
 
+You need Node.js 22.18+ and Python 3.12. From the repository root:
+
 ```bash
-./scripts/build/build-app.sh && open release/Prompta.app
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r apps/desktop/requirements.txt
+python apps/desktop/app.py
 ```
 
-Or straight from the terminal:
+To get an app you can open from Finder, run this in the same environment. It is a launcher over the sources and
+stops working if you move the project folder or delete `.venv`:
 
 ```bash
-python3 apps/desktop/app.py
+./scripts/build/build-app.sh && open release/Prompta.app
 ```
 
 ## Prompt and Skill tabs
@@ -32,17 +38,17 @@ Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, check
 This needs nothing prepared except Apple's command line tools: it downloads pinned Node and Python into
 `.build-tools/`, installs the dependencies there and runs `build-standalone.sh`. Delete `.build-tools/` to undo.
 
-To use your own Python and Node instead, run `./scripts/build/build-standalone.sh`. It builds `release/standalone/Prompta.app` and `Prompta.dmg` with their own Python, PyQt6 and Node: the
-Mac it runs on needs nothing installed. That script needs `python3 -m pip install -r apps/desktop/requirements-dev.txt -r
-apps/desktop/requirements-voice.txt` and an
-official Node build (nodejs.org; a Homebrew node links Homebrew libraries and is refused). CI builds the
-same dmg as the `Prompta-dmg` artifact.
+To use your own Python and Node instead, run `./scripts/build/build-standalone.sh`. It needs
+`python3 -m pip install -r apps/desktop/requirements-dev.txt -r apps/desktop/requirements-voice.txt` and an official Node build (nodejs.org; a Homebrew node links Homebrew libraries and is refused).
+
+Both build `release/standalone/Prompta.app` and `Prompta.dmg` with their own Python, PyQt6 and Node: the Mac they
+run on needs nothing installed. CI builds the same dmg as the `Prompta-dmg` artifact.
 
 - Apple Silicon only; the minimum macOS is read from the bundled binaries (13.0 now).
 - Signed ad hoc, not notarized (that needs an Apple Developer account). On another Mac the first launch
   is blocked: System Settings → Privacy & Security → **Open Anyway**.
 - Dictation: the Whisper runtime is bundled, the model (~490 MB) is not. **Settings → Dictation** downloads it
-  once into `~/Library/Application Support/Prompta/models`. `DICTATION=0 ./scripts/build/build-standalone.sh` builds
+  once into `~/Library/Application Support/Prompta/models`. `DICTATION=0 ./scripts/build/make-app.sh` builds
   without the runtime.
 - MCP installs point into the app bundle: keep it in /Applications, reinstall after moving it.
 
@@ -84,8 +90,7 @@ python3 apps/desktop/screenshots.py /tmp/prompta-screens
 CI uploads the same set as the `screens` artifact of the `app-bundle` job.
 `python3 apps/desktop/app.py --screenshot /tmp/app.png` renders the main window with your own settings and the live catalog.
 
-Tests, as CI runs them: `cd apps/desktop && python3 -m pytest -q tests/`
-for the UI (offscreen Qt), `npm test` for the bridge.
+The bridge is tested from the repository root with `npm test`.
 
 ## Files
 
@@ -119,8 +124,8 @@ for the UI (offscreen Qt), `npm test` for the bridge.
 ## Local Whisper dictation
 
 Click the microphone in Thoughts to record, click again to stop and transcribe. After five
-minutes recording stops by itself and is transcribed. Whisper detects the language and appends text to the thoughts. Audio stays in memory and
-nothing is uploaded by the dictation worker.
+minutes recording stops by itself and is transcribed. Whisper detects the language and appends text to the
+thoughts. Audio stays in memory and nothing is uploaded by the dictation worker.
 
 The model is downloaded on demand: the first click on the microphone opens **Settings → Dictation**, which
 fetches `Systran/faster-whisper-small` (one pinned revision, ~490 MB) into

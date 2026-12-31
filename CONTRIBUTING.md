@@ -31,9 +31,10 @@ Run the checks for the part you changed.
 npm test && npm run typecheck && python3 scripts/maintenance/validate.py
 ```
 
-**Desktop app:**
+**Desktop app** (the first two lines are needed once):
 
 ```bash
+python3.12 -m venv .venv && source .venv/bin/activate
 python3 -m pip install -r apps/desktop/requirements-dev.txt
 ruff format . && ruff check .
 cd apps/desktop && python3 -m mypy && QT_QPA_PLATFORM=offscreen python3 -m pytest -q
@@ -49,6 +50,6 @@ Then check that:
 
 ## Pull requests
 
-Fork the repository, work on a branch and keep each pull request to one change. Say what changed, why, and how you checked it, and link the issue (`Fixes #1`). CI runs the same checks on Ubuntu and builds the app on macOS.
+Fork the repository, work on a branch and keep each pull request to one change. Say what changed, why, and how you checked it, and link the issue (`Fixes #1`). CI runs the TypeScript and knowledge checks on Ubuntu, and the desktop checks and app build on macOS.
 
 By contributing, you agree that your work is released under the [MIT License](LICENSE).
