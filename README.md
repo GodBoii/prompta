@@ -42,16 +42,6 @@ Pick a provider and model in **Settings**. For CLI usage through a local Ollama 
 npm run pipeline -- "sort support emails into billing/shipping/returns, strict JSON" --provider ollama --model deepseek-v4.1-flash:cloud
 ```
 
-```text
-Task: Classify support emails into billing, shipping, or returns and return strict JSON.
-Type: classification | language: en | stakes: medium
-Technique: Few-shot (one-shot) (few_shot), confidence 86%
-Why not cheaper: zero_shot is cheaper but cannot reliably enforce the strict JSON schema ...
-Usage: 4 calls, tokens 5212 → 10632
-Warnings: Prompt-injection guard added: input material is treated as data
-Filtered out before selection: 80 techniques
-```
-
 This is an excerpt: the full output also has the generated prompt and the zero-shot baseline. That run took 43 s. Output depends on the model you choose. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
 
 To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_next_prompts`, and `review_skill`):
