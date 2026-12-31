@@ -61,6 +61,8 @@ It prints the generated prompt, the reason for the chosen technique and the zero
 
 ### MCP server
 
+Handy when you are vibe coding and too lazy to write proper prompts. Type a rough request and add "improve this with prompta", or ask "what should I ask next? use prompta".
+
 To connect it to Claude Code, run this from the `prompta` folder:
 
 ```bash
