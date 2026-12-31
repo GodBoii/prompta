@@ -8,7 +8,6 @@ Unlike generic prompt templates, Prompta compiles prompts from a 90-technique ca
 
 90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
 
----
 
 ## Quick start
 
