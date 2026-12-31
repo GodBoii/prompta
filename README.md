@@ -77,7 +77,7 @@ Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues]
 
 <div align="center">
 
-<img src="docs/assets/app.png" width="47%" alt="Prompta desktop app: the request form on the left and an empty result area on the right"><img src="docs/assets/spacer.png" width="15%" alt=""><img src="docs/assets/icon-animation.gif" width="34.32%" alt="Animated Prompta app icon">
+<img src="docs/assets/app-window.png" width="66%" align="middle" alt="Prompta desktop app: the request form on the left and an empty result area on the right"><img src="docs/assets/spacer.png" width="7%" align="middle" alt=""><img src="docs/assets/icon-animation.gif" width="24%" align="middle" alt="Animated Prompta app icon">
 
 ![macOS](https://img.shields.io/badge/macOS-333?style=flat-square&logo=apple&logoColor=fff)
 ![Linux](https://img.shields.io/badge/Linux-333?style=flat-square&logo=linux&logoColor=fff)
