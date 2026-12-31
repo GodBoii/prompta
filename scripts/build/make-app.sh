@@ -55,5 +55,11 @@ REQUIREMENTS=(-r "$ROOT/apps/desktop/requirements-dev.txt")
 "$UV" pip install --quiet --python "$TOOLS/venv/bin/python3" "${REQUIREMENTS[@]}"
 
 echo "4/4 App (a few minutes)"
-PATH="$TOOLS/node-$NODE_VERSION/bin:$PATH" PYTHON="$TOOLS/venv/bin/python3" "$ROOT/scripts/build/build-standalone.sh"
+# PyInstaller warns about optional and Windows-only modules even when all is well: the log is shown only on failure.
+LOG="$TOOLS/build.log"
+if ! PATH="$TOOLS/node-$NODE_VERSION/bin:$PATH" PYTHON="$TOOLS/venv/bin/python3" "$ROOT/scripts/build/build-standalone.sh" >"$LOG" 2>&1; then
+  tail -n 40 "$LOG" >&2
+  fail "The build failed. Full log: $LOG"
+fi
+sed -n '/^✓ built/,$p' "$LOG"
 echo "Drag release/standalone/Prompta.app into Applications, or run: open release/standalone/Prompta.dmg"
