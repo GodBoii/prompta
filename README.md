@@ -77,9 +77,8 @@ Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues]
 
 <div align="center">
 
-<img src="docs/assets/hero.png" width="720" alt="Prompta artwork: a woman in a blue jumpsuit leans on a vintage car while pages of text drift past">
-
-<img src="docs/assets/icon-animation.gif" width="180" alt="Animated Prompta app icon">
+<img src="docs/assets/hero.png" width="56%" alt="Prompta artwork: a woman in a blue jumpsuit leans on a vintage car while pages of text drift past">
+<img src="docs/assets/icon-animation.gif" width="35%" alt="Animated Prompta app icon">
 
 ![macOS](https://img.shields.io/badge/macOS-333?style=flat-square&logo=apple&logoColor=fff)
 ![Linux](https://img.shields.io/badge/Linux-333?style=flat-square&logo=linux&logoColor=fff)
