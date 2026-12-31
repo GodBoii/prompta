@@ -76,11 +76,12 @@ The desktop app's **Skill** tab turns the same kind of rough request, plus any p
 ## How it works
 
 1. Prompta turns your rough request into a short brief: the goal, output format, language and how much a mistake would cost.
-2. Code removes the techniques that do not suit the task or would need too many model calls.
-3. The model picks the cheapest technique that still fits, says why cheaper ones fall short, and writes the prompt.
-4. You also get a zero-shot prompt, written without any technique, to compare with.
+2. What happens next depends on whether you choose the model the prompt is for.
+   - **No model chosen:** code removes the techniques that do not suit the task or would need too many model calls. Prompta then picks from the rest, the cheapest fit first, and explains why. In the desktop app you can ask for 1 to 5 variants, each built with a different technique, and compare them. You can also choose a technique yourself.
+   - **Model chosen:** the prompt is written following that model's official guide, and Prompta lists the rules it used, with links.
+3. You also get a zero-shot prompt, written without any technique, to compare with.
 
-If you chose a target model, Prompta does not pick a technique. Instead of steps 2 and 3, the model writes the prompt by following the target's official guide. Details are in the [architecture notes](docs/architecture/README.md).
+Details are in the [architecture notes](docs/architecture/README.md).
 
 ## Limitations
 
