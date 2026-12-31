@@ -21,7 +21,7 @@ python3 -m pip install -r apps/desktop/requirements.txt
 python3 apps/desktop/app.py
 ```
 
-Pick a provider and model in **Settings**. For CLI usage through a local Ollama daemon (no API key required):
+Pick a provider and model in **Settings**. For CLI usage through a local Ollama daemon (no API key; the `:cloud` model below needs `ollama signin`, or use any local chat model):
 
 ```bash
 npm run pipeline -- "sort support emails into billing/shipping/returns, strict JSON" --provider ollama --model deepseek-v4.1-flash:cloud
@@ -37,7 +37,7 @@ Warnings: Prompt-injection guard added: input material is treated as data
 Filtered out before selection: 80 techniques
 ```
 
-That run took 43 s. Output depends on the model you choose. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
+This is an excerpt: the full output also has the generated prompt and the zero-shot baseline. That run took 43 s. Output depends on the model you choose. Flags and API keys for other providers are in the [CLI guide](docs/guides/cli.md).
 
 To connect the MCP server to Claude Code (exposes `improve_prompt`, `suggest_next_prompts`, and `review_skill`):
 
@@ -62,7 +62,7 @@ Code filters the catalog by task type, status and call budget, then the model pi
 - The desktop app is macOS only. The standalone build is for Apple Silicon and is not notarized.
 - The CLI has no target flag; named targets are available in the desktop app and MCP server.
 - One request runs at a time, taking tens of seconds to about a minute depending on the model.
-- Provider rules are dated snapshots. A weekly job reports upstream changes but does not update them.
+- Provider rules are dated snapshots. A weekly job reports upstream changes for Claude, ChatGPT, Gemini and Grok but does not update the rules. Hermes and open-weight guides are not covered.
 
 ## Development
 
@@ -70,6 +70,8 @@ Code filters the catalog by task type, status and call budget, then the model pi
 npm ci
 npm test && npm run typecheck && python3 scripts/maintenance/validate.py
 ```
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/KazKozDev/prompta/labels/good%20first%20issue).
 
 ---
 
