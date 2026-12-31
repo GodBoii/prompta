@@ -24,6 +24,18 @@ class VersionTest(unittest.TestCase):
             package["version"], app_version(), "bump APP_VERSION in apps/desktop/app.py and package.json together"
         )
 
+    def test_every_other_copy_matches_app_version(self):
+        version = app_version()
+        copies = {
+            "package-lock.json": f'"version": "{version}"',
+            "apps/mcp/server.ts": f"name: 'prompta', version: '{version}'",
+            "scripts/build/build-app.sh": f"<key>CFBundleShortVersionString</key><string>{version}</string>",
+            "README.md": f"badge/Version-{version}-",
+        }
+        for path, expected in copies.items():
+            with self.subTest(path=path):
+                self.assertIn(expected, (ROOT / path).read_text(encoding="utf-8"))
+
     def test_version_is_semver(self):
         parts = app_version().split(".")
         self.assertEqual(len(parts), 3)

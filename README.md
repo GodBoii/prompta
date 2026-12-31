@@ -9,9 +9,25 @@ Unlike generic prompt templates, Prompta compiles prompts from a 90-technique ca
 90 cataloged techniques · 20 open-weight model guides · macOS app, CLI & MCP · MIT
 
 
+## Download for Mac
+
+**[Download Prompta.dmg](https://github.com/KazKozDev/prompta/releases/latest/download/Prompta.dmg)** (about 150 MB, Apple Silicon, macOS 13.5 or newer)
+
+Open it and drag Prompta into Applications. The app is not notarized by Apple, so macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+Or build the same app yourself with one command. It downloads its own Python and Node into the project folder and installs nothing else on your Mac:
+
+```bash
+git clone https://github.com/KazKozDev/prompta.git
+cd prompta
+./scripts/build/make-app.sh
+```
+
+The result is `release/standalone/Prompta.app`. You need Apple's command line tools (`xcode-select --install`) and about 2 GB of free space.
+
 ## Quick start
 
-Requires Node.js 22.18+ and Python 3.12 (for the macOS desktop app). The CLI and MCP server need only Node.js and a model provider (either an API key or a local Ollama daemon).
+To run from source, you need Node.js 22.18+ and, for the macOS desktop app, Python 3.12. The CLI and MCP server need only Node.js and a model provider (either an API key or a local Ollama daemon).
 
 ```bash
 git clone https://github.com/KazKozDev/prompta.git
@@ -86,7 +102,7 @@ Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues]
 ![Node](https://img.shields.io/badge/Node-22.18+-333?style=flat-square&logo=node.js&logoColor=fff)
 ![Python](https://img.shields.io/badge/Python-3.12-333?style=flat-square&logo=python&logoColor=fff)
 ![License](https://img.shields.io/badge/License-MIT-333?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.1.0-333?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.1.1-333?style=flat-square)
 
 [Issues](https://github.com/KazKozDev/prompta/issues) · [LICENSE](LICENSE) · [Desktop guide](apps/desktop/README.md) · [CLI guide](docs/guides/cli.md) · [MCP guide](apps/mcp/README.md) · [LinkedIn](https://www.linkedin.com/in/kazkozdev/)
 

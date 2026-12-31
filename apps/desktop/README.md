@@ -26,11 +26,14 @@ Each `SKILL.md` draft is built from the saved docs in `knowledge/skills/`, check
 ## Standalone app (to give to others)
 
 ```bash
-./scripts/build/build-standalone.sh
+./scripts/build/make-app.sh
 ```
 
-Builds `release/standalone/Prompta.app` and `Prompta.dmg` with their own Python, PyQt6 and Node: the
-Mac it runs on needs nothing installed. Build needs `python3 -m pip install -r apps/desktop/requirements-dev.txt -r
+This needs nothing prepared except Apple's command line tools: it downloads pinned Node and Python into
+`.build-tools/`, installs the dependencies there and runs `build-standalone.sh`. Delete `.build-tools/` to undo.
+
+To use your own Python and Node instead, run `./scripts/build/build-standalone.sh`. It builds `release/standalone/Prompta.app` and `Prompta.dmg` with their own Python, PyQt6 and Node: the
+Mac it runs on needs nothing installed. That script needs `python3 -m pip install -r apps/desktop/requirements-dev.txt -r
 apps/desktop/requirements-voice.txt` and an
 official Node build (nodejs.org; a Homebrew node links Homebrew libraries and is refused). CI builds the
 same dmg as the `Prompta-dmg` artifact.
@@ -46,9 +49,9 @@ same dmg as the `Prompta-dmg` artifact.
 ## Releasing
 
 One version for the whole project: `APP_VERSION` in `apps/desktop/app.py` and `version` in `package.json`
-(`tests/test_version.py` keeps them equal). To publish:
+(`tests/test_version.py` keeps them and the other copies equal). To publish:
 
-1. Bump both to the new version and commit.
+1. Bump both to the new version, run the test to find the other copies, and commit.
 2. Tag the commit `v<version>` (for example `git tag v0.2.0`) and push the tag.
 
 `.github/workflows/release.yml` then checks the tag against both versions, runs the tests, builds the standalone
@@ -103,7 +106,7 @@ for the UI (offscreen Qt), `npm test` for the bridge.
 | `services/qt_log.py` | Filters two known Qt accessibility messages |
 | `bridge/bridge.ts` | JSON on stdin → JSON on stdout, a wrapper over `core/` |
 | `scripts/build/build-app.sh` · `make_icon.py` | Builds `release/Prompta.app` (a launcher over the sources) and its icon |
-| `scripts/build/build-standalone.sh` | Builds the self-contained `release/standalone/Prompta.app` and `.dmg` |
+| `scripts/build/make-app.sh` · `build-standalone.sh` | One-command build with its own tools, and the build itself: makes the self-contained `release/standalone/Prompta.app` and `.dmg` |
 
 ## Keys and history
 
