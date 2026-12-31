@@ -1,6 +1,6 @@
 # Desktop app runtime: exact versions, so the window looks and behaves the same on every machine
 # (a new PyQt6 can change widget internals the stylesheets rely on). Bump on purpose, then rerun the tests.
-#   python3 -m pip install -r desktop/requirements.txt
+#   python3 -m pip install -r apps/desktop/requirements.txt
 PyQt6==6.10.0
 PyQt6-Qt6==6.10.0
 PyQt6_sip==13.10.2

@@ -10,7 +10,7 @@ macOS app · CLI · MCP server · MIT
 
 ## Download for Mac
 
-**[Download Prompta.dmg](https://github.com/KazKozDev/prompta/releases/latest/download/Prompta.dmg)** (about 150 MB, Apple Silicon, macOS 13.5 or newer)
+**[Download Prompta.dmg](https://github.com/KazKozDev/prompta/releases/latest/download/Prompta.dmg)** (about 150 MB, Apple Silicon, macOS 13 or newer)
 
 Open it and drag Prompta into Applications. The app is not notarized by Apple, so macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway**.
 

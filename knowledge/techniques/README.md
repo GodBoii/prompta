@@ -31,10 +31,9 @@ The split is deliberate and exhaustive — no "stubs" are left:
 
 ## Technique sources (`sources.json`)
 
-A technique's first source is its original paper on [arXiv](https://arxiv.org) (83 of 90 entries,
-ids and titles checked against the arXiv API on 2026-11-07), followed by the archive.org documents and The Prompt Report.
-7 entries have no paper of their own — output length, contextual prompting, three pedagogical types (closed, open,
-reflective), the regex extractor and separate LLM; they keep their earlier sources.
+A technique's first source is its original paper on [arXiv](https://arxiv.org) (85 of 90 entries), followed by the archive.org documents and The Prompt Report.
+5 entries have no paper of their own: output length, contextual prompting and three pedagogical types (closed, open,
+reflective). They keep their earlier sources.
 
 ## Primary-source excerpts (`excerpts.json`)
 
@@ -83,22 +82,20 @@ type and backed by `rationale`.
 
 ## How the pipeline uses it
 
-1. **Selection.** The model gets the brief + a compact projection of the catalog (`key`, `name`, `category`,
-   `when_to_use`, `when_not`, `cost_calls`) and returns a `key` + reason + confidence.
-   Mandatory rule: the cheapest technique that covers the brief.
-2. **Synthesis.** The selected technique's `template` is taken and its placeholders filled from the brief; `example`
-   serves as a few-shot hint about quality; `config` is carried over into the recommendations to the user.
-3. **Check.** `when_not` + the rubric give the critic material: if the brief falls into `when_not`,
-   the choice is rejected before generation.
+1. **Filtering.** Code drops the entries that have no template, are meant for other task types or need more calls
+   than the budget allows.
+2. **Selection.** The model gets the brief and a compact projection of the remaining entries and returns a `key`, a
+   reason and a confidence. The rule is to take the cheapest technique that covers the brief.
+3. **Synthesis.** The placeholders in the technique's `template` are filled from the brief, and `config` becomes the
+   recommended settings.
 
 ## Known gaps (next data steps)
 
-- `task_types` are filled in: 25 entries by hand, 64 inferred from the category, 8 (settings and risks) without
-  types. The inferred ones have not been checked on real tasks: eval should show where the category is wrong.
+- `task_types` are set by hand for 83 entries. The 7 settings and risks have none.
 - The 7 `index-only` entries are 3 generation settings and 4 security risks (not prompts by nature); they cannot be synthesised, only recommended.
 - No `language`/`modality` — when multimodality is added the schema expands
   (`modality: ["text", "image"]`), and entries without the needed modality are filtered out at selection.
-- The scoring rubric lives with the eval suite (`eval/rubric.md`).
+- The scoring criteria live in the judge's prompt (`eval/benchmarks/judge.ts`).
 
 ## How to rebuild
 

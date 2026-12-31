@@ -38,7 +38,7 @@ apps/desktop/requirements-voice.txt` and an
 official Node build (nodejs.org; a Homebrew node links Homebrew libraries and is refused). CI builds the
 same dmg as the `Prompta-dmg` artifact.
 
-- Apple Silicon only; the minimum macOS is read from the bundled binaries (13.5 now).
+- Apple Silicon only; the minimum macOS is read from the bundled binaries (13.0 now).
 - Signed ad hoc, not notarized (that needs an Apple Developer account). On another Mac the first launch
   is blocked: System Settings → Privacy & Security → **Open Anyway**.
 - Dictation: the Whisper runtime is bundled, the model (~490 MB) is not. **Settings → Dictation** downloads it

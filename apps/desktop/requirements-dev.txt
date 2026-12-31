@@ -1,5 +1,5 @@
 # Build, test and lint: the runtime pins plus the tools CI and build-standalone.sh use.
-#   python3 -m pip install -r desktop/requirements-dev.txt
+#   python3 -m pip install -r apps/desktop/requirements-dev.txt
 -r requirements.txt
 Pillow==13.0.0
 pyinstaller==6.11.1

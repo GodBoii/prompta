@@ -1,6 +1,6 @@
 # Writing a SKILL.md: guide
 
-Companion to [SKILL-template.md](SKILL-template.md). The template is the skeleton to copy;
+Companion to [SKILL-template.md](templates/SKILL-template.md). The template is the skeleton to copy;
 this file explains how to fill it.
 
 Verified against the sources below on **2026-11-14**. Numbers and field lists change:

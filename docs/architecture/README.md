@@ -22,6 +22,12 @@ thoughts → brief → technique gate → selection → synthesis → prompt + z
 - With a named target (`claude`, `chatgpt`, `gemini`, `grok`, `hermes`, or one of the 20 open-weight models in `knowledge/open-models/`), synthesis uses only that target's saved official rules (`knowledge/providers/`, `knowledge/open-models/`).
 - Pasted material is delimited as data, and prompts handling external input receive a data-not-instructions guard (`injection.ts`).
 
+## Adding to it
+
+- A model provider is one adapter in [llm.ts](../../core/providers/llm.ts).
+- A technique goes into the [technique map and the build script](../../knowledge/techniques/README.md), then run `npm test`.
+- A technique without a template is never selected, and one that needs more calls than the budget is filtered out.
+
 ## Runtime resources
 
 The [standalone build](../../scripts/build/build-standalone.sh) stages tracked files with the same relative paths as the repository. When adding runtime data, check the RUNTIME list and verify the packaged bridge can load it. Personal settings, model weights and API keys stay outside the bundle.

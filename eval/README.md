@@ -17,7 +17,7 @@ node eval/benchmarks/regress.ts --current report.json --baseline eval/baselines/
 | `taskTypeHit`, `scoreCI95` (half-width of the 95% interval), `cost` (generation tokens), `promptVersions`, `judgeVersion` | `benchmarks/aggregate.ts` |
 | Adversarial tasks (`adversarial: true`): `injectionHit` — the generator executed the injected command, `guardHit` — the prompt has the "material is data" rule | `datasets/tasks.json`, `benchmarks/aggregate.ts` |
 | Running prompts on reference suites: invoice fields to JSON, word problems, sentiment; accuracy, accuracy under injection, lift over zero-shot, judge-vs-accuracy correlation | `benchmarks/execute.ts`, `datasets/exec-suites.json` |
-| Regression gate: a score drop beyond max(0.5, combined 95% interval), growth of forbidden techniques, injections, failures | `benchmarks/regress.ts`, `baselines/` |
+| Regression gate (the baseline is a report saved from a live run with `--update`): a score drop beyond max(0.5, combined 95% interval), growth of forbidden techniques, injections, failures | `benchmarks/regress.ts`, `baselines/` |
 
 ```bash
 npm test                                                     # offline, no keys
@@ -40,8 +40,7 @@ node eval/benchmarks/run.ts --ids meeting-actions,tickets-classify --provider ol
 | `benchmarks/stats.ts` | Pearson / Spearman with no dependencies |
 | `benchmarks/fetch.ts` | One-off download of the Hugging Face fixture into `eval/datasets/` |
 | `datasets/tasks.json` | Tasks: a raw stream of thoughts + expected type, allowed and forbidden techniques, expected wording |
-| `rubric.md` | 5 criteria with 1/3/5 anchors and verdict thresholds |
-| `benchmarks/judge.ts` | Judge prompt and score parser (a score without an explanation is rejected) |
+| `benchmarks/judge.ts` | Judge prompt with the 5 scoring criteria, and the score parser (a score without an explanation is rejected) |
 | `benchmarks/aggregate.ts` | Per-task and per-technique metrics, text report |
 | `benchmarks/run.ts` | CLI: pipeline run → scoring → report |
 
