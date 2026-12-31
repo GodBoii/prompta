@@ -8,8 +8,8 @@ npm run pipeline -- "your rough request" --provider ollama --model deepseek-v4.1
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--provider` | `gemini` | Model provider: `gemini`, `openai`, `ollama`, `anthropic`, `xai` |
-| `--model` | `gemini-2.5-flash` | Generator model name |
+| `--provider` | required | Model provider: `gemini`, `openai`, `ollama`, `anthropic`, `xai` |
+| `--model` | required | Generator model name |
 | `--budget N` | from brief | Max model calls a technique may use |
 | `--deterministic` | off | Fill the template without a synthesis call |
 | `--execution-profile` | `universal` | Target environment: `universal`, `web`, `local`, `agent` |

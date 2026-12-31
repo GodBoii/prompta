@@ -56,8 +56,8 @@ stream of thoughts
 
 ```bash
 npm test                                             # offline, no keys
-npm run pipeline "go through my meeting notes..."    # Gemini by default
-npm run pipeline "..." --provider ollama --model glm-5.3:cloud --deterministic
+npm run pipeline -- "go through my meeting notes..." --provider ollama --model qwen3:8b
+npm run pipeline -- "..." --provider ollama --model glm-5.3:cloud --deterministic
 ```
 
 Keys come from the environment or `.env.local` (`GEMINI_API_KEY`, `OPENAI_API_KEY`); Ollama needs

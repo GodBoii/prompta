@@ -25,7 +25,7 @@ function readEnvLocal(): Record<string, string> {
 }
 
 function parseArgs(argv: string[]) {
-  const flags = { budget: null as number | null, deterministic: false, json: false, provider: 'gemini' as Provider, model: 'gemini-2.5-flash' };
+  const flags = { budget: null as number | null, deterministic: false, json: false, provider: undefined as Provider | undefined, model: undefined as string | undefined };
   let executionProfile = 'universal';
   let agentCapabilities: string[] = [];
   const words: string[] = [];
@@ -46,22 +46,29 @@ function parseArgs(argv: string[]) {
 async function main() {
   const { flags, executionProfile, agentCapabilities, thoughts } = parseArgs(process.argv.slice(2));
   if (!thoughts) {
-    console.error('usage: node apps/cli/cli.ts "stream of thoughts" [--budget 3] [--deterministic] [--json] [--provider gemini|openai|ollama|anthropic|xai] [--model ...] [--execution-profile universal|web|local|agent] [--agent-capabilities web,files,code,integrations]');
+    console.error('usage: node apps/cli/cli.ts "stream of thoughts" --provider gemini|openai|ollama|anthropic|xai --model <name> [--budget 3] [--deterministic] [--json] [--execution-profile universal|web|local|agent] [--agent-capabilities web,files,code,integrations]');
+    process.exit(2);
+  }
+
+  const { provider, model } = flags;
+  if (!provider || !model) {
+    const missing = [!provider && '--provider', !model && '--model'].filter(Boolean).join(' and ');
+    console.error(`missing ${missing}: choose a provider (${PROVIDERS.join(', ')}) and one of its models, e.g. --provider ollama --model qwen3:8b`);
     process.exit(2);
   }
 
   const executionCapabilities = resolveExecutionCapabilities(executionProfile, agentCapabilities);
   const catalog = loadCatalog(JSON.parse(readFileSync(join(root, 'knowledge/techniques', 'catalog.json'), 'utf8')));
   const env = { ...readEnvLocal(), ...process.env } as Record<string, string>;
-  if (!PROVIDERS.includes(flags.provider)) {
-    console.error(`unknown provider ${flags.provider}: ${PROVIDERS.join(', ')}`);
+  if (!PROVIDERS.includes(provider)) {
+    console.error(`unknown provider ${provider}: ${PROVIDERS.join(', ')}`);
     process.exit(2);
   }
 
 
   let llm;
   try {
-    llm = createLLMFromEnv(flags.provider, flags.model, env);
+    llm = createLLMFromEnv(provider, model, env);
   } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
     process.exit(2);

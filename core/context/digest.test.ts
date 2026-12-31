@@ -160,5 +160,6 @@ test('digest: prompta itself, every source file attached, keeps the facts a skil
   assert.ok(firstTest > 0 && ranked.slice(firstTest).every(isTest), 'tests come last: they get only the room sources leave');
   assert.match(text, new RegExp(`file tree \\(${files.length} files\\)`));
   const readme = text.slice(text.indexOf('=== README.md'), text.indexOf('\n\n=== ', text.indexOf('=== README.md')));
-  assert.ok(readme.length > 5_000, `the README gets its full share, not a brief: ${readme.length}`);
+  const wholeReadme = read('README.md').content.trim();
+  assert.ok(readme.includes(wholeReadme) || readme.length > 5_000, `the README is whole or gets its full share, not a brief: ${readme.length}`);
 });
